@@ -1,0 +1,40 @@
+{
+  "denom_A_fro": 6979.228798120924,
+  "denom_b_norm": 2072.3334513621753,
+  "rel_err_A_fro": 2.519301114852795e-07,
+  "max_rel_err_A": 7.244006784478214e-07,
+  "rel_err_A_round_only": 1.0105842148981919e-08,
+  "rel_err_b": 4.126220271327924e-07,
+  "rel_err_b_round_only": 1.4748402829661739e-08,
+  "rel_err_A_blockorder": 3.4731693672357287e-16,
+  "rel_err_b_blockorder": 1.2859801393250339e-16,
+  "cond_A_unregularized": Infinity,
+  "cond_A_lambda": 532884.6317382092,
+  "lam_eff": 0.00910022177130287,
+  "normal_eq_residual_rel": 1.4374086138749182e-15,
+  "map_diff_normal_vs_qr": 1.2517319813436735e-13,
+  "max_abs_map": 1.749212924058978,
+  "rank_A_unregularized": 2016,
+  "nullity_unregularized": 576,
+  "zero_columns": 288,
+  "zero_column_lat_rows": [
+    0,
+    1,
+    34,
+    35
+  ],
+  "nullity_note": "unregularized nullity = 2 x the identically-zero polar columns; the partners are their near-degenerate twins",
+  "ns": 2592,
+  "regime": {
+    "n": 32,
+    "nsc": 16,
+    "mp": 16,
+    "ts": 1800.0,
+    "nsamp": 16384,
+    "ns": 2592,
+    "note": "reduced size; the fiducial n=64 design would need ~2.8 GB in two float64 copies"
+  },
+  "fiducial_chunk_order_rel_diff": 3.8012265036820777e-13,
+  "fiducial_profiled_vs_deflate_rel_diff": 0.003582853884576557,
+  "fiducial_absmax": 1.07356313228587
+}

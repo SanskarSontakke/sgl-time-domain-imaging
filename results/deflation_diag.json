@@ -1,0 +1,73 @@
+{
+  "slot_deflation_white": {
+    "removed_directions": 4096,
+    "nsc": 16,
+    "ns": 2592,
+    "nsamp": 65536,
+    "constant_mode_survival": 0.14601709876280894,
+    "rank_undef": 2304,
+    "rank_defl": 2304,
+    "frobenius_ratio": 0.6622864811445766,
+    "ev_defl_top5": [
+      64.42463283740902,
+      64.29042995018582,
+      63.54285284513495,
+      63.44744783045837,
+      63.291082345651226
+    ],
+    "ev_defl_smallest_nonzero": 6.278360439369378e-06
+  },
+  "slot_deflation_ou": {
+    "removed_directions": 4096,
+    "nsc": 16,
+    "ns": 2592,
+    "nsamp": 65536,
+    "constant_mode_survival": 0.14601709876280894,
+    "rank_undef": 2304,
+    "rank_defl": 2304,
+    "frobenius_ratio": 0.6622864811445766,
+    "ev_defl_top5": [
+      64.42463283740902,
+      64.29042995018582,
+      63.54285284513495,
+      63.44744783045837,
+      63.291082345651226
+    ],
+    "ev_defl_smallest_nonzero": 6.278360439369378e-06
+  },
+  "profiling": {
+    "unprofiled": {
+      "nullity": 288,
+      "eig_min": -5.128436391925498e-13,
+      "eig_max": 2972.9318977384646,
+      "constant_mode_gain": 923.8039540488328,
+      "null_const_overlap": 0.2364568420592282,
+      "lam_eff": 0.008516553584669587
+    },
+    "free": {
+      "nullity": 288,
+      "eig_min": -1.2522173122246861e-13,
+      "eig_max": 434.6407650029847,
+      "constant_mode_gain": 18.998521878893055,
+      "null_const_overlap": 0.23645684207930498,
+      "lam_eff": 0.005640015910011975
+    },
+    "anchored": {
+      "nullity": 288,
+      "eig_min": -1.3129750107673973e-13,
+      "eig_max": 1041.6486225483784,
+      "constant_mode_gain": 782.630586106315,
+      "null_const_overlap": 0.23645684207887163,
+      "lam_eff": 0.005700198536368561
+    },
+    "retained_fraction_free": 0.020565534273399293,
+    "retained_fraction_anchored": 0.8471825463359565,
+    "zero_columns": 144,
+    "zero_column_lat_rows": [
+      0,
+      35
+    ],
+    "nullity_note": "the un-profiled null space is a property of the grid and the circular raster, not of the nuisance profiling; profiling adds no null directions"
+  },
+  "note": "slot-profiling diagnostics: (i) normal-matrix rank and nullity-288 polar structure (unchanged by profiling), and (ii) constant-mode gain ratio measuring mean-albedo attenuation"
+}
