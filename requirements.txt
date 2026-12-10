@@ -1,0 +1,12 @@
+# Pinned to the exact versions used to generate every archive in results/
+# (Python 3.12.13). Reproducing the shipped numbers requires these versions;
+# newer minor releases are expected to work as well.
+numpy==2.5.3
+scipy==1.18.1
+matplotlib==3.11.2
+scikit-image==0.26.0
+# The sparse arm of ext/priors.py requires scikit-learn, and the shipped
+# ext_priors.{npz,json} pair records provenance.sklearn_version == 1.9.1.
+# Without it that arm degrades to sparse_r = null, so scikit-learn==1.9.1 is
+# required to reproduce the archive.
+scikit-learn==1.9.1

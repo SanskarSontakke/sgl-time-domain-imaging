@@ -1,0 +1,12 @@
+{
+  "name": "sgl-time-domain-imaging",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Time-Domain Imaging of Rotating, Cloud-Covered Exoplanets with the Solar Gravitational Lens",
+  "scripts": {
+    "dev": "npm --prefix web run dev",
+    "build": "npm --prefix web run build",
+    "start": "npm --prefix web run start",
+    "lint": "npm --prefix web run lint"
+  }
+}
