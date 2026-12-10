@@ -1,0 +1,174 @@
+{
+  "provenance": {
+    "module": "priors",
+    "tier": "full",
+    "argv": [],
+    "generated_utc": "2026-11-01T01:15:32Z",
+    "numpy": "2.5.3",
+    "python": "3.12.10",
+    "fiducial": {
+      "nlat": 36,
+      "nlon": 72,
+      "nlat_fine": 72,
+      "nlon_fine": 144,
+      "ts": 1800.0,
+      "mp": 16,
+      "fc": 0.55,
+      "tau_days": 4.0,
+      "lam": 0.003,
+      "nsub": 16,
+      "truth_seed": 7,
+      "campaign_seed": 2026
+    },
+    "constants": {
+      "dtel": 1.0,
+      "dimg": 1338.45745035117,
+      "z": 97238615955000.0,
+      "z0": 9.257032744474102e+17,
+      "rpl": 6371000.0,
+      "prot": 86400.0,
+      "qexo": 80100.0,
+      "qcor": 6200000000.0
+    },
+    "n_seeds": 4,
+    "lam_tv": 0.01,
+    "sklearn_version": "1.9.1",
+    "fast_tier": false
+  },
+  "caveats": [
+    "TV uses post-processing of TDI solution (not joint optimization)",
+    "Sparse coding learns dictionary from TDI solution (circular)",
+    "Learned denoiser: not_established (requires training set)",
+    "4 noise seeds"
+  ],
+  "headline": {
+    "tdi_r": 0.34912932937231683,
+    "tv_r": 0.33087393264152143,
+    "sparse_r": 0.35117190734764375,
+    "conclusion": "Ranked by r: sparse r=0.3512, TDI r=0.3491, TV r=0.3309. TDI-TV paired +0.0183 [+0.0160, +0.0213] sign-test p=0.125 on 4 seeds; TDI-sparse paired -0.0020 [-0.0083, +0.0047] sign-test p=1.000. This is NOT a clean prior bake-off: the TV arm post-processes the TDI map, and the sparse dictionary is learned from it, so a margin either way partly measures the operator rather than an independent prior. At four noise seeds no pairing here can be significant (exact sign-test floor p=0.125), and the sparse arm is not distinguishable from TDI."
+  },
+  "summary": {
+    "tdi": {
+      "pearson": {
+        "mean": 0.34912932937231683,
+        "sd": 0.031484094494555546,
+        "se": 0.015742047247277773,
+        "n": 4
+      },
+      "ssim": {
+        "mean": 0.16036883171390662,
+        "sd": 0.016408226062988675,
+        "se": 0.008204113031494337,
+        "n": 4
+      },
+      "nrmse": {
+        "mean": 0.75096191123632,
+        "sd": 0.017573077996098915,
+        "se": 0.008786538998049457,
+        "n": 4
+      },
+      "bias": {
+        "mean": 0.23298873263172892,
+        "sd": 0.004029152922139602,
+        "se": 0.002014576461069801,
+        "n": 4
+      },
+      "contrast": {
+        "mean": 0.4820513818194573,
+        "sd": 0.05448705717085301,
+        "se": 0.027243528585426505,
+        "n": 4
+      }
+    },
+    "tv": {
+      "pearson": {
+        "mean": 0.33087393264152143,
+        "sd": 0.028568943391658864,
+        "se": 0.014284471695829432,
+        "n": 4
+      },
+      "ssim": {
+        "mean": 0.14686733517599468,
+        "sd": 0.01529158383798258,
+        "se": 0.00764579191899129,
+        "n": 4
+      },
+      "nrmse": {
+        "mean": 0.7660785943553605,
+        "sd": 0.016959208069582083,
+        "se": 0.008479604034791042,
+        "n": 4
+      },
+      "bias": {
+        "mean": 0.23298873263172892,
+        "sd": 0.004029152922139602,
+        "se": 0.002014576461069801,
+        "n": 4
+      },
+      "contrast": {
+        "mean": 0.49384702353390403,
+        "sd": 0.05479940332588729,
+        "se": 0.027399701662943646,
+        "n": 4
+      }
+    },
+    "sparse": {
+      "pearson": {
+        "mean": 0.35117190734764375,
+        "sd": 0.0358382486224702,
+        "se": 0.0179191243112351,
+        "n": 4
+      },
+      "ssim": {
+        "mean": 0.16101382364532404,
+        "sd": 0.01942163649454626,
+        "se": 0.00971081824727313,
+        "n": 4
+      },
+      "nrmse": {
+        "mean": 0.7322539655093852,
+        "sd": 0.018312539096388844,
+        "se": 0.009156269548194422,
+        "n": 4
+      },
+      "bias": {
+        "mean": 0.23283536293939808,
+        "sd": 0.004280490810049942,
+        "se": 0.002140245405024971,
+        "n": 4
+      },
+      "contrast": {
+        "mean": 0.4198156233601166,
+        "sd": 0.05088390637080568,
+        "se": 0.02544195318540284,
+        "n": 4
+      }
+    },
+    "learned": {
+      "status": "not_established",
+      "reason": "not_established: requires training set of truth/reconstruction pairs"
+    }
+  },
+  "paired": {
+    "tv": {
+      "mean": 0.018255396730795334,
+      "se": 0.0015126386950218168,
+      "ci_lo": 0.01599074953364052,
+      "ci_hi": 0.021274497647797888,
+      "p_t": 0.0012242527139001782,
+      "p_sign": 0.125,
+      "n": 4,
+      "sd": 0.0030252773900436335
+    },
+    "sparse": {
+      "mean": -0.0020425779753269063,
+      "se": 0.004071552996212263,
+      "ci_lo": -0.008294909433318925,
+      "ci_hi": 0.004670099988992274,
+      "p_t": 0.6504021735643692,
+      "p_sign": 1.0,
+      "n": 4,
+      "sd": 0.008143105992424526
+    }
+  }
+}

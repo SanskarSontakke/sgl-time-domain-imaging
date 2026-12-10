@@ -1,0 +1,246 @@
+{
+  "provenance": {
+    "module": "scheduling",
+    "tier": "full",
+    "argv": [],
+    "generated_utc": "2026-11-01T01:25:26Z",
+    "numpy": "2.5.3",
+    "python": "3.12.10",
+    "fiducial": {
+      "nlat": 36,
+      "nlon": 72,
+      "nlat_fine": 72,
+      "nlon_fine": 144,
+      "ts": 1800.0,
+      "mp": 16,
+      "fc": 0.55,
+      "tau_days": 4.0,
+      "lam": 0.003,
+      "nsub": 16,
+      "truth_seed": 7,
+      "campaign_seed": 2026
+    },
+    "constants": {
+      "dtel": 1.0,
+      "dimg": 1338.45745035117,
+      "z": 97238615955000.0,
+      "z0": 9.257032744474102e+17,
+      "rpl": 6371000.0,
+      "prot": 86400.0,
+      "qexo": 80100.0,
+      "qcor": 6200000000.0
+    },
+    "n_seeds": 6,
+    "mp_test": 8,
+    "fast_tier": false
+  },
+  "caveats": [
+    "Full simulation with custom F not performed (too expensive)",
+    "N_eff comparison is the primary metric; no paired Delta r is reported",
+    "Phase aliasing analysis is exact for uniform spacing",
+    "6 noise seeds"
+  ],
+  "headline": {
+    "n_eff_uniform": 7.112467740237579,
+    "n_eff_optimized": 7.1272985952229195,
+    "improvement_pct": 0.2085191177941962,
+    "ts_test_s": 3600.0,
+    "max_gain_pct_across_arm_A": 0.5045223389932375,
+    "conclusion": "N_eff improvement from optimized scheduling is <1% (7.112 -> 7.127) at M_p=8 on its own 3600 s dwell; across the arm-A cadences the gain stays below 0.50%. The M_p=8 non-monotonicity of the cadence law is NOT a scheduling artifact but a phase-grid effect: passes are uniform in time, so M_p=8 steps 288 deg in rotational phase per pass and samples only 5 distinct phases, confounding harmonics whose indices differ by 5 -- not the 360/M_p = 45 deg spacing a uniform-phase assumption would predict, which no cadence in this study produces. No reordering of the dwells within that M_p un-aliases it; this module does not re-simulate the map, so the reconstruction contrast it reports is N_eff plus the phase-grid argument, not a paired Delta r",
+    "aliasing_at_mp8": {
+      "mp": 8,
+      "ts": 3600.0,
+      "dt_pass_days": 10.8,
+      "phase_increment_deg": 288.0,
+      "phase_spacing_deg": 5.0,
+      "n_distinct_phases": 5,
+      "harmonic_confounding_period": 5,
+      "aliased_harmonics": [
+        5,
+        10,
+        15,
+        20,
+        25
+      ],
+      "lowest_aliased": 5
+    },
+    "gain_by_cadence": [
+      {
+        "mp": 4,
+        "ts": 7200.0,
+        "n_eff_uniform": 3.9720906484822023,
+        "n_eff_optimized": 3.9732254034788994,
+        "delta_n_eff": 0.0011347549966971293,
+        "improvement_pct": 0.02856820493587519
+      },
+      {
+        "mp": 8,
+        "ts": 3600.0,
+        "n_eff_uniform": 7.112467740237579,
+        "n_eff_optimized": 7.1272985952229195,
+        "delta_n_eff": 0.014830854985340203,
+        "improvement_pct": 0.2085191177941962
+      },
+      {
+        "mp": 16,
+        "ts": 1800.0,
+        "n_eff_uniform": 9.834110146582761,
+        "n_eff_optimized": 9.875403794588024,
+        "delta_n_eff": 0.04129364800526325,
+        "improvement_pct": 0.4199022320246465
+      },
+      {
+        "mp": 32,
+        "ts": 900.0,
+        "n_eff_uniform": 11.226495017999396,
+        "n_eff_optimized": 11.282912230677246,
+        "delta_n_eff": 0.05641721267785016,
+        "improvement_pct": 0.5025362999528942
+      },
+      {
+        "mp": 64,
+        "ts": 450.0,
+        "n_eff_uniform": 12.108212291151386,
+        "n_eff_optimized": 12.16930092701297,
+        "delta_n_eff": 0.06108863586158364,
+        "improvement_pct": 0.5045223389932375
+      }
+    ]
+  },
+  "summary": {
+    "mp_test": 8,
+    "ts_test_s": 3600.0,
+    "n_eff_uniform": 7.112467740237579,
+    "n_eff_optimized": 7.1272985952229195,
+    "delta_n_eff": 0.014830854985340203,
+    "gain_by_cadence": [
+      {
+        "mp": 4,
+        "ts": 7200.0,
+        "n_eff_uniform": 3.9720906484822023,
+        "n_eff_optimized": 3.9732254034788994,
+        "delta_n_eff": 0.0011347549966971293,
+        "improvement_pct": 0.02856820493587519
+      },
+      {
+        "mp": 8,
+        "ts": 3600.0,
+        "n_eff_uniform": 7.112467740237579,
+        "n_eff_optimized": 7.1272985952229195,
+        "delta_n_eff": 0.014830854985340203,
+        "improvement_pct": 0.2085191177941962
+      },
+      {
+        "mp": 16,
+        "ts": 1800.0,
+        "n_eff_uniform": 9.834110146582761,
+        "n_eff_optimized": 9.875403794588024,
+        "delta_n_eff": 0.04129364800526325,
+        "improvement_pct": 0.4199022320246465
+      },
+      {
+        "mp": 32,
+        "ts": 900.0,
+        "n_eff_uniform": 11.226495017999396,
+        "n_eff_optimized": 11.282912230677246,
+        "delta_n_eff": 0.05641721267785016,
+        "improvement_pct": 0.5025362999528942
+      },
+      {
+        "mp": 64,
+        "ts": 450.0,
+        "n_eff_uniform": 12.108212291151386,
+        "n_eff_optimized": 12.16930092701297,
+        "delta_n_eff": 0.06108863586158364,
+        "improvement_pct": 0.5045223389932375
+      }
+    ],
+    "aliasing": {
+      "4": {
+        "mp": 4,
+        "ts": 7200.0,
+        "dt_pass_days": 21.466666666666665,
+        "phase_increment_deg": 168.0,
+        "phase_spacing_deg": 15.0,
+        "n_distinct_phases": 4,
+        "harmonic_confounding_period": 15,
+        "aliased_harmonics": [
+          15,
+          30,
+          45,
+          60,
+          75
+        ],
+        "lowest_aliased": 15
+      },
+      "8": {
+        "mp": 8,
+        "ts": 3600.0,
+        "dt_pass_days": 10.8,
+        "phase_increment_deg": 288.0,
+        "phase_spacing_deg": 5.0,
+        "n_distinct_phases": 5,
+        "harmonic_confounding_period": 5,
+        "aliased_harmonics": [
+          5,
+          10,
+          15,
+          20,
+          25
+        ],
+        "lowest_aliased": 5
+      },
+      "16": {
+        "mp": 16,
+        "ts": 1800.0,
+        "dt_pass_days": 5.466666666666667,
+        "phase_increment_deg": 168.0,
+        "phase_spacing_deg": 15.0,
+        "n_distinct_phases": 15,
+        "harmonic_confounding_period": 15,
+        "aliased_harmonics": [
+          15,
+          30,
+          45,
+          60,
+          75
+        ],
+        "lowest_aliased": 15
+      },
+      "32": {
+        "mp": 32,
+        "ts": 900.0,
+        "dt_pass_days": 2.8,
+        "phase_increment_deg": 288.0,
+        "phase_spacing_deg": 5.0,
+        "n_distinct_phases": 5,
+        "harmonic_confounding_period": 5,
+        "aliased_harmonics": [
+          5,
+          10,
+          15,
+          20,
+          25
+        ],
+        "lowest_aliased": 5
+      },
+      "64": {
+        "mp": 64,
+        "ts": 450.0,
+        "dt_pass_days": 1.4666666666666666,
+        "phase_increment_deg": 168.0,
+        "phase_spacing_deg": 15.0,
+        "n_distinct_phases": 15,
+        "harmonic_confounding_period": 15,
+        "aliased_harmonics": [
+          15,
+          30,
+          45,
+          60,
+          75
+        ],
+        "lowest_aliased": 15
+      }
+    }
+  }
+}

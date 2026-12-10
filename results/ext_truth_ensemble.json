@@ -1,0 +1,255 @@
+{
+  "provenance": {
+    "module": "truth_ensemble",
+    "tier": "full",
+    "argv": [],
+    "generated_utc": "2026-11-01T00:43:25Z",
+    "numpy": "2.5.3",
+    "python": "3.12.10",
+    "fiducial": {
+      "nlat": 36,
+      "nlon": 72,
+      "nlat_fine": 72,
+      "nlon_fine": 144,
+      "ts": 1800.0,
+      "mp": 16,
+      "fc": 0.55,
+      "tau_days": 4.0,
+      "lam": 0.003,
+      "nsub": 16,
+      "truth_seed": 7,
+      "campaign_seed": 2026
+    },
+    "constants": {
+      "dtel": 1.0,
+      "dimg": 1338.45745035117,
+      "z": 97238615955000.0,
+      "z0": 9.257032744474102e+17,
+      "rpl": 6371000.0,
+      "prot": 86400.0,
+      "qexo": 80100.0,
+      "qcor": 6200000000.0
+    },
+    "n_truth_seeds": 5,
+    "n_noise_seeds": 4,
+    "fast_tier": false
+  },
+  "caveats": [
+    "Dominant cloudy uncertainty is within-map (noise seeds): between-map sd 0.02118 vs within-map (noise-seed) sd 0.02549; cloud-free between-map (0.00374 vs 0.00054)",
+    "Profiled-minus-deflate sign is NOT stable across truth maps (3 positive, 2 negative of 5 maps): mean difference +3.73e-06, member-to-member scatter 2.80e-04; the two solvers are indistinguishable under a geography change, which is a weaker statement than 'profiled is better'",
+    "Validation: truth_seed=7 reproduces archived fiducial to <1e-6",
+    "Full tier reduced to 5 truth x 4 noise seeds (20 members); the solve took 491.3 min, so the grid is a budget decision, not a convergence check"
+  ],
+  "headline": {
+    "cloudy_profiled_r": {
+      "mean": 0.31731094531783066,
+      "sd": 0.030394791052064718,
+      "se": 0.006796481895431906,
+      "n": 20,
+      "mean_over_sd": 10.43964884556348
+    },
+    "cloudfree_profiled_r": {
+      "mean": 0.9789200431085419,
+      "sd": 0.0034693171752329006,
+      "se": 0.0007757629039328315,
+      "n": 20,
+      "mean_over_sd": 282.1650467985319
+    },
+    "mean_over_sd_cloudy": 10.43964884556348,
+    "mean_over_sd_cloudfree": 282.1650467985319,
+    "cloudy_between_map_sd": 0.021178586382410162,
+    "cloudy_within_map_sd": 0.02549077091206666,
+    "sign_stable_cloudy": false,
+    "sign_stable_cloudfree": true,
+    "conclusion": "Across 5 independent planetary geographies the cloudy profiled correlation is 0.3173 +/- 0.0304 (sd), of which 0.0212 is between maps and 0.0255 within-map; the fiducial map ranks 1 of 5 on this metric. The profiled-minus-deflate gap is +3.73e-06 cloudy and +4.88e-05 cloud-free, with the sign stable across maps in the cloud-free case only, so the solver comparison is a null result under a geography change, while the fiducial map's place at the top of the ensemble is a real property of that map and not of the noise."
+  },
+  "validation": {
+    "truth_seed": 7,
+    "noise_seed": 11,
+    "cloudy_pearson": 0.33141461414486145,
+    "cloudy_archived": 0.3314146141448615,
+    "cloudy_deviation": 5.551115123125783e-17,
+    "cloudfree_pearson": 0.9786458617941645,
+    "cloudfree_archived": 0.9786458617941645,
+    "cloudfree_deviation": 0.0,
+    "pass": true
+  },
+  "summary": {
+    "cloudy": {
+      "profiled": {
+        "pearson": {
+          "mean": 0.31731094531783066,
+          "sd": 0.030394791052064718,
+          "se": 0.006796481895431906,
+          "n": 20,
+          "mean_over_sd": 10.43964884556348
+        },
+        "ssim": {
+          "mean": 0.12772257892838706,
+          "sd": 0.02276841967750209,
+          "se": 0.005091173413913851,
+          "n": 20
+        },
+        "nrmse": {
+          "mean": 0.7388546587531845,
+          "sd": 0.025502130682556228,
+          "se": 0.005702449777727883,
+          "n": 20
+        },
+        "bias": {
+          "mean": 0.23439860644775928,
+          "sd": 0.004674079100831919,
+          "se": 0.0010451558601671264,
+          "n": 20
+        },
+        "contrast": {
+          "mean": 0.4594369579033256,
+          "sd": 0.05107776093164337,
+          "se": 0.011421334558163757,
+          "n": 20
+        }
+      },
+      "deflate": {
+        "pearson": {
+          "mean": 0.31730721893399894,
+          "sd": 0.030411374175945475,
+          "se": 0.0068001899946595725,
+          "n": 20,
+          "mean_over_sd": 10.433833640604766
+        },
+        "ssim": {
+          "mean": 0.12754559627424933,
+          "sd": 0.022621609036581867,
+          "se": 0.005058345556622058,
+          "n": 20
+        },
+        "nrmse": {
+          "mean": 0.7401472135306344,
+          "sd": 0.025554975135366833,
+          "se": 0.005714266156599712,
+          "n": 20
+        },
+        "bias": {
+          "mean": 0.23497592170626955,
+          "sd": 0.004836321892955329,
+          "se": 0.0010814344513718577,
+          "n": 20
+        },
+        "contrast": {
+          "mean": 0.4593788282962016,
+          "sd": 0.051155153675674976,
+          "se": 0.011438640101825747,
+          "n": 20
+        }
+      }
+    },
+    "cloudfree": {
+      "profiled": {
+        "pearson": {
+          "mean": 0.9789200431085419,
+          "sd": 0.0034693171752329006,
+          "se": 0.0007757629039328315,
+          "n": 20,
+          "mean_over_sd": 282.1650467985319
+        },
+        "ssim": {
+          "mean": 0.7993070651208621,
+          "sd": 0.03835070586775008,
+          "se": 0.008575478530538923,
+          "n": 20
+        },
+        "nrmse": {
+          "mean": 0.05768915928170273,
+          "sd": 0.005541037799826501,
+          "se": 0.0012390137186307929,
+          "n": 20
+        },
+        "bias": {
+          "mean": -5.337122921060394e-05,
+          "sd": 0.0013016568989038314,
+          "se": 0.00029105933093305383,
+          "n": 20
+        },
+        "contrast": {
+          "mean": 1.050484152672737,
+          "sd": 0.0132872274101417,
+          "se": 0.0029711143721575317,
+          "n": 20
+        }
+      },
+      "deflate": {
+        "pearson": {
+          "mean": 0.9788712803449273,
+          "sd": 0.003473724335331706,
+          "se": 0.0007767483748896969,
+          "n": 20,
+          "mean_over_sd": 281.79302266121095
+        },
+        "ssim": {
+          "mean": 0.7991218943731464,
+          "sd": 0.03838491818931338,
+          "se": 0.008583128638207286,
+          "n": 20
+        },
+        "nrmse": {
+          "mean": 0.057761894591272234,
+          "sd": 0.005542121763717859,
+          "se": 0.001239256100325416,
+          "n": 20
+        },
+        "bias": {
+          "mean": 3.20082611192471e-05,
+          "sd": 0.001318929400863667,
+          "se": 0.0002949215797854229,
+          "n": 20
+        },
+        "contrast": {
+          "mean": 1.0504989258507098,
+          "sd": 0.013298966280797549,
+          "se": 0.0029737392634340875,
+          "n": 20
+        }
+      }
+    },
+    "sign_stability": {
+      "cloudy": {
+        "n_positive": 3,
+        "n_negative": 2,
+        "n_total": 5,
+        "stable": false
+      },
+      "cloudfree": {
+        "n_positive": 5,
+        "n_negative": 0,
+        "n_total": 5,
+        "stable": true
+      }
+    },
+    "variance_decomposition": {
+      "cloudy": {
+        "between_map_sd": 0.021178586382410162,
+        "within_map_sd": 0.02549077091206666,
+        "dominant": "within-map (noise seeds)"
+      },
+      "cloudfree": {
+        "between_map_sd": 0.003742208108731985,
+        "within_map_sd": 0.000543752315835074,
+        "dominant": "between-map"
+      }
+    }
+  },
+  "sign_stability": {
+    "cloudy": {
+      "n_positive": 3,
+      "n_negative": 2,
+      "n_total": 5,
+      "stable": false
+    },
+    "cloudfree": {
+      "n_positive": 5,
+      "n_negative": 0,
+      "n_total": 5,
+      "stable": true
+    }
+  }
+}

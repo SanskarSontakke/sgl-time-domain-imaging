@@ -1,0 +1,235 @@
+{
+  "headline": {
+    "status": "weather_model_sensitivity_range;_archived_collapse_not_reached",
+    "collapse_reproduced": false,
+    "r_ou_mean": 0.3422473576077381,
+    "r_ou_se": 0.008234007181601437,
+    "cover_ou": 0.5577,
+    "r_markov_mean": 0.6722647998199456,
+    "cover_markov": 0.3692,
+    "r_hawkes_mean": 0.2835619138038162,
+    "cover_hawkes": 0.6169,
+    "r_topo_mean": 0.4173967025667126,
+    "cover_topo": 0.5353,
+    "r_anchor_strong_mean": 0.4979249661037346,
+    "cover_anchor_strong": 0.5201,
+    "delta_r_markov_vs_ou": 0.33001744221220747,
+    "delta_r_hawkes_vs_ou": -0.05868544380392193,
+    "delta_r_topo_vs_ou": 0.07514934495897443,
+    "delta_r_anchor_strong_vs_ou": 0.1556776084959965,
+    "archived_collapse_r": 0.14443772348888434
+  },
+  "markov": {
+    "r_per_seed": [
+      0.6742816188241696,
+      0.6711733316572114,
+      0.6701888215175252,
+      0.6709413466669129,
+      0.6597867343167596,
+      0.683778449046335,
+      0.6757147575280729,
+      0.6808682130452725,
+      0.6753243693729977,
+      0.6605903562241994
+    ],
+    "r_mean": 0.6722647998199456,
+    "r_se": 0.002429359402189096,
+    "cover_per_seed": [
+      0.3683449074074074,
+      0.3654513888888889,
+      0.36930941358024694,
+      0.36863425925925924,
+      0.36689814814814814,
+      0.37191358024691357,
+      0.37451774691358025,
+      0.36853780864197533,
+      0.3653549382716049,
+      0.37287808641975306
+    ],
+    "paired_vs_ou": {
+      "delta_r": 0.33001744221220747,
+      "se": 0.009551889541479668,
+      "n": 10
+    }
+  },
+  "hawkes": {
+    "r_per_seed": [
+      0.2778951329717572,
+      0.30412298668546806,
+      0.2880695498622292,
+      0.2576374045495745,
+      0.31555602996288223,
+      0.2840135668746818,
+      0.2514990550035423,
+      0.29968963401145093,
+      0.24131968960630384,
+      0.31581608851027143
+    ],
+    "r_mean": 0.2835619138038162,
+    "r_se": 0.008355945394971625,
+    "cover_per_seed": [
+      0.6037808641975309,
+      0.6030092592592593,
+      0.6575038580246914,
+      0.6249035493827161,
+      0.6121720679012346,
+      0.6075424382716049,
+      0.6501736111111112,
+      0.6100501543209876,
+      0.6146797839506173,
+      0.5847800925925926
+    ],
+    "paired_vs_ou": {
+      "delta_r": -0.05868544380392193,
+      "se": 0.009020859112978917,
+      "n": 10
+    }
+  },
+  "topo_anchored": {
+    "r_per_seed": [
+      0.4092677649965739,
+      0.44419934113742643,
+      0.4413698630491865,
+      0.3724496126733757,
+      0.4540599798182993,
+      0.42523358331807193,
+      0.3752690099348434,
+      0.42542073751818593,
+      0.38082692457999356,
+      0.4458702086411686
+    ],
+    "r_mean": 0.4173967025667126,
+    "r_se": 0.009872657981665629,
+    "cover_per_seed": [
+      0.5190972222222222,
+      0.5276813271604939,
+      0.576195987654321,
+      0.5634645061728395,
+      0.5219907407407407,
+      0.5216049382716049,
+      0.5532407407407407,
+      0.5102237654320988,
+      0.537133487654321,
+      0.5218942901234568
+    ],
+    "paired_vs_ou": {
+      "delta_r": 0.07514934495897443,
+      "se": 0.009343593607015794,
+      "n": 10
+    }
+  },
+  "strong_anchor_arm": {
+    "note": [
+      "static orographic offset doubled; NOT a phase-locking test"
+    ],
+    "r_per_seed": [
+      0.49485691327827325,
+      0.5242627332764926,
+      0.5252704120649646,
+      0.4485526583080267,
+      0.5352131348636116,
+      0.5076721727865845,
+      0.45834475078228026,
+      0.5032220629642536,
+      0.4638239383675839,
+      0.5180308843452748
+    ],
+    "r_mean": 0.4979249661037346,
+    "cover_per_seed": [
+      0.5148533950617284,
+      0.5160108024691358,
+      0.5559413580246914,
+      0.5582561728395061,
+      0.5043402777777778,
+      0.5085841049382716,
+      0.5303819444444444,
+      0.4871720679012346,
+      0.5212191358024691,
+      0.5043402777777778
+    ],
+    "paired_vs_ou": {
+      "delta_r": 0.1556776084959965,
+      "se": 0.009505503585704258,
+      "n": 10
+    },
+    "collapse_reproduced": false
+  },
+  "ou_reference": {
+    "r_per_seed": [
+      0.3314146141448615,
+      0.328965129388909,
+      0.39578099018400514,
+      0.3403565837714918,
+      0.3357610346286732,
+      0.34215513219725774,
+      0.32713895973886153,
+      0.3245966353813864,
+      0.31433598091282433,
+      0.38196851572911034
+    ],
+    "r_mean": 0.3422473576077381,
+    "r_se": 0.008234007181601437,
+    "cover_mean": 0.5576997995376587
+  },
+  "archived_collapse_reference": {
+    "source": "results/audit.json:robust_clim.surf",
+    "r_mean": 0.14443772348888434,
+    "r_se": 0.01236093329041099,
+    "n_seeds": 10
+  },
+  "caveats": [
+    "Markov model uses simplified 3-state transition matrix; real cloud physics is more complex",
+    "Hawkes excitation parameter (0.3) is assumed; not calibrated to Earth data",
+    "Topographic anchor uses albedo as proxy for orography; real mountains have different signatures",
+    "sigma_cl is the OU-calibrated value and is NOT recalibrated per model, so the realized final-frame cover differs by arm (OU 0.5577, Markov 0.3692, Hawkes 0.6169, topo 0.5353, strong anchor 0.5201); absolute r across arms is therefore a sensitivity range, not a controlled A/B test",
+    "Each model runs simulate_dataset independently; cloud fields are not shared across models",
+    "The anchored arm is OU noise plus a STATIC orographic offset; it has no rotational phase locking, so it neither reproduces nor refutes the spine's surf_coupling collapse case (read from audit.robust_clim instead)",
+    "10 noise seeds; the collapse reference is the spine's 10-seed ensemble, so the two are not paired"
+  ],
+  "provenance": {
+    "module": "cloud_physics",
+    "tier": "full",
+    "argv": [],
+    "generated_utc": "2026-11-01T01:02:28Z",
+    "numpy": "2.5.3",
+    "python": "3.12.10",
+    "fiducial": {
+      "nlat": 36,
+      "nlon": 72,
+      "nlat_fine": 72,
+      "nlon_fine": 144,
+      "ts": 1800.0,
+      "mp": 16,
+      "fc": 0.55,
+      "tau_days": 4.0,
+      "lam": 0.003,
+      "nsub": 16,
+      "truth_seed": 7,
+      "campaign_seed": 2026
+    },
+    "constants": {
+      "dtel": 1.0,
+      "dimg": 1338.45745035117,
+      "z": 97238615955000.0,
+      "z0": 9.257032744474102e+17,
+      "rpl": 6371000.0,
+      "prot": 86400.0,
+      "qexo": 80100.0,
+      "qcor": 6200000000.0
+    },
+    "seeds_used": [
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20
+    ],
+    "fast": false,
+    "wall_time_s": 1142.7
+  }
+}
