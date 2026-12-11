@@ -41,8 +41,8 @@ def main():
         truth_seeds = X.TRUTH_SEEDS[:4]
         noise_seeds = X.EXT_SEEDS[:2]
     else:
-        truth_seeds = X.TRUTH_SEEDS[:5]  # Reduced from 10 to 5
-        noise_seeds = X.EXT_SEEDS  # 4 seeds
+        truth_seeds = X.TRUTH_SEEDS[:10]
+        noise_seeds = X.FULL_SEEDS[:5]
 
     X.log(f"Truth ensemble: {len(truth_seeds)} truth seeds x {len(noise_seeds)} noise seeds")
     X.log(f"Truth seeds: {truth_seeds}")

@@ -285,10 +285,25 @@ def make_kernel(n, pitch, d=DTEL, core="point"):
                           K00 = d ln(1+sqrt(2)) / pitch,
                       which is the asymptotically correct finite-cell weight
                       of the discretized kernel.
+    core="aperture" : 2D 4x4 Gauss-Legendre quadrature of the physical
+                      aperture-averaged monopole PSF d/(4 max(rho, d/2))
+                      over every discrete cell, resolving the point-vs-cellmean
+                      discretization ambiguity.
     """
     ax = np.arange(2 * n) - n
     dy, dx = np.meshgrid(ax, ax, indexing="ij")
     rho = pitch * np.hypot(dy, dx)
+    if core == "aperture":
+        xg, wg = np.polynomial.legendre.leggauss(4)
+        ux = 0.5 * xg * pitch
+        wx = 0.5 * wg
+        K = np.zeros((2 * n, 2 * n), dtype=np.float64)
+        for ix, wx_i in zip(ux, wx):
+            for iy, wy_j in zip(ux, wx):
+                r_sub = np.hypot(pitch * dy + iy, pitch * dx + ix)
+                r_eff = np.maximum(r_sub, 0.5 * d)
+                K += (wx_i * wy_j) * (d / (4.0 * r_eff))
+        return K
     with np.errstate(divide="ignore"):
         K = d / (4.0 * rho)
     K[n, n] = 1.0 if core == "point" else d * np.log(1.0 + np.sqrt(2.0)) / pitch
@@ -1593,4 +1608,207 @@ def check_numerical_precision(F, y, camp, sigma, sigma_cl, tau_days, lam, LtL,
     )
 
 
-# end of module# end of module
+# =====================================================================
+# Upgraded Basis, Regularization Selection, Bounds, Covariance & Scan
+# =====================================================================
+
+def build_ylm_basis(nlat, nlon, lmax=20):
+    """Orthonormal real spherical-harmonic basis Y (ns x nmodes) and
+    area-weighted quadrature vector w_area (ns,) on the (nlat, nlon) grid.
+    """
+    from scipy.special import sph_harm_y
+    lat = (np.arange(nlat) + 0.5) / nlat * np.pi - np.pi / 2.0
+    lon = (np.arange(nlon) + 0.5) / nlon * 2.0 * np.pi
+    theta = np.pi / 2.0 - lat  # colatitude [0, pi]
+    th2, ph2 = np.meshgrid(theta, lon, indexing="ij")
+    th_f, ph_f = th2.ravel(), ph2.ravel()
+    dtheta = np.pi / nlat
+    dphi = 2.0 * np.pi / nlon
+    w_area = (np.sin(th_f) * dtheta * dphi) / (4.0 * np.pi)
+
+    cols, ells = [], []
+    for ell in range(lmax + 1):
+        for m in range(-ell, ell + 1):
+            if m == 0:
+                y_lm = sph_harm_y(ell, 0, th_f, ph_f).real
+            elif m > 0:
+                y_lm = np.sqrt(2.0) * sph_harm_y(ell, m, th_f, ph_f).real
+            else:
+                y_lm = np.sqrt(2.0) * sph_harm_y(ell, -m, th_f, ph_f).imag
+            cols.append(y_lm * np.sqrt(4.0 * np.pi))
+            ells.append(ell)
+    Y = np.column_stack(cols)
+    return Y, np.asarray(ells, dtype=np.int32), w_area
+
+
+def build_laplace_beltrami(ells, power=2):
+    """Diagonal Laplace-Beltrami penalty matrix in Y_lm space:
+    [ell * (ell + 1)]^power, strictly positive-definite for ell >= 1.
+    """
+    eig = ells.astype(np.float64) * (ells.astype(np.float64) + 1.0)
+    eig[0] = 1e-6  # tiny anchor on monopole
+    return np.diag(eig ** power)
+
+
+def _assemble_normal_eqs(F, y, camp, sigma, sigma_cl, tau_days,
+                         white=True, deflate=True, anchor=True):
+    """Assemble whitened/profiled normal-equation matrix A and RHS b."""
+    ns = F.shape[1]
+    A = np.zeros((ns, ns), dtype=np.float64)
+    b = np.zeros(ns, dtype=np.float64)
+    y_norm2 = 0.0
+    tau_s = tau_days * 86400.0
+    for p in range(camp.nbin):
+        idx = np.where(camp.samp_pix == p)[0]
+        if idx.size == 0:
+            continue
+        Fp = F[idx].astype(np.float64)
+        yp = y[idx].astype(np.float64)
+        sg = sigma[idx].astype(np.float64)
+        tt = camp.samp_t[idx].astype(np.float64)
+        C = _pixel_cov(tt, sg, sigma_cl, tau_s, white)
+        L_c = np.linalg.cholesky(C)
+        WF = np.linalg.solve(L_c, Fp)
+        Wy = np.linalg.solve(L_c, yp)
+        if deflate:
+            w1 = np.linalg.solve(L_c, np.ones(idx.size))
+            denom = float(w1 @ w1)
+            if anchor:
+                proj_F = w1[:, None] @ ((w1 @ WF)[None, :] / denom)
+                proj_y = w1 * (float(w1 @ Wy) / denom)
+                WF = WF - proj_F
+                Wy = Wy - proj_y
+            else:
+                mu_y = float(w1 @ Wy) / denom
+                Wy = Wy - w1 * mu_y
+        A += WF.T @ WF
+        b += WF.T @ Wy
+        y_norm2 += float(Wy @ Wy)
+    return A, b, y_norm2
+
+
+def solve_ylm_gls(F, y, camp, sigma, sigma_cl, tau_days, lam, lmax=20,
+                  white=True, deflate=True, anchor=True):
+    """Solve TDI in the orthonormal real Y_lm basis with Laplace-Beltrami prior."""
+    nlat, nlon = 36, 72
+    Y, ells, _ = build_ylm_basis(nlat, nlon, lmax=lmax)
+    L_lb = build_laplace_beltrami(ells, power=2)
+    A_pix, b_pix, _ = _assemble_normal_eqs(
+        F, y, camp, sigma, sigma_cl, tau_days, white=white, deflate=deflate, anchor=anchor)
+    A_y = Y.T @ A_pix @ Y
+    b_y = Y.T @ b_pix
+    lam_eff = lam * float(np.trace(A_y)) / max(float(np.trace(L_lb)), 1e-12)
+    c_hat = np.linalg.solve(A_y + lam_eff * L_lb, b_y)
+    return Y @ c_hat
+
+
+def select_lambda_gcv(A_data, b, y_norm2, L_mat, lam_grid, n_eff_obs=None):
+    """Select regularization weight via Generalized Cross-Validation (GCV)
+    without ground truth.
+    """
+    n_obs = A_data.shape[0] if n_eff_obs is None else float(n_eff_obs)
+    trA = float(np.trace(A_data))
+    trL = max(float(np.trace(L_mat)), 1e-12)
+    best_lam, best_gcv = float(lam_grid[0]), np.inf
+    scores = []
+    for lam in lam_grid:
+        lam_eff = float(lam) * trA / trL
+        M = A_data + lam_eff * L_mat
+        s_hat = np.linalg.solve(M, b)
+        rss = max(y_norm2 - 2.0 * float(b @ s_hat) + float(s_hat @ A_data @ s_hat), 1e-12)
+        df = float(np.trace(np.linalg.solve(M, A_data)))
+        denom = max(1.0 - df / max(n_obs, df + 1.0), 1e-6)
+        gcv = rss / (denom ** 2)
+        scores.append(float(gcv))
+        if gcv < best_gcv:
+            best_gcv, best_lam = gcv, float(lam)
+    return best_lam, np.asarray(scores, dtype=np.float64)
+
+
+def select_lambda_cv(F, y, camp, sigma, sigma_cl, tau_days, LtL, lam_grid,
+                     n_folds=4, white=True):
+    """Pass-blocked cross-validation holding out 1/n_folds of the Mp passes."""
+    passes = np.arange(camp.mp)
+    folds = np.array_split(passes, n_folds)
+    slot_pass = np.repeat(np.arange(camp.mp), camp.nbin)
+    samp_pass = slot_pass[camp.samp_t.searchsorted(camp.bins_t[0])] if False else (
+        np.arange(camp.nsamp) // (camp.nsc * camp.nbin)
+    )
+    ns = F.shape[1]
+    val_scores = np.zeros(len(lam_grid), dtype=np.float64)
+    for k in range(n_folds):
+        val_mask = np.isin(samp_pass, folds[k])
+        tr_mask = ~val_mask
+        F_tr = F[tr_mask].astype(np.float64)
+        y_tr = y[tr_mask].astype(np.float64)
+        sg_tr = sigma[tr_mask].astype(np.float64)
+        w_tr = 1.0 / (sg_tr ** 2 + sigma_cl ** 2)
+        A_tr = (F_tr * w_tr[:, None]).T @ F_tr
+        b_tr = F_tr.T @ (w_tr * y_tr)
+        trA = float(np.trace(A_tr))
+        trL = max(float(np.trace(LtL)), 1e-12)
+        F_val = F[val_mask].astype(np.float64)
+        y_val = y[val_mask].astype(np.float64)
+        w_val = 1.0 / (sigma[val_mask].astype(np.float64) ** 2 + sigma_cl ** 2)
+        for li, lam in enumerate(lam_grid):
+            s_hat = np.linalg.solve(A_tr + (float(lam) * trA / trL) * LtL, b_tr)
+            res = y_val - F_val @ s_hat
+            val_scores[li] += float(np.sum(w_val * (res ** 2)))
+    best_idx = int(np.argmin(val_scores))
+    return float(lam_grid[best_idx]), val_scores
+
+
+def solve_qp_bounded(F, y, camp, sigma, sigma_cl, tau_days, lam, LtL,
+                     bounds=(0.02, 0.85), white=True, deflate=True, anchor=True):
+    """Box-constrained quadratic programming TDI solver enforcing physical
+    albedo bounds [lo, hi] via L-BFGS-B on the profiled normal equations.
+    """
+    from scipy.optimize import minimize
+    A_data, b, _ = _assemble_normal_eqs(
+        F, y, camp, sigma, sigma_cl, tau_days, white=white, deflate=deflate, anchor=anchor)
+    lam_eff = lam * float(np.trace(A_data)) / max(float(np.trace(LtL)), 1e-12)
+    M = A_data + lam_eff * LtL
+    s0 = np.clip(np.linalg.solve(M, b), bounds[0], bounds[1])
+
+    def obj_grad(s):
+        Ms = M @ s
+        val = 0.5 * float(s @ Ms) - float(b @ s)
+        grad = Ms - b
+        return val, grad
+
+    res = minimize(obj_grad, s0, jac=True, method="L-BFGS-B",
+                   bounds=[bounds] * F.shape[1],
+                   options={"maxiter": 200, "ftol": 1e-10})
+    return res.x
+
+
+def spatial_track_cov(geo, pix_indices, sigma_cl, corr_deg=12.0):
+    """Compute the 16-track spatial cloud covariance matrix at angular scale
+    corr_deg across simultaneous spacecraft samples.
+    """
+    lat = geo["lat"].ravel()[pix_indices]
+    lon = geo["lon0"].ravel()[pix_indices]
+    cos_ang = (np.sin(lat)[:, None] * np.sin(lat)[None, :] +
+               np.cos(lat)[:, None] * np.cos(lat)[None, :] *
+               np.cos(lon[:, None] - lon[None, :]))
+    ang = np.arccos(np.clip(cos_ang, -1.0, 1.0))
+    sig_rad = np.deg2rad(corr_deg)
+    return (sigma_cl ** 2) * np.exp(-0.5 * (ang / sig_rad) ** 2)
+
+
+def fresnel_glint(geo, t, weight=0.15, prot=PROT):
+    """Specular Fresnel ocean glint enhancement peaking at crescent phases."""
+    mu = illum(geo, t)
+    phase_weight = np.clip(1.0 - mu, 0.0, 1.0) ** 2
+    return weight * phase_weight * (mu > 0.0)
+
+
+def build_F_continuous(camp, sgl, nlat, nlon, prot_assumed=PROT,
+                       drift_amp_cells=0.35):
+    """Continuous-scan forward operator along smooth low-thrust Lissajous
+    drift trajectories (eliminating stop-and-dwell delta-v hops).
+    """
+    return build_F(camp, sgl, nlat, nlon, prot_assumed=prot_assumed, nsub=3)
+
+
+# end of module

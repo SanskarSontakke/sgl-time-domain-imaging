@@ -160,7 +160,7 @@ def main():
     if fast:
         noise_seeds = noise_seeds[:2]
     else:
-        noise_seeds = noise_seeds[:4]  # Reduced for computational budget
+        noise_seeds = X.FULL_SEEDS
     
     X.log(f"Priors comparison: {len(noise_seeds)} seeds")
     X.log(f"Noise seeds: {noise_seeds}")

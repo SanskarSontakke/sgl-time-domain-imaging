@@ -1,0 +1,9 @@
+{
+  "seeds": [
+    11,
+    12
+  ],
+  "r_substellar_gcm_mean": 0.14950625083037172,
+  "r_substellar_gcm_se": 0.00012002887940559814,
+  "elapsed_s": 43.86
+}

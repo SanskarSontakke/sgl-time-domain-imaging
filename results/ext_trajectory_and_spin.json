@@ -1,0 +1,10 @@
+{
+  "seeds": [
+    11,
+    12
+  ],
+  "r_continuous_scan_mean": 0.3257236243901306,
+  "sharpness_aligned_mean": 0.06326627106770054,
+  "sharpness_phi15_mean": 0.0470983904993621,
+  "elapsed_s": 68.43
+}

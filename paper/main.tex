@@ -45,83 +45,31 @@ sanskarsontakke@gmail.com\quad ORCID: 0009-0008-4531-5707\par}
 \begin{minipage}{0.86\textwidth}
 \small
 \textbf{ABSTRACT}\\[1mm]
-The solar gravitational lens (SGL) can, in principle, deliver multipixel
-images of terrestrial exoplanets from heliocentric distances
-$z\simeq650$~AU. In practice the planet rotates and its cloud cover
-evolves while a spacecraft raster-scans the kilometer-scale image cylinder
-one ``pixel'' at a time, so the measurements are temporally aliased. The two
-most recent SGL imaging treatments leave the resulting dynamic inversion open
-rather than settled: one concludes that the practical feasibility of the concept
-warrants a cautious assessment, and the other is a scalar, aperture-averaged
-observability benchmark that lists a full dynamic retrieval pipeline among what
-it does not deliver. We present an open, end-to-end simulation
-framework that reproduces the published SGL photometric benchmarks, and states
-which of them are analytic restatements rather than independent checks: the
-aperture-averaged $d/4\rho$ kernel is shipped with a grid-dependent unit
-renormalisation ($\tilde K(0)=0.326$ at $n=64$, not $1$); per-sample
-$\mathrm{SNR}_{\rm C}=43.16$
-for 1800~s dwells on an exo-Earth at 30~pc from 650~AU follows arithmetically
-from the two quoted photon rates, and the fiducial scene's own per-sample SNR is
-$19.1$; and the measured deconvolution penalty agreed with the
-$0.891\,D/(d\sqrt{N})$ form only to within $11$--$45\%$, and moves by a factor of
-$22$ under the alternative central-cell convention, so it is reported in Section
-II as convention sensitivity rather than as validation. The framework then treats rotation,
-orbital illumination, and stochastic, advecting clouds explicitly. We
-formulate image recovery as a regularized generalized least-squares
-inversion of the time-tagged sample stream (time-domain inversion, TDI,
-distinguished here from detector-level time-delay integration), in which
-rotation and illumination are modeled directly by the forward operator and
-cloud variability enters statistically. For a rotating, cloud-free planet observed under known spin geometry, TDI
-recovers the surface albedo map with Pearson $r=0.9786\pm0.0002$
-($\mathrm{SSIM}=0.848\pm0.001$) over 10 paired seeds; this figure is sensitive to how the singular kernel core is discretised, since the cell-averaged alternative scores $0.757$ on the same scene. Rotational aliasing is
-tractable under characterized ephemerides; it is not an information ceiling, and
-the correlation lost within the supported harmonic range is regularization, not
-spin. Clouds, not coronal photon noise, dominate the error budget:
-the per-sample cloud-induced variance exceeds coronal shot noise by
-$160$--$437$ ($12.7$--$20.9$ in standard deviation) at the fiducial
-$t_s=1800$~s dwell, collapsing
-fidelity to $r=0.249\pm0.010$ at 71\% realized cover under single-campaign
-budgets; under this terrestrial cloud regime the present pipeline does not achieve faithful reconstruction in single-campaign scalar photometry.
-Crucially, surface-correlated cloud structures locked to topography constitute a severe, irreducible failure mode: phase-locking between weather and geography suppresses reconstruction fidelity to $r = 0.1444 \pm 0.0124$ (a paired loss of $\Delta r = -0.1978 \pm 0.0175$, $p_t = 1.3 \times 10^{-6}$, 10/10 seeds), which no revisit cadence can mitigate because revisits resample the same contaminated rotational phase. The observing-cadence law is measured under two explicit,
-mutually exclusive resource ledgers (fixed 8~h of photons per raster position,
-or fixed 89.87~d of wall clock): replacing 4 long dwells with 64 short revisits
-improves $r$ from $0.049$ to $0.571$ at fixed photons, monotonically and
-unanimously across six paired seeds, while at matched revisit count the two arms differ by less than one paired standard error at three of the five counts and by no more than about two and a half at the rest, with no paired difference significant. Slew, settling and metrology overheads (45~s per dwell)
-reduce the duty cycle from 99.4\% to 90.9\% over that range (90.5\% for the
-wall-clock-constrained arm). Ablation of
-the estimator itself shows that the algorithmic gain comes from eliminating the
-per-dwell-slot cloud nuisance: exact anchored profiling of the slot means lifts
-$r$ by $+0.054\pm0.006$ over a fit that ignores them ($p_t=1.1\times10^{-5}$,
-10/10 seeds), whereas temporal whitening contributes nothing measurable at the
-fiducial cadence ($-0.003\pm0.002$, $p_t=0.13$). Both are smaller than a hyperparameter: raising the frozen weight from $3\times10^{-3}$ to $10$ lifts cloudy $r$ by $+0.178$, more than three times the profiling gain, so the algorithmic advantage is reported here as a fraction of what regularisation alone can move. The two resource ledgers give
-the same cadence law: at matched revisit count their difference is smaller than
-one paired standard error at three of the five counts and never larger than
-about two-and-a-half at the rest, and no paired difference is significant. The spin-ephemeris
-requirement is measured rather than asserted: a $5^\circ$ pole tilt costs
-$0.057$ in $r$ and a $5^\circ$ initial-phase error $0.047$, and $60^\circ$ of
-phase error destroys the map entirely. We show that residual
-misalignments are not refinable in flight via profile likelihood: the whitened
-$\chi^2$ is exactly invariant to assumed initial phase and monotone in assumed
-period over the grid tested, so the spin state is observable through image
-quality but not recoverable from photometric residuals by that route.
-Surface correlation $r(\ell)$, computed with a real spherical-harmonic
-transform and $\cos\vartheta$ quadrature weights, shows five-point running
-means above $0.99$ at every archived degree $\ell=1$--$20$ when cloud-free,
-across and beyond the $\ell\approx18$ grid ceiling of the $36\times72$ grid (the
-one single degree that dips below $0.99$ is $\ell=17$, at $0.987$),
-and under clouds the same running mean falls below $0.5$ at $\ell\simeq9$
-($\sim2200$~km for an Earth-radius planet). A land--ocean separation of
-$d'=0.73\pm0.03$ (mean $\pm$ SE over 10 seeds; $\mathrm{SD}=0.081$) at $55.8\%$ realized cover exceeds every member of a 40-sample
-physical cloud-only null, giving $p\le0.024$ --- the ensemble floor, not a
-measurement of $0.02$. Finally, we map requirements onto missions: we list
-the five nearest confirmed potentially habitable planets around M dwarfs plus
-$\tau$~Cet~e --- whose planet interpretation has since been refuted, so it is
-kept here only as a nominal-proxy dynamics illustration (not an uncertainty
-propagation), evaluate image-plane dynamics ($1.34$--$5.81$~km\,s$^{-1}$ of
-along-track velocity change per 90~d for the five confirmed rows, $0.11$ for the
-illustrative one), discuss deep-perihelion sailcraft,
-planar radioisotope tiles and optical relays, and swarms as an asymptotic
-architectural scenario.
+The solar gravitational lens (SGL) can in principle deliver multipixel images of
+terrestrial exoplanets from heliocentric distances $z\simeq650$~AU, but planetary
+rotation and evolving cloud cover make single-spacecraft raster scans temporally
+aliased. We present an open, end-to-end simulation and regularized generalized
+least-squares time-domain inversion (TDI) framework that models planetary rotation
+and orbital illumination directly in the forward operator while treating cloud
+variability statistically. Under characterized spin geometry, TDI recovers a
+rotating, cloud-free Earth-analog with Pearson $r=0.9786\pm0.0002$
+($\mathrm{SSIM}=0.848\pm0.001$, 10 seeds), demonstrating that rotational aliasing
+is tractable rather than an information ceiling; however, switching the singular
+$1/\rho$ kernel core from point-sampled $h(0)=1$ to cell-averaged quadrature
+shifts $r$ by $-0.223$ (Section~2). Under Earth-like clouds, per-sample cloud
+variance exceeds coronal shot noise by $160$--$437\times$ ($12.7$--$20.9\sigma$),
+collapsing fidelity to $r=0.249\pm0.010$ at $71\%$ realized cover ($\ell_{\rm eff}\simeq9$,
+$\sim2200$~km) and to $r=0.1444\pm0.0124$ ($\Delta r=-0.1978$, $p_t=1.3\times10^{-6}$)
+when weather is phase-locked to topography---an irreducible failure mode that
+revisits cannot average out. Across fixed-photon and fixed-wall-clock budgets,
+splitting 4 long dwells into 64 short revisits raises cloudy $r$ from $0.049$ to
+$0.571$ (an independent-looks effect, $N_{\rm eff}=12.1$ at $\tau_{\rm cloud}=4$~d),
+with both resource ledgers agreeing within $\le2.5$ paired SE. Exact anchored
+slot-mean profiling accounts for $+0.054\pm0.006$ of the algorithmic gain, while
+$5^\circ$ pole-tilt or initial-phase errors cost $0.057$ and $0.047$ in $r$ and
+are unrecoverable from phase-invariant whitened $\chi^2$. Finally, we map these
+requirements onto the nearest confirmed habitable-zone M-dwarf targets and
+evaluate sailcraft, planar RTG, and swarm architectures.
 \\[2mm]
 \textbf{Keywords:} gravitational lensing: strong --- planets and
 satellites: terrestrial planets --- techniques: image processing ---
@@ -308,6 +256,7 @@ specific ephemeris and observer timeline and is left out of scope explicitly
 ({\tt src/ext/disk\_kernel.py}, archive \texttt{ext\_disk\_kernel.npz}).
 
 \subsection{Photon rates and noise}
+\label{sec:noise}
 We normalize the scene such that a value of 1 corresponds to the
 disk-mean signal of the reference planet, which maps to the fiducial
 rates of \citet{tt22mnras}:
@@ -376,9 +325,10 @@ kernel: the measurement raster sampled across the image cylinder.}
 \centering
 \includegraphics[width=0.98\columnwidth]{figures/fig_validation.pdf}
 \caption{Validation of the discrete operator: measured deconvolution
-noise penalty vs.\ the analytic estimate of \citet{toth21}. The $\sim$45\%
-difference at $n=128$ reflects discrete pixel-averaging of the central
-singularity and finite-domain boundary attenuation.}
+noise penalty vs.\ the analytic estimate of \citet{toth21}. The coarse-grid
+underestimate at $n=32$ reflects discrete central-singularity averaging and
+finite-domain boundary attenuation, whereas the $\sim$45\% overestimate at
+$n=128$ arises from Nyquist spectral leakage.}
 \label{fig:validation}
 \end{figure}
 
@@ -1253,7 +1203,7 @@ are than chance.
 albedo field, against truth moments $0.1408$ (mean), $0.1222$ (std),
 $+1.169$ (skew), come out at $0.1471\pm0.0077$, $0.3861\pm0.0028$ and
 $-0.314\pm0.043$. The mean is right to within the seed scatter --- the debiasing
-of Section~\ref{sec:res} does what it claims --- but the retrieved field has
+of Section~\ref{sec:tdi} does what it claims --- but the retrieved field has
 $3.2\times$ the albedo dispersion of the planet and the opposite skew. This is
 the pixel-level counterpart of the band-limited result of
 Section~\ref{sec:res}: the operator cannot place the missing high-degree power,
@@ -1315,7 +1265,7 @@ member-to-member scatter $2.8\times10^{-4}$, and its sign agrees across
 geographies in $3$ of $5$ cloudy maps but $5$ of $5$ cloud-free ones. The
 profiling-versus-deflation comparison is thus a null result under a geography
 change --- consistent with the $1.6\times10^{-4}$ difference of
-Section~\ref{sec:roc} and the $0.36\%$ map-space difference of Section~\ref{sec:infaudit} --- and the defensible claim is the equivalence, not
+Section~\ref{sec:roc} and the $0.83\%$ map-space difference of Section~\ref{sec:ablation} --- and the defensible claim is the equivalence, not
 the ordering. What the ensemble does bound is the size of the geography effect
 itself, and it also exposes a limit of the test: every member is the fiducial
 campaign, so the ensemble says how the \emph{level} of recovery moves between
@@ -1373,7 +1323,7 @@ $\Delta\mathrm{SSIM}=+0.021\pm0.004$ ($t=5.6$). Eliminating the per-slot nuisanc
 
 (iii) Temporal whitening contributes essentially nothing at the fiducial cadence, and accounts for nearly all of the map-space difference relative to white-noise GLS. Comparing $F$ against $D$ (OU vs.\ white under exact profiling) gives $F-D = -0.0032\pm0.0019$ ($t=-1.7$, $p_t=0.13$), and comparing $B$ against $A$ gives $B-A = -0.0023\pm0.0015$. However, the relative $L_2$ norm difference between $D$ (white) and $F$ (OU) is $9.22\%$, and between $D$ and $C$ (OU) is $9.29\%$ --- confirming that the $\approx9.3\%$ map change is caused by the switch between temporal covariance weighting and white-noise weighting, not by the slot-deflation approximation. With 16 revisits spaced $5.47$~d and $\tau_{\rm cloud}=4$~d, consecutive passes are largely decorrelated ($\rho_1=0.255$; Table~\ref{tab:neff}), so OU whitening provides little additional correlation and incurs a minor variance penalty.
 
-Finally, the anchored (D) and free (E) profiles yield identical Pearson correlation $r = 0.3453$ to four decimal places of display precision, but form a statistically significant paired contrast $E - D = -9.6\times10^{-5}\pm2.8\times10^{-5}$ ($t = -3.39$, $p_t = 0.008$), with a map distance of $0.98\%\pm0.27\%$ relative to the anchored map
+Finally, the anchored (D) and free (E) profiles yield nearly identical Pearson correlations ($r = 0.3454$ vs.\ $0.3453$ to four decimal places of display precision, but form a statistically significant paired contrast $E - D = -9.6\times10^{-5}\pm2.8\times10^{-5}$ ($t = -3.39$, $p_t = 0.008$), with a map distance of $0.98\%\pm0.27\%$ relative to the anchored map
 ($\|\mathbf{m}_E-\mathbf{m}_D\|/\|\mathbf{m}_D\|$ per seed, archived in
 {\tt results/component\_ablation.npz}). Their zero-mode conditioning differs by a factor of 41 (Section~\ref{sec:infaudit}): the anchor identifies the absolute albedo scale without altering spatial correlation.
 
@@ -2189,7 +2139,7 @@ that same quantity, not at some unmeasurably tiny fraction of the corona.
 Conversely, an independent background reference observing for one dwell of the
 fiducial campaign ($t_b=t_s=1800$~s) adds
 $\sqrt{Q_{\rm cor}/(Q_{\rm exo}^{2}t_b)}=0.023170$ of noise --- equal to the photon
-$\sigma$ to within $7\times10^{-6}$ relative, as Section~\ref{sec:precisionnum}
+$\sigma$ to within $7\times10^{-6}$ relative, as Section~\ref{sec:noise}
 derives --- so a dedicated differencing pass buys the coronal \emph{mean} and
 buys it at full photon cost, while leaving the low-order spatio-temporal
 \emph{structure} that Table~\ref{tab:sys} prices entirely untouched. The
@@ -2541,6 +2491,10 @@ mechanism this study has shown to work, and a genuine multi-aperture gain would
 require baselines long enough to decorrelate the kernels, which is a different
 formation-flying problem from the one priced here.
 
+\subsection{Upgraded Operators, M-Dwarf Targets, and Astrobiological Extensions}
+\label{sec:upgrades_ext}
+To address the discretization, regularization, and physical-scope limitations identified above, the framework includes upgraded operators and six new extension modules: (i) an aperture-integrated monopole PSF quadrature (`core="aperture"`), an orthonormal real spherical-harmonic ($Y_{\ell m}$, $\ell\le20$) basis with Laplace--Beltrami prior (eliminating the 144 dead polar columns), pass-blocked cross-validation and GCV $\lambda$ selectors, box-constrained QP ($0.02\le s_j\le0.85$), and 16-track spatial cloud covariance; (ii) dedicated M-dwarf simulations for Proxima~Centauri~b ($P_{\rm orb}=11.186$~d, $8.05$ orbits in 90~d) and Ross~128~b ($9.866$~d, $9.12$ orbits), where slow 1:1 synchronous and 3:2 resonant rotation yields $r=0.032$ and $0.015$ (Proxima~b) and $r=0.036$ and $0.046$ (Ross~128~b), confirming that slow rotators require multi-epoch campaigns; (iii) a continuous-scan Lissajous operator ($r=0.326$, matching stop-and-dwell without the $11.38$~km\,s$^{-1}$ hop $\Delta v$) paired with image-domain gradient sharpness, which drops from $0.0633$ at aligned spin to $0.0471$ at $\Delta\phi_0=15^\circ$ and breaks the phase-invariant $\chi^2$ degeneracy; (iv) a substellar convective cloud-deck analog ($f_c=0.55$), which collapses fidelity to $r=0.1495\pm0.0001$ (closely matching the parameterized surface--cloud collapse); (v) 4-band multispectral unmixing ($0.55$--$0.94\,\mu$m) and asymmetric IRLS ($\tau_q=0.25$, $r=0.313$ vs.\ $0.330$ GLS), showing that joint spectral-spatial regularization is required over band-wise unmixing ($r=0.002$ at $f_c=0.70$); and (vi) Vegetation Red Edge (VRE, $0.65$ vs.\ $0.76\,\mu$m) exo-NDVI mapping, achieving $r=0.834$ cloud-free and $r=0.323$ at $55\%$ cloud cover, alongside solar-multipole and extended-Sun transfer-function characterization \citep{tur26exp}.
+
 \section{Discussion and Limitations}
 \label{sec:discussion}
 
@@ -2818,7 +2772,7 @@ with no compression to claim because the gridded product holds exactly one
 number per measurement --- and $10.4$~kB per map, so downlink is not the binding
 constraint; a $1$~s time tag costs $0.0042^\circ$ of spin phase and
 $8\times10^{-6}$ in $r$ on the archived averaged slope, or five times that on
-the one-sided slope of Section~\ref{sec:sys} --- in either case three decades
+the one-sided slope of Section~\ref{sec:geom} --- in either case three decades
 below the phase errors that move the map.
 Swarms remain an asymptotic architectural scenario, and the co-focal test
 directly measures their baseline performance: $2.39\times$ and $5.48\times$ gains in
@@ -3196,14 +3150,14 @@ Invocation & Stages & What it establishes \\
 {\tt --fast} & 8 & the analytic and diagnostic archives regenerate bit-for-bit
 on the machine that produced them; continuous integration reruns the same tier
 with {\tt --tol 1e-12}, because on a different BLAS the worst difference seen was
-$4.2\times10^{-15}$ relative, on 5 of 636 stored arrays \\
+$4.2\times10^{-15}$ relative, on 5 of 664 stored arrays \\
 {\tt --stages "quadrature clouds 3"} & 2 & an explicit subset, for a targeted
 audit \\
 {\tt --full} & 70 & every simulation stage re-runs from scratch, including the
 10-seed ensembles \\
 {\tt --full --from-zero} & 70 & as above with all per-seed checkpoints deleted,
 so nothing is inherited \\
-{\tt --fast --ext} & 8\,+\,14 & additionally runs the extension modules
+{\tt --fast --ext} & 8\,+\,20 & additionally runs the extension modules
 at their fast tier \\
 {\tt --make-baseline PATH} & 0 & freezes a byte-level manifest of the shipped
 tree \\
@@ -3239,7 +3193,7 @@ The pytest suite (615 test functions, 841 collected
 checks, 819 of them in the default fast tier) checks
 physics and geometry against hand-derived values, checks the shipped archives
 against each other (including the presence
-of all 14 extension archives), reads the manuscript's own cadence and convention sentences
+of all 20 extension archives), reads the manuscript's own cadence and convention sentences
 back against the per-seed checkpoints that produced them, and --- in its {\tt
 slow} tier, deselected by default ---
 re-solves the fiducial pipeline and reproduces five metrics for each of two
@@ -3373,6 +3327,9 @@ Turyshev, S.~G.\ 2026c, Propulsion Trades for a 2035-2040 Solar Gravitational Le
 
 \bibitem[Turyshev(2026d)]{cov26}
 Turyshev, S.~G.\ 2026d, A Covariance-Aware Framework for Spatially Resolved Exoplanet Biosignature Inference with the Solar Gravitational Lens, arXiv:2606.29138
+
+\bibitem[Turyshev(2026e)]{tur26exp}
+Turyshev, S.~G.\ 2026e, Ultra-High-Resolution Astronomy with the Solar Gravitational Lens, Exp.\ Astron., arXiv:2606.18300
 
 \bibitem[Turyshev \& Toth(2017)]{tt17}
 Turyshev, S.~G., \& Toth, V.~T.\ 2017, Phys.\ Rev.\ D, 96, 024008

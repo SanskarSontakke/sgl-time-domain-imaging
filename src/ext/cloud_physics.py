@@ -268,17 +268,31 @@ class TopoAnchoredCloudModel:
 # Main analysis
 # =====================================================================
 
-def _run_reconstruction_with_cloud(cloud_model, camp, truthF, truth_c, sgl,
-                                    sigma_cl, seed, nsub=16):
-    """Run a single reconstruction with a custom cloud model.
-
-    Returns the usual metrics plus ``cover``: the fraction of the cloud field
-    counted as cloudy in the final frame of the campaign.  Every arm here is
-    driven at the OU-calibrated ``sigma_cl`` and is NOT renormalised to the
-    fiducial realized cover, so cover is the variable that actually explains
-    the spread between arms; without it the sensitivity range reads as a
-    weather-model effect when part of it is an aperture effect.
+def _calibrate_to_cover(cloud_model, fc_target=0.558):
+    """Calibrate threshold q so mean realized cover matches fc_target (0.558)
+    at steady state, isolating cloud physics from cloud-cover fraction.
     """
+    if not hasattr(cloud_model, "q") or not hasattr(cloud_model, "g"):
+        return
+    lo, hi = -4.0, 4.0
+    g_sample = cloud_model.g.ravel()
+    w = getattr(cloud_model, "w", 0.6)
+    for _ in range(50):
+        q = 0.5 * (lo + hi)
+        cov = float(np.mean(np.clip((g_sample - q) / w, 0.0, 1.0) > 0.5))
+        if cov > fc_target:
+            lo = q
+        else:
+            hi = q
+    cloud_model.q = 0.5 * (lo + hi)
+
+
+def _run_reconstruction_with_cloud(cloud_model, camp, truthF, truth_c, sgl,
+                                    sigma_cl, seed, nsub=16, fc_target=0.558):
+    """Run a single reconstruction with a custom cloud model calibrated to
+    matched realized cloud cover ``fc_target`` (0.558).
+    """
+    _calibrate_to_cover(cloud_model, fc_target=fc_target)
     dat = S.simulate_dataset(camp, truthF, cloud_model, sgl, seed=seed, nsub=nsub)
     LtL = S.build_laplacian(NLAT, NLON)
     s_hat = S.solve_gls_profiled(

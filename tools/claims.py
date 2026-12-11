@@ -370,7 +370,7 @@ RELATIONS: list[dict] = [
      "vars": {"surf": "ext_cloud_physics.json::headline.archived_collapse_r",
               "fiducial": "ext_cloud_physics.json::headline.r_ou_mean"},
      "shown": "-0.1978", "digits": 4,
-     "quote": "a paired loss of $\\Delta r = -0.1978 \\pm 0.0175$",
+     "quote": "($\\Delta r=-0.1978$, $p_t=1.3\\times10^{-6}$)",
      "statement": "the surface--cloud coupling loss is the archived "
                   "collapsed r minus the fiducial OU r",
      "note": "both terms are archived headline scalars of "
@@ -401,7 +401,7 @@ RELATIONS: list[dict] = [
      "vars": {"p_t": "derived_stats.json::contrasts.surface_minus_tdi.p_t"},
      "shown": "1.3", "digits": 1,
      "scale": 1,
-     "quote": "$p_t = 1.3 \\times 10^{-6}$, 10/10 seeds",
+     "quote": "($\\Delta r=-0.1978$, $p_t=1.3\\times10^{-6}$)",
      "statement": "the paired t-test p of the surface--cloud loss, printed as "
                   "a mantissa against the $10^{-6}$ power of ten",
      "note": "the exponent is typography; the mantissa is the archived "
