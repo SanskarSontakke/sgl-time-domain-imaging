@@ -371,7 +371,7 @@ CLAIMS: list[Claim] = [
     Claim("tests.data.parts", "tests/README.md",
           r"`results/parts/\*\.npz` \((\d+) checkpoint files\)",
           ("results.parts",),
-          "checkpoint census"),
+          "per-seed checkpoint census in results/parts"),
     Claim("tests.modules.ext", "tests/README.md",
           r"Contract for the (\d+) computed extensions in `src/ext/`",
           ("ext.modules",),
