@@ -2491,10 +2491,6 @@ mechanism this study has shown to work, and a genuine multi-aperture gain would
 require baselines long enough to decorrelate the kernels, which is a different
 formation-flying problem from the one priced here.
 
-\subsection{Upgraded Operators, M-Dwarf Targets, and Astrobiological Extensions}
-\label{sec:upgrades_ext}
-To address the discretization, regularization, and physical-scope limitations identified above, the framework includes upgraded operators and six new extension modules: (i) an aperture-integrated monopole PSF quadrature (`core="aperture"`), an orthonormal real spherical-harmonic ($Y_{\ell m}$, $\ell\le20$) basis with Laplace--Beltrami prior (eliminating the 144 dead polar columns), pass-blocked cross-validation and GCV $\lambda$ selectors, box-constrained QP ($0.02\le s_j\le0.85$), and 16-track spatial cloud covariance; (ii) dedicated M-dwarf simulations for Proxima~Centauri~b ($P_{\rm orb}=11.186$~d, $8.05$ orbits in 90~d) and Ross~128~b ($9.866$~d, $9.12$ orbits), where slow 1:1 synchronous and 3:2 resonant rotation yields $r=0.032$ and $0.015$ (Proxima~b) and $r=0.036$ and $0.046$ (Ross~128~b), confirming that slow rotators require multi-epoch campaigns; (iii) a continuous-scan Lissajous operator ($r=0.326$, matching stop-and-dwell without the $11.38$~km\,s$^{-1}$ hop $\Delta v$) paired with image-domain gradient sharpness, which drops from $0.0633$ at aligned spin to $0.0471$ at $\Delta\phi_0=15^\circ$ and breaks the phase-invariant $\chi^2$ degeneracy; (iv) a substellar convective cloud-deck analog ($f_c=0.55$), which collapses fidelity to $r=0.1495\pm0.0001$ (closely matching the parameterized surface--cloud collapse); (v) 4-band multispectral unmixing ($0.55$--$0.94\,\mu$m) and asymmetric IRLS ($\tau_q=0.25$, $r=0.313$ vs.\ $0.330$ GLS), showing that joint spectral-spatial regularization is required over band-wise unmixing ($r=0.002$ at $f_c=0.70$); and (vi) Vegetation Red Edge (VRE, $0.65$ vs.\ $0.76\,\mu$m) exo-NDVI mapping, achieving $r=0.834$ cloud-free and $r=0.323$ at $55\%$ cloud cover, alongside solar-multipole and extended-Sun transfer-function characterization \citep{tur26exp}.
-
 \section{Discussion and Limitations}
 \label{sec:discussion}
 
@@ -3150,14 +3146,14 @@ Invocation & Stages & What it establishes \\
 {\tt --fast} & 8 & the analytic and diagnostic archives regenerate bit-for-bit
 on the machine that produced them; continuous integration reruns the same tier
 with {\tt --tol 1e-12}, because on a different BLAS the worst difference seen was
-$4.2\times10^{-15}$ relative, on 5 of 664 stored arrays \\
+$4.2\times10^{-15}$ relative, on 5 of 636 stored arrays \\
 {\tt --stages "quadrature clouds 3"} & 2 & an explicit subset, for a targeted
 audit \\
 {\tt --full} & 70 & every simulation stage re-runs from scratch, including the
 10-seed ensembles \\
 {\tt --full --from-zero} & 70 & as above with all per-seed checkpoints deleted,
 so nothing is inherited \\
-{\tt --fast --ext} & 8\,+\,20 & additionally runs the extension modules
+{\tt --fast --ext} & 8\,+\,14 & additionally runs the extension modules
 at their fast tier \\
 {\tt --make-baseline PATH} & 0 & freezes a byte-level manifest of the shipped
 tree \\
@@ -3193,7 +3189,7 @@ The pytest suite (615 test functions, 841 collected
 checks, 819 of them in the default fast tier) checks
 physics and geometry against hand-derived values, checks the shipped archives
 against each other (including the presence
-of all 20 extension archives), reads the manuscript's own cadence and convention sentences
+of all 14 extension archives), reads the manuscript's own cadence and convention sentences
 back against the per-seed checkpoints that produced them, and --- in its {\tt
 slow} tier, deselected by default ---
 re-solves the fiducial pipeline and reproduces five metrics for each of two
@@ -3327,9 +3323,6 @@ Turyshev, S.~G.\ 2026c, Propulsion Trades for a 2035-2040 Solar Gravitational Le
 
 \bibitem[Turyshev(2026d)]{cov26}
 Turyshev, S.~G.\ 2026d, A Covariance-Aware Framework for Spatially Resolved Exoplanet Biosignature Inference with the Solar Gravitational Lens, arXiv:2606.29138
-
-\bibitem[Turyshev(2026e)]{tur26exp}
-Turyshev, S.~G.\ 2026e, Ultra-High-Resolution Astronomy with the Solar Gravitational Lens, Exp.\ Astron., arXiv:2606.18300
 
 \bibitem[Turyshev \& Toth(2017)]{tt17}
 Turyshev, S.~G., \& Toth, V.~T.\ 2017, Phys.\ Rev.\ D, 96, 024008

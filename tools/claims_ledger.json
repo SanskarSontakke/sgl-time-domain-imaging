@@ -115,7 +115,7 @@
   {
    "id": "audit-nulls-cloud-null-ensemble-p95--1",
    "kind": "value",
-   "quote": "pulsive $\\Delta v$ would reach $\\approx 11.38$~km\\,s$^{-1}$ per spacecraft before int",
+   "quote": "11.38$~km\\,s$^{-1}$",
    "shown": "11.38",
    "src": "audit.json",
    "key": "nulls.cloud_null_ensemble.p95",
@@ -2357,39 +2357,6 @@
    "note": "harvested; also matches ext_fisher_bounds.json::r_sim_a[4]@4, ext_fisher_bounds.npz::r_sim_a{max}@4"
   },
   {
-   "id": "ext-mdwarf-targets-targets-proxima-b-1-1-p-orb-days",
-   "kind": "value",
-   "quote": "orb}=11.186$~d,",
-   "shown": "11.186",
-   "src": "ext_mdwarf_targets.json",
-   "key": "targets.proxima_b.1:1.p_orb_days",
-   "digits": 3,
-   "scale": 1,
-   "note": "harvested; also matches ext_mdwarf_targets.json::targets.proxima_b.3:2.p_orb_days@3"
-  },
-  {
-   "id": "ext-mdwarf-targets-targets-ross-128-b-1-1-p-orb-days",
-   "kind": "value",
-   "quote": "($9.866$~d,",
-   "shown": "9.866",
-   "src": "ext_mdwarf_targets.json",
-   "key": "targets.ross_128_b.1:1.p_orb_days",
-   "digits": 3,
-   "scale": 1,
-   "note": "harvested; also matches ext_mdwarf_targets.json::targets.ross_128_b.3:2.p_orb_days@3"
-  },
-  {
-   "id": "ext-multispectral-bands-um-mean",
-   "kind": "value",
-   "quote": "$0.725\\pm0.115$",
-   "shown": "0.725",
-   "src": "ext_multispectral.npz",
-   "key": "bands_um{mean}",
-   "digits": 3,
-   "scale": 1,
-   "note": "harvested; also matches parts/morph_archipelago_f3_s5.npz::dprime@3, lambda_resolution.npz::r_ell_fc0[1,2]{min}@3"
-  },
-  {
    "id": "ext-observable-roc-roc-auc-b1-auc-mean",
    "kind": "value",
    "quote": "for the phase-registered coadd --- and $0.5190$ for the phase-\\emph{blind} coadd B1, w",
@@ -2553,17 +2520,6 @@
    "digits": 3,
    "scale": 1,
    "note": "harvested; also matches audit.json::resolution.r_cl_sd[18]@3, cadence_photons.npz::r_b1[4]{mean}@3"
-  },
-  {
-   "id": "ext-trajectory-and-spin-sharpness-phi15-mean",
-   "kind": "value",
-   "quote": "drops from $0.0633$ at aligned spin to $0.0471$ at $\\Delta\\phi_0=15^\\circ$ and breaks ",
-   "shown": "0.0471",
-   "src": "ext_trajectory_and_spin.npz",
-   "key": "sharpness_phi15_mean",
-   "digits": 4,
-   "scale": 1,
-   "note": "harvested; also matches ext_trajectory_and_spin.json::sharpness_phi15_mean@4, clouds.npz::bias_mat[2,0]{se}@4"
   },
   {
    "id": "ext-truth-ensemble-summary-variance-decomposition-cloudfree-within-map-sd",
@@ -3127,17 +3083,6 @@
    "note": "harvested; also matches clouds.npz::ssim_mat[0,4]{mean}@4"
   },
   {
-   "id": "latband-clear-nrmse4-9",
-   "kind": "value",
-   "quote": "n gradient sharpness, which drops from $0.0633$ at aligned spin to $0.0471$ at $\\Delta",
-   "shown": "0.0633",
-   "src": "latband.npz",
-   "key": "clear_nrmse4[9]",
-   "digits": 4,
-   "scale": 1,
-   "note": "harvested; also matches parts/clouds_f4_s7.npz::profiled_ssim@4, parts/clouds_f0_s5.npz::profiled_nrmse@4"
-  },
-  {
    "id": "latband-clear-nrmse5-4",
    "kind": "value",
    "quote": "\\mathrm{sd}=0.090$ and 95th percentile $0.114$; the cloudy TDI value exceeds every nu",
@@ -3697,6 +3642,17 @@
    "digits": 3,
    "scale": 1,
    "note": "harvested; also matches latband.npz::cloud_r1{min}@3, latband.npz::cloud_ralive1[8]@3"
+  },
+  {
+   "id": "latband-cloud-r1-sd",
+   "kind": "value",
+   "quote": "$0.063\\pm0.011$",
+   "shown": "0.063",
+   "src": "latband.npz",
+   "key": "cloud_r1{sd}",
+   "digits": 3,
+   "scale": 1,
+   "note": "harvested; also matches clouds.npz::dprime_mat{se}@3, quadrature.npz::gl3[1]{se}@3"
   },
   {
    "id": "latband-cloud-r2-mean",
@@ -4953,6 +4909,17 @@
    "note": "harvested; also matches morphology_supercontinent_f0.npz::ssim[7]@3, ext_target_uncertainty.npz::p_snr_win[0,4]@3"
   },
   {
+   "id": "parts-morph-archipelago-f3-s5-dprime",
+   "kind": "value",
+   "quote": "$0.725\\pm0.115$",
+   "shown": "0.725",
+   "src": "parts/morph_archipelago_f3_s5.npz",
+   "key": "dprime",
+   "digits": 3,
+   "scale": 1,
+   "note": "harvested; also matches lambda_resolution.npz::r_ell_fc0[1,2]{min}@3, morphology_archipelago_f0.55.npz::dprime[5]@3"
+  },
+  {
    "id": "parts-res-s0-r-cf-6",
    "kind": "value",
    "quote": "\\pm0.001$ averaged over $\\ell=1$--$4$, $0.9995$ over $5$--$8$, $0.9988$ over $9$--$12$",
@@ -6061,7 +6028,7 @@
    "key": "stat_ssim",
    "digits": 4,
    "scale": 1,
-   "note": "harvested; also matches static_reference.npz::stat_ssim[2]@4, ext_robust_inversion.npz::r_gls_mean@4"
+   "note": "harvested; also matches static_reference.npz::stat_ssim[2]@4, ext_swarm.json::headline.r_single_paired@4"
   },
   {
    "id": "parts-staticref-s3-stat-r",
@@ -6172,17 +6139,6 @@
    "digits": 4,
    "scale": 1,
    "note": "harvested; also matches derived_stats.json::systematics.base.ci_lo@4, derived_stats.json::seedtable.tdi_fiducial.ci_lo@4"
-  },
-  {
-   "id": "parts-sys-s4-both-nrmse-4",
-   "kind": "value",
-   "quote": "\\,\\mu$m) exo-NDVI mapping, achieving $r=0.834$ cloud-free and $r=0.323$ at $55\\%$ clo",
-   "shown": "0.834",
-   "src": "parts/sys_s4.npz",
-   "key": "both_nrmse[4]",
-   "digits": 3,
-   "scale": 1,
-   "note": "harvested; also matches parts/clouds_f2_s9.npz::b1_nrmse@3, parts/lamsweep_f0_s0.npz::ssim[2]@3"
   },
   {
    "id": "parts-sys-s4-both-nrmse-5",
@@ -6447,17 +6403,6 @@
    "digits": 3,
    "scale": 1,
    "note": "harvested; also matches audit.json::robust_debias.bias.dfc+0.15_dac+0.15@3"
-  },
-  {
-   "id": "robust-debias-bias-dfc-0-15-dac-0-15--1",
-   "kind": "value",
-   "quote": "$r=0.1495\\pm0.0001$",
-   "shown": "0.1495",
-   "src": "robust_debias.npz",
-   "key": "bias_dfc+0.15_dac-0.15",
-   "digits": 4,
-   "scale": 1,
-   "note": "harvested; also matches ext_gcm_validation.npz::r_substellar_gcm_mean@4, ext_gcm_validation.json::r_substellar_gcm_mean@4"
   },
   {
    "id": "robust-debias-rms-dfc-0-15-dac-0-15",
@@ -6776,7 +6721,7 @@
    "key": "targets[0].P_d",
    "digits": 2,
    "scale": 1,
-   "note": "harvested; also matches ext_mdwarf_targets.json::targets.proxima_b.1:1.p_orb_days@2, ext_mdwarf_targets.json::targets.proxima_b.3:2.p_orb_days@2"
+   "note": "harvested; also matches ext_evidence_lambda.npz::ssim_cloudy{mean}@2"
   },
   {
    "id": "targets-targets-0-edge-on-over-face",

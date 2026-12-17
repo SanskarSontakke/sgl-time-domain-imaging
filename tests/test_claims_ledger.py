@@ -47,7 +47,7 @@ MIN_VOUCH_PCT = 40.0    # share of printed results with a named source
 MAX_DECLARATIONS = 20   # EXTERNAL is a checklist, not a filing cabinet
 # Numbers too short to name one archive leaf are exempt from the ledger; the
 # exemption is counted, and this is the hard cap on how big it may get.
-MAX_SHORT_UNVOUCHED = 885
+MAX_SHORT_UNVOUCHED = 871
 
 
 # --------------------------------------------------------------------------- #

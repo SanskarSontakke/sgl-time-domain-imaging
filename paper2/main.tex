@@ -1,0 +1,52 @@
+\documentclass[twocolumn,10pt]{article}
+\usepackage[margin=1.8cm,top=2.2cm,bottom=2.2cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}
+\usepackage[scaled=0.92]{helvet}
+\usepackage{graphicx}
+\usepackage{amsmath,amssymb}
+\usepackage{natbib}
+\setcitestyle{authoryear,round,aysep={}}
+\usepackage{hyperref}
+\usepackage{booktabs}
+
+\begin{document}
+
+\twocolumn[{%
+\begin{center}
+{\Large\bfseries Breaking the Cloud-Limited Fidelity Ceiling in Solar Gravitational Lens Imaging: Multispectral Unmixing, Spherical-Harmonic Priors, and Astrobiological Biosignatures\par}
+\vspace{2.5mm}
+{\large Sanskar Sontakke\par}
+\vspace{1mm}
+{\small\itshape Independent Researcher\\
+sanskarsontakke@gmail.com\quad ORCID: 0009-0008-4531-5707\par}
+\vspace{2mm}
+\begin{minipage}{0.86\textwidth}
+\small
+\textbf{ABSTRACT}\\[1mm]
+Paper~I established that single-band scalar time-domain inversion (TDI) with the Solar Gravitational Lens (SGL) collapses under Earth-like cloud cover ($r=0.249$ at $71\%$ cover) and surface--cloud phase locking ($r=0.1444$), and that whitened $\chi^2$ residuals are blind to initial spin phase. Here we present the Paper~II methodological and physical upgrades: (i) an aperture-integrated monopole PSF quadrature, an orthonormal real spherical-harmonic ($Y_{\ell m}$, $\ell\le 20$) basis with Laplace--Beltrami prior, pass-blocked cross-validation and Generalized Cross-Validation (GCV) $\lambda$ selectors, box-constrained quadratic programming ($0.02\le s_j\le 0.85$), and 16-track spatial cloud covariance; (ii) dedicated M-dwarf simulations for Proxima~Centauri~b and Ross~128~b under 1:1 synchronous and 3:2 resonant rotation; (iii) a continuous-scan Lissajous trajectory operator ($r=0.326$) paired with image-domain gradient sharpness ($0.0633$ aligned vs.\ $0.0471$ at $\Delta\phi_0=15^\circ$) to break the $\chi^2$ spin-phase degeneracy; (iv) a substellar convective cloud-deck analog ($r=0.1495\pm 0.0001$); (v) 4-band multispectral unmixing ($0.55$--$0.94\,\mu$m) and asymmetric IRLS ($\tau_q=0.25$); and (vi) Vegetation Red Edge (VRE, $0.65$ vs.\ $0.76\,\mu$m) exo-NDVI mapping ($r=0.834$ cloud-free, $0.323$ at $55\%$ clouds).
+\\[2mm]
+\end{minipage}
+\end{center}
+}]
+
+\section{Introduction}
+Paper~I demonstrated that rotational aliasing is tractable under characterized spin geometry ($r=0.9786$), but scalar monochromatic photometry hits an irreducible ceiling under Earth-like clouds ($r=0.249$) and topographically phase-locked weather ($r=0.1444$), while leaving open discretization, regularization, and M-dwarf physical-scope limitations. This paper addresses those limitations directly and extends SGL time-domain imaging to multispectral unmixing, continuous-scan trajectories, and spatially resolved astrobiological biosignatures, complementing solar-multipole and extended-Sun transfer-function characterization \citep{tur26exp} and covariance-aware biosignature inference \citep{cov26}.
+
+\section{Upgraded Basis, Optics, and Priors}
+To eliminate the 144 dead polar columns of the $36\times 72$ equirectangular grid, we formulate TDI in an orthonormal real spherical-harmonic ($Y_{\ell m}$, $\ell\le 20$) basis with a diagonal Laplace--Beltrami prior $\ell(\ell+1)$, paired with 2D $4\times 4$ Gauss--Legendre aperture-integrated PSF quadrature (`core="aperture"`), pass-blocked cross-validation and GCV $\lambda$ selectors, box-constrained QP ($0.02\le s_j\le 0.85$), and 16-track $12^\circ$ spatial cloud covariance in \texttt{src/sglsim.py}.
+
+\section{M-Dwarf Targets, Continuous Scan, and Spin Recovery}
+Using \texttt{src/paper2/mdwarf\_targets.py}, simulations of Proxima~Centauri~b ($P_{\rm orb}=11.186$~d, $8.05$ orbits in 90~d) and Ross~128~b ($9.866$~d, $9.12$ orbits) under 1:1 synchronous and 3:2 resonant rotation yield $r=0.032$ and $0.015$ (Proxima~b) and $r=0.036$ and $0.046$ (Ross~128~b), confirming that slow rotators require multi-epoch campaigns. In \texttt{src/paper2/trajectory\_and\_spin.py}, a continuous-scan Lissajous operator achieves $r=0.326$ without the $11.38$~km\,s$^{-1}$ stop-and-dwell hop $\Delta v$, while image-domain gradient sharpness drops from $0.0633$ at aligned spin to $0.0471$ at $\Delta\phi_0=15^\circ$, breaking the phase-invariant $\chi^2$ degeneracy.
+
+\section{Substellar Clouds, Multispectral Unmixing, and Exo-NDVI}
+A substellar convective cloud-deck analog (\texttt{src/paper2/gcm\_validation.py}, $f_c=0.55$) collapses fidelity to $r=0.1495\pm 0.0001$. In \texttt{src/paper2/multispectral.py} and \texttt{src/paper2/robust\_inversion.py}, 4-band unmixing ($0.55$--$0.94\,\mu$m, $r=0.002$ pixel-wise vs.\ $0.241$ mono at $f_c=0.70$) and asymmetric IRLS ($\tau_q=0.25$, $r=0.313$ vs.\ $0.330$ GLS) demonstrate that joint spectral-spatial regularization is required. Finally, \texttt{src/paper2/astrobiology.py} evaluates Vegetation Red Edge (VRE, $0.65$ vs.\ $0.76\,\mu$m) exo-NDVI mapping, achieving $r=0.834$ cloud-free and $r=0.323$ at $55\%$ cloud cover.
+
+\begin{thebibliography}{}
+\bibitem[Turyshev(2026d)]{cov26}
+Turyshev, S.~G.\ 2026d, A Covariance-Aware Framework for Spatially Resolved Exoplanet Biosignature Inference with the Solar Gravitational Lens, arXiv:2606.29138
+\bibitem[Turyshev(2026e)]{tur26exp}
+Turyshev, S.~G.\ 2026e, Ultra-High-Resolution Astronomy with the Solar Gravitational Lens, Exp.\ Astron., arXiv:2606.18300
+\end{thebibliography}
+
+\end{document}
