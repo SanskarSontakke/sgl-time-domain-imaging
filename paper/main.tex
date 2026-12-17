@@ -2681,6 +2681,17 @@ quality by more than two orders of magnitude in variance; the cadence gain is an
 independent-looks effect whose size is set by the assumed weather decorrelation
 time; and the algorithmic gain comes from eliminating the per-dwell-slot nuisance
 rather than from modeling the covariance of the weather.
+
+The methodological and physical extensions required to break the scalar cloud
+ceiling are developed in a companion study (Sontakke 2026, Paper~II, in prep.).
+Specifically, Paper~II replaces the equirectangular graph Laplacian with
+orthonormal real spherical-harmonic ($Y_{\ell m}$) bases under Laplace--Beltrami
+priors, introduces generalized cross-validation (GCV) for truth-blind
+regularization selection, and formulates continuous-scan Lissajous trajectories.
+It further extends time-domain inversion to slow-rotator M-dwarf multi-epoch
+campaigns and multispectral Vegetation Red Edge (exo-NDVI) unmixing across
+3D radiative-transfer atmospheres.
+
 \section{Conclusions}
 \label{sec:conclusions}
 
@@ -2831,6 +2842,9 @@ itself fails beyond $1.594$~m ($188$~MHz).
 
 \acknowledgments
 This work used open-source software (NumPy, SciPy, Matplotlib, scikit-image).
+AI coding and auditing assistants were used for software verification, numerical
+provenance auditing, and manuscript copy-editing; all physical models, derivations,
+and scientific conclusions remain the sole responsibility of the author.
 No external funding was received.
 
 
