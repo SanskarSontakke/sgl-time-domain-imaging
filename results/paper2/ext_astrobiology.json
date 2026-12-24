@@ -1,9 +1,0 @@
-{
-  "seeds": [
-    11,
-    12
-  ],
-  "r_exo_ndvi_clear_mean": 0.8344831072272052,
-  "r_exo_ndvi_cloudy_mean": 0.3231521495253663,
-  "elapsed_s": 178.77
-}

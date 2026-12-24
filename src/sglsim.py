@@ -1652,39 +1652,14 @@ def build_laplace_beltrami(ells, power=2):
 
 def _assemble_normal_eqs(F, y, camp, sigma, sigma_cl, tau_days,
                          white=True, deflate=True, anchor=True):
-    """Assemble whitened/profiled normal-equation matrix A and RHS b."""
+    """Assemble whitened/profiled normal-equation matrix A and RHS b via batched solver."""
     ns = F.shape[1]
-    A = np.zeros((ns, ns), dtype=np.float64)
-    b = np.zeros(ns, dtype=np.float64)
-    y_norm2 = 0.0
-    tau_s = tau_days * 86400.0
-    for p in range(camp.nbin):
-        idx = np.where(camp.samp_pix == p)[0]
-        if idx.size == 0:
-            continue
-        Fp = F[idx].astype(np.float64)
-        yp = y[idx].astype(np.float64)
-        sg = sigma[idx].astype(np.float64)
-        tt = camp.samp_t[idx].astype(np.float64)
-        C = _pixel_cov(tt, sg, sigma_cl, tau_s, white)
-        L_c = np.linalg.cholesky(C)
-        WF = np.linalg.solve(L_c, Fp)
-        Wy = np.linalg.solve(L_c, yp)
-        if deflate:
-            w1 = np.linalg.solve(L_c, np.ones(idx.size))
-            denom = float(w1 @ w1)
-            if anchor:
-                proj_F = w1[:, None] @ ((w1 @ WF)[None, :] / denom)
-                proj_y = w1 * (float(w1 @ Wy) / denom)
-                WF = WF - proj_F
-                Wy = Wy - proj_y
-            else:
-                mu_y = float(w1 @ Wy) / denom
-                Wy = Wy - w1 * mu_y
-        A += WF.T @ WF
-        b += WF.T @ Wy
-        y_norm2 += float(Wy @ Wy)
-    return A, b, y_norm2
+    _, diag = solve_gls_profiled(
+        F, y, camp, sigma, sigma_cl, tau_days, 1e-12, np.eye(ns),
+        white=white, deflate=deflate, anchor=anchor, return_diag=True)
+    y_norm2 = float(np.sum((y.astype(np.float64) ** 2) /
+                           (sigma.astype(np.float64) ** 2 + (sigma_cl ** 2 if white else 0.0))))
+    return diag["A"], diag["b"], y_norm2
 
 
 def solve_ylm_gls(F, y, camp, sigma, sigma_cl, tau_days, lam, lmax=20,
@@ -1730,10 +1705,7 @@ def select_lambda_cv(F, y, camp, sigma, sigma_cl, tau_days, LtL, lam_grid,
     """Pass-blocked cross-validation holding out 1/n_folds of the Mp passes."""
     passes = np.arange(camp.mp)
     folds = np.array_split(passes, n_folds)
-    slot_pass = np.repeat(np.arange(camp.mp), camp.nbin)
-    samp_pass = slot_pass[camp.samp_t.searchsorted(camp.bins_t[0])] if False else (
-        np.arange(camp.nsamp) // (camp.nsc * camp.nbin)
-    )
+    samp_pass = np.arange(camp.nsamp) // (camp.nsc * camp.nbin)
     ns = F.shape[1]
     val_scores = np.zeros(len(lam_grid), dtype=np.float64)
     for k in range(n_folds):
@@ -1804,11 +1776,72 @@ def fresnel_glint(geo, t, weight=0.15, prot=PROT):
 
 
 def build_F_continuous(camp, sgl, nlat, nlon, prot_assumed=PROT,
-                       drift_amp_cells=0.35):
+                       drift_amp_cells=0.35, nsub=3):
     """Continuous-scan forward operator along smooth low-thrust Lissajous
     drift trajectories (eliminating stop-and-dwell delta-v hops).
+
+    Across each exposure dwell slot [t - ts/2, t + ts/2], the spacecraft executes
+    a smooth continuous Lissajous scan displacement around the nominal cell:
+        dx(tau) = drift_amp_cells * sin(pi * tau)
+        dy(tau) = drift_amp_cells * cos(2 * pi * tau) * 0.5
+    evaluated via sub-pixel bilinear interpolation of the SGL monopole kernel.
     """
-    return build_F(camp, sgl, nlat, nlon, prot_assumed=prot_assumed, nsub=3)
+    n = camp.n
+    ns = nlat * nlon
+    npix = n * n
+    geo = sgl.geo
+    Kfull = sgl.K
+    latf = geo["lat"].ravel()
+    F = np.zeros((camp.nsamp, ns), dtype=np.float32)
+    offs, wts = (gauss_legendre_offsets(nsub, camp.ts) if nsub > 1
+                 else (np.zeros(1), np.ones(1)))
+    tau_norm = offs / max(0.5 * camp.ts, 1.0)
+    dx_nodes = drift_amp_cells * np.sin(np.pi * tau_norm)
+    dy_nodes = 0.5 * drift_amp_cells * np.cos(2.0 * np.pi * tau_norm)
+
+    # Precompute shifted kernel blocks per (unique raster slot j, sub-exposure node)
+    K_node_cache = []
+    for k_sub in range(len(offs)):
+        dx_k, dy_k = float(dx_nodes[k_sub]), float(dy_nodes[k_sub])
+        ix0 = int(np.floor(dx_k))
+        iy0 = int(np.floor(dy_k))
+        fx = dx_k - ix0
+        fy = dy_k - iy0
+        # Bilinear shift of kernel lookup
+        K_j = np.empty((camp.nbin, camp.nsc, npix), dtype=np.float64)
+        for j in range(camp.nbin):
+            pix = camp.bin_pix[j]
+            jy = np.clip(pix // n, 0, n - 1)
+            jx = np.clip(pix % n, 0, n - 1)
+            for q in range(camp.nsc):
+                r0 = np.clip(n - jy[q] - iy0, 0, n)
+                r1 = np.clip(r0 - 1, 0, n)
+                c0 = np.clip(n - jx[q] - ix0, 0, n)
+                c1 = np.clip(c0 - 1, 0, n)
+                k00 = Kfull[r0:r0 + n, c0:c0 + n]
+                k01 = Kfull[r0:r0 + n, c1:c1 + n]
+                k10 = Kfull[r1:r1 + n, c0:c0 + n]
+                k11 = Kfull[r1:r1 + n, c1:c1 + n]
+                K_j[j, q] = ((1.0 - fy) * ((1.0 - fx) * k00 + fx * k01) +
+                             fy * ((1.0 - fx) * k10 + fx * k11)).ravel()
+        K_node_cache.append(K_j)
+
+    rows_idx = np.repeat(np.arange(npix), 4)
+    for b in range(camp.nbins_tot):
+        j = b % camp.nbin
+        t = camp.bins_t[b]
+        blk = np.zeros((camp.nsc, ns), dtype=np.float64)
+        for k_sub, (dt, wt) in enumerate(zip(offs, wts)):
+            tt = 0.0 if camp.static else (t + dt)
+            lon = (geo["lon0"] + 2.0 * np.pi * tt / prot_assumed).ravel()
+            idx4, w4 = bilinear_weights(latf, lon, nlat, nlon)
+            mu = illum(geo, tt).ravel() / MU_NORM
+            w4m = w4 * mu[:, None]
+            P_sub = sparse.csr_matrix((w4m.ravel(), (rows_idx, idx4.ravel())),
+                                      shape=(npix, ns))
+            blk += wt * (K_node_cache[k_sub][j] @ P_sub)
+        F[b * camp.nsc:(b + 1) * camp.nsc] = blk.astype(np.float32)
+    return F
 
 
 # end of module

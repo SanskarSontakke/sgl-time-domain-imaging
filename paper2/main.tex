@@ -1,5 +1,5 @@
 \documentclass[twocolumn,10pt]{article}
-\usepackage[margin=1.8cm,top=2.2cm,bottom=2.2cm]{geometry}
+\usepackage[margin=1.8cm,top=2.1cm,bottom=2.1cm]{geometry}
 \usepackage[T1]{fontenc}
 \usepackage{mathptmx}
 \usepackage[scaled=0.92]{helvet}
@@ -8,41 +8,302 @@
 \usepackage{natbib}
 \setcitestyle{authoryear,round,aysep={}}
 \usepackage{hyperref}
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue,
+  citecolor=blue,
+  urlcolor=blue,
+  pdftitle={Breaking the Cloud-Limited Fidelity Ceiling in Solar Gravitational Lens Imaging},
+  pdfauthor={Sanskar Sontakke},
+}
 \usepackage{booktabs}
 
 \begin{document}
 
 \twocolumn[{%
 \begin{center}
-{\Large\bfseries Breaking the Cloud-Limited Fidelity Ceiling in Solar Gravitational Lens Imaging: Multispectral Unmixing, Spherical-Harmonic Priors, and Astrobiological Biosignatures\par}
+{\Large\bfseries Breaking the Cloud-Limited Fidelity Ceiling in Solar Gravitational Lens Imaging: Spherical-Harmonic Priors, Specular Ocean Glint, Spin Dynamics, and Multispectral Exo-NDVI Biosignatures\par}
 \vspace{2.5mm}
 {\large Sanskar Sontakke\par}
 \vspace{1mm}
 {\small\itshape Independent Researcher\\
 sanskarsontakke@gmail.com\quad ORCID: 0009-0008-4531-5707\par}
 \vspace{2mm}
-\begin{minipage}{0.86\textwidth}
+\begin{minipage}{0.88\textwidth}
 \small
 \textbf{ABSTRACT}\\[1mm]
-Paper~I established that single-band scalar time-domain inversion (TDI) with the Solar Gravitational Lens (SGL) collapses under Earth-like cloud cover ($r=0.249$ at $71\%$ cover) and surface--cloud phase locking ($r=0.1444$), and that whitened $\chi^2$ residuals are blind to initial spin phase. Here we present the Paper~II methodological and physical upgrades: (i) an aperture-integrated monopole PSF quadrature, an orthonormal real spherical-harmonic ($Y_{\ell m}$, $\ell\le 20$) basis with Laplace--Beltrami prior, pass-blocked cross-validation and Generalized Cross-Validation (GCV) $\lambda$ selectors, box-constrained quadratic programming ($0.02\le s_j\le 0.85$), and 16-track spatial cloud covariance; (ii) dedicated M-dwarf simulations for Proxima~Centauri~b and Ross~128~b under 1:1 synchronous and 3:2 resonant rotation; (iii) a continuous-scan Lissajous trajectory operator ($r=0.326$) paired with image-domain gradient sharpness ($0.0633$ aligned vs.\ $0.0471$ at $\Delta\phi_0=15^\circ$) to break the $\chi^2$ spin-phase degeneracy; (iv) a substellar convective cloud-deck analog ($r=0.1495\pm 0.0001$); (v) 4-band multispectral unmixing ($0.55$--$0.94\,\mu$m) and asymmetric IRLS ($\tau_q=0.25$); and (vi) Vegetation Red Edge (VRE, $0.65$ vs.\ $0.76\,\mu$m) exo-NDVI mapping ($r=0.834$ cloud-free, $0.323$ at $55\%$ clouds).
+Paper~I established that monochromatic scalar time-domain inversion (TDI) with the Solar Gravitational Lens (SGL) faithfully recovers cloud-free rotating exoplanets ($r=0.9786\pm0.0002$), but collapses under Earth-like cloud cover ($r=0.3422\pm0.0082$ at $f_c=0.55$; $r=0.2491$ at $71\%$ realized cover) and surface--cloud phase locking ($r=0.1444\pm0.0124$), while leaving open basis-degeneracy, regularization-selection, non-Lambertian, M-dwarf, and spectral limitations. Here we present the companion Paper~II mathematical and multi-physics framework. First, replacing the $36\times72$ equirectangular grid (nullity $288$) with an orthonormal real spherical-harmonic ($Y_{\ell m}$, $\ell\le20$, nullity $0$, condition number $2559.8$) basis, Laplace--Beltrami prior $[\ell(\ell+1)]^2$, and truth-blind Generalized Cross-Validation (GCV) lifts cloudy ($f_c=0.55$, $n=10$ paired seeds) correlation from $r=0.3422\pm0.0082$ to $0.5576\pm0.0146$ ($\Delta r=+0.2153\pm0.0086$, $p_t=1.2\times10^{-9}$), matching 4-fold pass-blocked cross-validation ($0.5433\pm0.0186$) and aperture-integrated PSF quadrature ($0.5543\pm0.0186$). Box-constrained quadratic programming ($0.02\le s_j\le0.85$) lowers debiased albedo dispersion from $0.379$ to $0.257$ (truth $0.191$), and accounting for $12^\circ$ spatial cloud covariance across active on-disk 16-spacecraft slots reveals a mean $191.9\%$ uncertainty inflation ($N_{\rm eff}^{\rm track}=1.57$). Second, instantaneous Cox--Munk ocean glint BRDF modelling ($U_{10}=7\,\mathrm{m\,s^{-1}}$) restores rotational phase sensitivity ($\Delta r=+0.1480\pm0.0147$ between $\Delta\phi_0=0^\circ$ and $15^\circ$) and breaks the Lambertian $\chi^2$ phase blindness ($\Delta\chi^2=+21.95$ at $+15^\circ$, $+22.28$ at $-30^\circ$). Third, continuous-scan Lissajous trajectories reduce the impulsive $\Delta v$ budget by $69.2\times$ ($11.38\to0.164\,\mathrm{km\,s^{-1}}$) at $r=0.3250\pm0.0200$; matched seasonal obliquity unlocks northern high-latitude mapping ($r_{45\text{--}75^\circ\mathrm{N}}:0.537\to0.679$); $Y_{\ell m}$ regularization resolves Proxima~Cen~b's 3:2 stroboscopic cadence resonance ($r:0.118\to0.583$ at 4 epochs); and uniform-quadrature tests reveal that spin-pole tilt $\theta_{\rm pole}$ is identifiable in both $\chi^2$ and sharpness while azimuthal phase $\phi_0$ stays rigorously $SO(2)$-invariant under Lambertian photometry alone. Fourth, a 4-band ($0.55$--$0.94\,\mu$m) two-layer Rayleigh/$\mathrm{O_2}$/$\mathrm{H_2O}$ radiative-transfer model inverted with joint spectral-spatial asymmetric IRLS ($\tau_q=0.25$) breaks the scalar cloud ceiling across $f_c\in[0,0.70]$ ($r_{\rm multi}=0.6798\pm0.0143$ vs.\ $0.2626\pm0.0237$ scalar at $f_c=0.70$; $0.6976\pm0.0025$ vs.\ $0.1489\pm0.0012$ on a 3D substellar convective cloud deck) and yields spatially resolved Vegetation Red Edge (exo-NDVI) maps with $\mathrm{ROC\ AUC}=0.984$ (clear) to $0.930$ ($f_c=0.70$) and $0.906$ (3D GCM deck).
 \\[2mm]
 \end{minipage}
 \end{center}
 }]
 
+% =========================================================================
 \section{Introduction}
-Paper~I demonstrated that rotational aliasing is tractable under characterized spin geometry ($r=0.9786$), but scalar monochromatic photometry hits an irreducible ceiling under Earth-like clouds ($r=0.249$) and topographically phase-locked weather ($r=0.1444$), while leaving open discretization, regularization, and M-dwarf physical-scope limitations. This paper addresses those limitations directly and extends SGL time-domain imaging to multispectral unmixing, continuous-scan trajectories, and spatially resolved astrobiological biosignatures, complementing solar-multipole and extended-Sun transfer-function characterization \citep{tur26exp} and covariance-aware biosignature inference \citep{cov26}.
+\label{sec:intro}
 
-\section{Upgraded Basis, Optics, and Priors}
-To eliminate the 144 dead polar columns of the $36\times 72$ equirectangular grid, we formulate TDI in an orthonormal real spherical-harmonic ($Y_{\ell m}$, $\ell\le 20$) basis with a diagonal Laplace--Beltrami prior $\ell(\ell+1)$, paired with 2D $4\times 4$ Gauss--Legendre aperture-integrated PSF quadrature (`core="aperture"`), pass-blocked cross-validation and GCV $\lambda$ selectors, box-constrained QP ($0.02\le s_j\le 0.85$), and 16-track $12^\circ$ spatial cloud covariance in \texttt{src/sglsim.py}.
+Paper~I \citep{sontakke26a} formulated a covariance-aware, slot-profiled generalized least-squares (GLS) time-domain inversion (TDI) for resolved exoplanet imaging with the Solar Gravitational Lens (SGL) at $z=650$~AU, demonstrating that planetary rotation is not the limiting bottleneck under characterized spin ephemerides ($r=0.9786\pm0.0002$ cloud-free, versus $r=0.4074\pm0.0254$ for a frozen planet at equal dose). However, single-band monochromatic ($1\,\mu$m) scalar photometry over a Lambertian surface and an equirectangular $36\times72$ pixel grid encounters two physical ceilings and several open methodological gaps:
+\begin{enumerate}
+  \item \emph{Discretization and prior bottlenecks.} An unweighted equirectangular graph Laplacian leaves 144 unsampled polar columns (unregularized nullity $288$), making the Fisher matrix singular; the central singularity of the $1/\rho$ PSF creates point-versus-cellmean ambiguity; unconstrained GLS lets debiased albedos drift outside $[0,1]$; frozen $\lambda=3\times10^{-3}$ under-regularizes cloudy data without a truth-blind selector; and treating simultaneous 16-spacecraft samples as independent underestimates correlated weather error.
+  \item \emph{Lambertian surface idealization.} Purely diffuse surfaces omit both digital elevation topography (slope shadowing and orographic cloud nucleation) and non-Lambertian ocean specular glint (Cox--Munk BRDF), leaving rotational phase $\phi_0$ strictly unidentifiable in whitened $\chi^2$.
+  \item \emph{Orbital and spin scope.} Paper~I's fiducial simulation assumes a 24~h Earth-like rotator on a 1~yr zero-obliquity orbit with discrete stop-and-dwell hops ($\Delta v\approx11.38\,\mathrm{km\,s^{-1}}$), whereas all five confirmed nearest temperate targets (Proxima~Cen~b, Ross~128~b, GJ~1061~d, Teegarden~c, GJ~273~b) are short-period ($9.9$--$18.7$~d) M-dwarf planets likely in 1:1 synchronous or 3:2 spin-orbit resonance.
+  \item \emph{Scalar cloud ceiling and lack of biosignatures.} Achromatic gray clouds cap scalar fidelity at $r=0.3422\pm0.0082$ ($f_c=0.55$) and $r=0.2491$ ($71\%$ realized cover), and single-band photometry contains no vegetation or atmospheric spectroscopic diagnostics.
+\end{enumerate}
 
-\section{M-Dwarf Targets, Continuous Scan, and Spin Recovery}
-Using \texttt{src/paper2/mdwarf\_targets.py}, simulations of Proxima~Centauri~b ($P_{\rm orb}=11.186$~d, $8.05$ orbits in 90~d) and Ross~128~b ($9.866$~d, $9.12$ orbits) under 1:1 synchronous and 3:2 resonant rotation yield $r=0.032$ and $0.015$ (Proxima~b) and $r=0.036$ and $0.046$ (Ross~128~b), confirming that slow rotators require multi-epoch campaigns. In \texttt{src/paper2/trajectory\_and\_spin.py}, a continuous-scan Lissajous operator achieves $r=0.326$ without the $11.38$~km\,s$^{-1}$ stop-and-dwell hop $\Delta v$, while image-domain gradient sharpness drops from $0.0633$ at aligned spin to $0.0471$ at $\Delta\phi_0=15^\circ$, breaking the phase-invariant $\chi^2$ degeneracy.
+This companion paper resolves each limitation systematically, building on recent SGL transfer-function characterization \citep{tur26exp} and covariance-aware biosignature inference \citep{cov26}, as well as foundational SGL diffraction and imaging formalisms \citep{tt20psf,toth25clouds}. Section~\ref{sec:basis} develops and benchmarks the upgraded mathematical framework ($n=10$ paired seeds, 11--20). Section~\ref{sec:surface} introduces digital elevation topography and instantaneous Cox--Munk ocean glint. Section~\ref{sec:spin} treats seasonal obliquity, M-dwarf multi-epoch campaign sizing, continuous-scan Lissajous trajectories, and uniform-quadrature 2D spin recovery. Section~\ref{sec:bio} presents the 4-band 3D radiative-transfer forward model, joint spectral-spatial asymmetric IRLS unmixing, and exo-NDVI biosignature mapping. Section~\ref{sec:discussion} summarizes scope, current archive sample sizes, and mission implications.
 
-\section{Substellar Clouds, Multispectral Unmixing, and Exo-NDVI}
-A substellar convective cloud-deck analog (\texttt{src/paper2/gcm\_validation.py}, $f_c=0.55$) collapses fidelity to $r=0.1495\pm 0.0001$. In \texttt{src/paper2/multispectral.py} and \texttt{src/paper2/robust\_inversion.py}, 4-band unmixing ($0.55$--$0.94\,\mu$m, $r=0.002$ pixel-wise vs.\ $0.241$ mono at $f_c=0.70$) and asymmetric IRLS ($\tau_q=0.25$, $r=0.313$ vs.\ $0.330$ GLS) demonstrate that joint spectral-spatial regularization is required. Finally, \texttt{src/paper2/astrobiology.py} evaluates Vegetation Red Edge (VRE, $0.65$ vs.\ $0.76\,\mu$m) exo-NDVI mapping, achieving $r=0.834$ cloud-free and $r=0.323$ at $55\%$ cloud cover.
+\paragraph{Archive transparency.} Every numerical value in this manuscript is read directly from archived JSON/NPZ products in \texttt{results/paper2/}. Section~\ref{sec:basis} (\texttt{basis\_and\_priors.json}) reports full $n=10$ paired-seed ensembles (seeds 11--20) with standard errors (SE), 95\% percentile bootstrap confidence intervals (2,000 resamples for marginals, 20,000 for paired differences), paired $t$-test $p_t$, and exact two-sided sign-flip $p_{\rm sign}$ (minimum attainable floor $2/2^{10}=1.95\times10^{-3}$). Sections~\ref{sec:surface}--\ref{sec:bio} report the currently generated $n=3$ paired-seed archives (seeds 11--13) from the fast verification tier of \texttt{python -m paper2.run\_paper2}; running without \texttt{--fast} regenerates identical schema archives at $n=10$.
+
+% =========================================================================
+\section{Upgraded Mathematical Framework}
+\label{sec:basis}
+
+\subsection{Orthonormal $Y_{\ell m}$ Basis and Laplace--Beltrami Prior}
+Let $\mathbf{s}\in\mathbb{R}^{N_s}$ denote the $36\times72$ equirectangular albedo vector ($N_s=2592$). Rather than solving directly in latitude--longitude pixels, we expand the planet surface onto real orthonormal spherical harmonics $Y_{\ell m}(\theta,\phi)$ up to degree $\ell_{\max}=20$, giving $M=(20+1)^2=441$ modes:
+\begin{equation}
+  \mathbf{s} = \mathsf{Y}\mathbf{c}, \qquad \mathsf{Y}\in\mathbb{R}^{N_s\times M}, \qquad \mathbf{c}\in\mathbb{R}^{M},
+\end{equation}
+normalized by solid-angle quadrature weights $w_j=\sin\theta_j\,\Delta\theta\,\Delta\phi/(4\pi)$ so $\mathsf{Y}^\top \mathrm{diag}(\mathbf{w})\mathsf{Y}\approx \mathsf{I}_M$. The unweighted equirectangular graph Laplacian $\mathsf{L}^\top\mathsf{L}$ is replaced by the intrinsic spherical Laplace--Beltrami operator, which is diagonal in harmonic space:
+\begin{equation}
+  \mathsf{L}_{\rm LB} = \mathrm{diag}\!\left(\bigl[\ell(\ell+1)\bigr]^p\right), \qquad p=2,
+\end{equation}
+with a minimal monopole anchor ($10^{-6}$) at $\ell=0$. Projecting the exact slot-profiled, OU-whitened normal matrix $\mathsf{A}_{\rm data}$ (Paper~I, \S3) yields the reduced $441\times441$ system
+\begin{equation}
+  \left(\mathsf{Y}^\top\mathsf{A}_{\rm data}\mathsf{Y} + \lambda_{\rm eff}\mathsf{L}_{\rm LB}\right)\hat{\mathbf{c}} = \mathsf{Y}^\top\mathbf{b}_{\rm data},
+  \label{eq:ylm_gls}
+\end{equation}
+where $\lambda_{\rm eff}=\lambda\,\mathrm{tr}(\mathsf{A}_Y)/\mathrm{tr}(\mathsf{L}_{\rm LB})$. Eliminating the equirectangular polar columns removes all $288$ unregularized null directions ($\mathrm{nullity}_{\rm eq}=288\to\mathrm{nullity}_{Y_{\ell m}}=0$), yielding a well-conditioned Fisher matrix with condition number $\kappa(\mathsf{A}_Y)=2559.8$.
+
+\subsection{Aperture-Integrated Monopole PSF Quadrature}
+To resolve the point-sample ($K(0)=1$) versus cell-average discretization ambiguity of the singular $1/\rho$ SGL kernel, we define \texttt{core="aperture"} using 2D $4\times4$ Gauss--Legendre quadrature over each discrete image-plane cell $\mathcal{C}_{ij}$ of pitch $\Delta=D_{\rm img}/n\approx20.91$~m:
+\begin{equation}
+\begin{aligned}
+  K_{\rm ap}(\Delta y,\Delta x) &= \sum_{a=1}^{4}\sum_{b=1}^{4} w_a w_b \\
+  &\quad\times \frac{d}{4\max\!\left(\sqrt{(\Delta y+u_b)^2+(\Delta x+u_a)^2},\,d/2\right)},
+\end{aligned}
+\end{equation}
+where $d=1$~m is the telescope aperture diameter and $(u_a,w_a)$ are 4-node Gauss--Legendre abscissae and weights on $[-\Delta/2,\Delta/2]$. In the $Y_{\ell m}$ basis over $n=10$ seeds, \texttt{core="aperture"} preserves cloud-free fidelity ($r=0.9517\pm0.0004$ vs.\ $0.9585\pm0.0001$ for point core) and is statistically indistinguishable from the point core under clouds with GCV selection ($r=0.5543\pm0.0186$ vs.\ $0.5576\pm0.0146$; paired $\Delta r=-0.0032\pm0.0060$, $p_t=0.604$, $p_{\rm sign}=1.0$).
+
+\subsection{Truth-Blind Regularization: GCV and 4-Fold Pass-Blocked CV}
+In the reduced $441$-mode system of Eq.~\eqref{eq:ylm_gls}, we select $\lambda$ over a 13-point logarithmic grid $\lambda\in[10^{-4},10^2]$ without ground truth using two independent criteria:
+\begin{enumerate}
+  \item \emph{Generalized Cross-Validation (GCV):}
+  \begin{equation}
+    \mathrm{GCV}(\lambda) = \frac{\|\tilde{\mathbf{y}} - \tilde{\mathsf{F}}\hat{\mathbf{s}}_\lambda\|^2}{\bigl[1 - \mathrm{df}(\lambda)/N_{\rm obs}\bigr]^2},
+    \quad \mathrm{df}(\lambda) = \mathrm{tr}\!\left(\mathsf{M}_\lambda^{-1}\mathsf{A}_Y\right).
+  \end{equation}
+  \item \emph{4-Fold Pass-Blocked Cross-Validation:} holding out $4$ of the $M_p=16$ observing passes per fold in $Y_{\ell m}$ space and minimizing total whitened out-of-sample prediction error across held-out passes.
+\end{enumerate}
+
+\subsection{Box-Constrained QP and 16-Track Spatial Cloud Covariance}
+To enforce physical albedo bounds $0.02\le s_j\le0.85$, we solve the convex box-constrained quadratic program
+\begin{equation}
+  \min_{0.02\le s_j\le0.85}\; \tfrac{1}{2}\mathbf{s}^\top\mathsf{M}_{\rm eq}\mathbf{s} - \mathbf{b}_{\rm data}^\top\mathbf{s}
+\end{equation}
+via L-BFGS-B. Finally, to quantify the error underestimation caused by treating simultaneous samples from $N_{\rm sc}=16$ spacecraft as independent, we assemble the angular Gaussian spatial cloud covariance matrix at the $12^\circ$ correlation scale over every active on-disk raster slot:
+\begin{equation}
+  [\mathsf{C}_{\rm sp}]_{ij} = \sigma_{\rm cl}^2\exp\!\left(-\frac{\gamma_{ij}^2}{2\sigma_\theta^2}\right), \qquad \sigma_\theta=12^\circ,
+\end{equation}
+where $\gamma_{ij}$ is the great-circle separation between pixels $i$ and $j$. Across all active on-disk slots, spatial correlation inflates the slot-mean cloud standard error by a mean of $191.9\%$ (range $37.4\%$--$231.6\%$), reducing the effective number of statistically independent spacecraft tracks per slot from $16$ to $N_{\rm eff}^{\rm track}=1.57$.
+
+\begin{table}[t]
+\centering
+\caption{Paper~II Section~\ref{sec:basis} benchmark at $f_c=0.55$ ($n=10$ paired seeds, 11--20; \texttt{basis\_and\_priors.json}). Paired contrasts are relative to the Paper~I equirectangular GLS baseline.}
+\label{tab:basis}
+\footnotesize
+\setlength{\tabcolsep}{3.0pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lcccc}
+\toprule
+Method & Mean $r$ $\pm$ SE & 95\% CI & $\Delta r$ vs.\ Eq. & $p_t$ \\
+\midrule
+Equirect.\ GLS ($\lambda=3\times10^{-3}$) & $0.3422\pm0.0082$ & $[0.329,0.359]$ & --- & --- \\
+Box-QP $[0.02,0.85]$ & $0.3482\pm0.0084$ & $[0.335,0.365]$ & $+0.0060\pm0.0007$ & $1.7\times10^{-5}$ \\
+$Y_{\ell m}$ L--B ($\lambda=3\times10^{-3}$) & $0.4203\pm0.0138$ & $[0.398,0.448]$ & $+0.0781\pm0.0061$ & $4.7\times10^{-7}$ \\
+$Y_{\ell m}$ L--B + 4-fold CV & $0.5433\pm0.0186$ & $[0.508,0.577]$ & $+0.2010\pm0.0134$ & $1.1\times10^{-7}$ \\
+$Y_{\ell m}$ L--B + GCV & $0.5576\pm0.0146$ & $[0.530,0.585]$ & $+0.2153\pm0.0086$ & $1.2\times10^{-9}$ \\
+Aperture PSF + $Y_{\ell m}$ + GCV & $0.5543\pm0.0186$ & $[0.518,0.588]$ & $+0.2121$ (vs.\ Eq.) & --- \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+Table~\ref{tab:basis} and Figure~\ref{fig:basis} summarize the Section~\ref{sec:basis} results. Switching from equirectangular pixels to $Y_{\ell m}$ Laplace--Beltrami alone lifts $r$ by $+0.0781\pm0.0061$ ($p_{\rm sign}=0.00195$). Adding truth-blind GCV selects median $\lambda_{\rm GCV}=31.62$ (strictly interior to $[10^{-4},10^2]$), lifting $r$ to $0.5576\pm0.0146$ ($+0.2153\pm0.0086$ over Paper~I, $10/10$ seeds). Pass-blocked 4-fold CV confirms the same high-regularization optimum (median $\lambda_{\rm CV}=100.0$, $r=0.5433\pm0.0186$). Enforcing box bounds reduces raw skewness from $-0.549\pm0.034$ to $-0.471\pm0.021$ (truth $+0.464$) and sharply cuts post-debiasing albedo dispersion from $0.3792\pm0.0030$ ($1.98\times$ truth std $0.1914$) to $0.2574\pm0.0013$ ($1.34\times$ truth std).
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{figures/fig_basis_upgrade.pdf}
+  \caption{(a) Cloudy ($f_c=0.55$, $n=10$ paired seeds) reconstruction correlation across equirectangular GLS, box-QP, fixed-$\lambda$ $Y_{\ell m}$ Laplace--Beltrami, 4-fold pass-blocked CV, GCV, and aperture-integrated PSF + GCV; error bars show 95\% bootstrap CIs. (b) Pixel albedo standard deviation comparing truth ($0.191$) against raw and climatologically debiased equirectangular GLS versus box-constrained QP.}
+  \label{fig:basis}
+\end{figure}
+
+% =========================================================================
+\section{Topography and Non-Lambertian Ocean Glint}
+\label{sec:surface}
+
+\subsection{Digital Elevation Model and Orographic Coupling}
+Over continental landmasses ($A_{\rm true}>0.18$), we synthesize a correlated digital elevation model (DEM) $h(\theta,\phi)\in[0,5.5]$~km with dimensionless slope gradients $\nabla h$ perturbing local solar incidence:
+\begin{equation}
+  \mu_{\rm topo} = \max\!\left(\mu - 0.35\,[\cos\delta\sin\alpha\,\partial_x h + \sin\delta\,\partial_y h],\,0\right).
+\end{equation}
+Simultaneously, altitude-dependent orographic cloud nucleation redistributes opacity over highland terrain while conserving the global mean cloud fraction $f_c=0.55$. Over the $n=3$ paired-seed archive (\texttt{surface\_physics.json}), the Lambertian baseline gives $r=0.3520\pm0.0219$ (95\% CI $[0.329,0.396]$), while the orographic-coupled run gives $r=0.3956\pm0.0215$ ($\Delta r=+0.0436\pm0.0008$, $p_t=3.6\times10^{-4}$). This sign is physically informative: unlike Paper~I's negative surface--cloud coupling (which placed bright clouds over dark oceans and collapsed $r$ to $0.1444$), anchoring bright clouds ($A_{\rm cl}=0.65$) onto already-bright continental highlands amplifies un-debiased land--ocean brightness correlation even while distorting true mineral albedo amplitude.
+
+\subsection{Cox--Munk Specular Ocean Glint BRDF}
+For ice-free liquid ocean pixels ($A_{\rm true}<0.12$, $|\text{lat}|<66^\circ$, covering $49.97\%$ of the globe), we model non-Lambertian specular glint using the isotropic Cox--Munk wave-slope distribution at surface wind speed $U_{10}=7\,\mathrm{m\,s^{-1}}$ ($\sigma_w^2=0.003+0.00512\,U_{10}=0.03884$):
+\begin{equation}
+  P(\tan\beta) = \frac{1}{\pi\sigma_w^2\cos^4\beta}\exp\!\left(-\frac{\tan^2\beta}{\sigma_w^2}\right),
+\end{equation}
+where $\hat{\mathbf{h}}=(\hat{\mathbf{s}}+\hat{\mathbf{v}})/\|\hat{\mathbf{s}}+\hat{\mathbf{v}}\|$ is the illumination--observer bisector and $\cos\beta=\hat{\mathbf{h}}\cdot\hat{\mathbf{n}}$. Multiplying by unpolarized Fresnel water reflectance $R_F(\theta_i,n_w=1.333)$ yields the time-dependent glint excess $B_{\rm glint}=1.20\,[R_F P/(4\mu_s\mu_v)]\,\mu_s/\mu_{\rm norm}$ attenuated by clear-sky transmission $(1-\text{opacity})$, reaching a peak normalized disk excess signal of $0.1184$.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{figures/fig_ocean_glint_topo.pdf}
+  \caption{(a) Map Pearson $r$ vs.\ assumed rotational phase offset $\Delta\phi_0$ on Cox--Munk glinting observations ($n=3$ paired seeds), compared to Lambertian baseline ($0.352$), glint-subtracted recovery ($0.355$), and orographic terrain ($0.396$). (b) Joint Lambertian + Cox--Munk forward-template $\Delta\chi^2(\Delta\phi_0)$ breaking the phase blindness of purely Lambertian photometry.}
+  \label{fig:surface}
+\end{figure}
+
+Figure~\ref{fig:surface} quantifies two distinct effects. First, uncorrected glint degrades sharply under phase mismatch: $r$ peaks at $\Delta\phi_0=0^\circ$ ($0.3509\pm0.0220$) and drops to $0.1825\pm0.0163$ ($-15^\circ$), $0.2029\pm0.0310$ ($+15^\circ$), $0.0715\pm0.0282$ ($-30^\circ$), and $0.0808\pm0.0304$ ($+30^\circ$), yielding a paired phase separation of $+0.1480\pm0.0147$ ($p_t=0.0097$) at $+15^\circ$. Forward subtraction of the physical glint template lifts aligned fidelity to $0.3553\pm0.0217$. Second, coupling the candidate ocean-glint template into the forward likelihood breaks Paper~I's $\chi^2$ phase invariance: $\Delta\chi^2=\chi^2(\Delta\phi_0)-\chi^2(0)$ rises from $0$ at $\Delta\phi_0=0^\circ$ to $+22.28\pm3.38$ at $-30^\circ$, $+4.47\pm4.19$ at $-15^\circ$, $+21.95\pm13.20$ at $+15^\circ$, and $+21.31\pm16.90$ at $+30^\circ$ (while a purely linear Lambertian fit remains nearly flat, confirming that non-Lambertian crescent flashes provide the phase anchor).
+
+% =========================================================================
+\section{3D Spin Dynamics, M-Dwarf Campaigns, and Continuous Scan}
+\label{sec:spin}
+
+\subsection{Seasonal Obliquity and High-Latitude Illumination}
+For a planet with obliquity $\varepsilon\in\{0^\circ,23.5^\circ,45^\circ\}$, the sub-stellar declination migrates across the $\approx90$~d quarter-orbit campaign as
+\begin{equation}
+  \delta_\star(t) = \arcsin\!\bigl[\sin\varepsilon\,\sin(2\pi t/P_{\rm orb})\bigr].
+\end{equation}
+Matching observer tilt $\theta_{\rm pole}=-\varepsilon$ (so the summer northern hemisphere faces the SGL observer as $\delta_\star>0$) consistently unlocks northern high latitudes ($45^\circ$--$75^\circ$N): Pearson $r_{45\text{--}75^\circ\mathrm{N}}$ rises from $0.5373\pm0.0417$ ($\varepsilon=0^\circ$) to $0.6732\pm0.0231$ ($\varepsilon=23.5^\circ$) and $0.6792\pm0.0153$ ($\varepsilon=45^\circ$). Conversely, because southern mid-latitudes move into grazing winter illumination and polar night at high obliquity, mid-latitude ($|\phi|\le60^\circ$) fidelity falls from $0.3470\pm0.0215$ ($\varepsilon=0^\circ$) to $0.1928\pm0.0274$ ($\varepsilon=23.5^\circ$) and $0.0420\pm0.0971$ ($\varepsilon=45^\circ$). Neglecting $\delta_\star(t)$ at $\varepsilon=45^\circ$ produces a biased uniform-illumination solution ($\Delta r=-0.2607\pm0.0459$ on $|\phi|\le75^\circ$, $p_t=0.030$).
+
+\subsection{M-Dwarf Slow-Rotator Multi-Epoch Campaigns}
+We model Proxima~Centauri~b ($P_{\rm orb}=11.186$~d, $7.81$ orbits per $87.3$~d epoch) and Ross~128~b ($P_{\rm orb}=9.866$~d, $8.85$ orbits per epoch) using self-consistent target orbital and rotational periods in both the forward operator and simulator under 1:1 synchronous ($P_{\rm rot}=P_{\rm orb}$) and 3:2 resonant ($P_{\rm rot}=\frac{2}{3}P_{\rm orb}$) spin states across $1$, $2$, and $4$ independent epochs (Table~\ref{tab:mdwarf}). Because the fiducial raster pass lasts $5.458$~d, two key physical effects emerge:
+\begin{itemize}
+  \item \emph{1:1 tidal locking limits illuminated fraction.} Only $37.6\%$ (Proxima~b) and $38.1\%$ (Ross~128~b) of columns receive meaningful illumination, capping global correlation while dayside correlation climbs steadily with epochs: under $Y_{\ell m}$ ($\lambda=1.0$), Proxima~b dayside $r$ grows from $0.443\pm0.035$ ($1$ epoch) to $0.704\pm0.036$ ($4$ epochs), and Ross~128~b dayside $r$ grows from $0.504\pm0.044$ to $0.680\pm0.035$.
+  \item \emph{Resolving Proxima~b's 3:2 stroboscopic cadence resonance.} Because $5.458/7.457=0.7319$ ($\approx3/4$ rotation per pass), Paper~I's lightly regularized equirectangular solver ($\lambda=3\times10^{-3}$) stalls on Proxima~b 3:2 even after 4 epochs ($r=0.118\pm0.007$), while achieving $0.475\pm0.012$ on Ross~128~b 3:2 ($5.458/6.577=0.8299$). Switching to Paper~II's $Y_{\ell m}$ Laplace--Beltrami solver eliminates this commensurability artifact completely, lifting Proxima~b 3:2 from $0.118$ to $0.583\pm0.029$ at $4$ epochs and Ross~128~b 3:2 to $0.512\pm0.004$.
+\end{itemize}
+
+\begin{table}[t]
+\centering
+\caption{M-dwarf multi-epoch campaign sizing ($n=3$ paired seeds, $f_c=0.55$; \texttt{spin\_and\_targets.json}). Global Pearson $r$ for 3:2 resonance and illuminated-dayside $r_{\rm day}$ for 1:1 tidal locking.}
+\label{tab:mdwarf}
+\footnotesize
+\setlength{\tabcolsep}{3.0pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{llccc}
+\toprule
+Target / Spin & Solver & 1 Epoch & 2 Epochs & 4 Epochs \\
+\midrule
+Proxima~b 1:1 ($r_{\rm day}$) & Equirect. & $0.405\pm0.029$ & $0.491\pm0.009$ & $0.663\pm0.024$ \\
+Proxima~b 1:1 ($r_{\rm day}$) & $Y_{\ell m}$ & $0.443\pm0.035$ & $0.526\pm0.008$ & $0.704\pm0.036$ \\
+Proxima~b 3:2 ($r_{\rm glob}$) & Equirect. & $0.126\pm0.028$ & $0.111\pm0.028$ & $0.118\pm0.007$ \\
+Proxima~b 3:2 ($r_{\rm glob}$) & $Y_{\ell m}$ & $0.374\pm0.017$ & $0.417\pm0.046$ & $0.583\pm0.029$ \\
+\midrule
+Ross~128~b 1:1 ($r_{\rm day}$) & Equirect. & $0.439\pm0.032$ & $0.548\pm0.020$ & $0.656\pm0.035$ \\
+Ross~128~b 1:1 ($r_{\rm day}$) & $Y_{\ell m}$ & $0.504\pm0.044$ & $0.595\pm0.026$ & $0.680\pm0.035$ \\
+Ross~128~b 3:2 ($r_{\rm glob}$) & Equirect. & $0.299\pm0.041$ & $0.396\pm0.004$ & $0.475\pm0.012$ \\
+Ross~128~b 3:2 ($r_{\rm glob}$) & $Y_{\ell m}$ & $0.345\pm0.051$ & $0.451\pm0.008$ & $0.512\pm0.004$ \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\subsection{Continuous-Scan Lissajous Operator and 2D Spin Recovery}
+Replacing discrete $30$~s stop-and-dwell hops ($4{,}080$ intra-pass steps, $a_{\rm stop}=0.093\,\mathrm{m\,s^{-2}}$, cumulative $\Delta v=11.38\,\mathrm{km\,s^{-1}}$) with a smooth continuous-scan Lissajous trajectory ($\delta x(\tau)=0.35\Delta\sin\pi\tau$, $\delta y(\tau)=0.175\Delta\cos2\pi\tau$ integrated via sub-pixel bilinear kernel shifts) lowers peak acceleration by three orders of magnitude to $a_{\rm liss}=8.92\times10^{-5}\,\mathrm{m\,s^{-2}}$ and cumulative $\Delta v$ to $0.164\,\mathrm{km\,s^{-1}}$ (a $69.2\times$ reduction), while preserving reconstruction fidelity at $r=0.3250\pm0.0200$ (95\% CI $[0.303,0.365]$).
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.96\textwidth]{figures/fig_spin_obliquity.pdf}
+  \caption{(a) Matched seasonal obliquity sweep comparing mid-latitude ($|\phi|\le60^\circ$) and northern high-latitude ($45^\circ$--$75^\circ$N) recovery. (b) M-dwarf 3:2 multi-epoch global correlation growth comparing Paper~I equirectangular GLS (dotted) against Paper~II $Y_{\ell m}$ Laplace--Beltrami (solid/dashed), illustrating resolution of Proxima~b's stroboscopic cadence resonance. (c) Uniform-quadrature ($n_{\rm sub}=1$, $Y_{\ell m}$ $\lambda=3.0$) image-domain gradient sharpness $\mathcal{S}(\hat{\mathbf{s}})$ over the $(\Delta\theta_{\rm pole},\Delta\phi_0)$ grid.}
+  \label{fig:spin}
+\end{figure*}
+
+On a uniform-quadrature ($n_{\rm sub}=1$) $3\times3$ grid over $(\Delta\theta_{\rm pole},\Delta\phi_0)\in\{0^\circ,7.5^\circ,15^\circ\}^2$ in the regularized $Y_{\ell m}$ ($\lambda=3.0$) basis (Figure~\ref{fig:spin}c), we obtain an exact two-part spin identifiability result:
+\begin{enumerate}
+  \item \emph{Pole tilt $\theta_{\rm pole}$ is strongly identifiable:} gradient sharpness $\mathcal{S}(\hat{\mathbf{s}})=\langle(\partial_\lambda\hat{s})^2+(\partial_\phi\hat{s})^2\rangle$ peaks sharply at $\Delta\theta_{\rm pole}=0^\circ$ ($0.0581\pm0.0022$ in the unregularized baseline; under uniform $Y_{\ell m}$ $\lambda=3.0$, $0.001040\to0.000962\to0.000810$ at $\theta_{\rm pole}=0^\circ,7.5^\circ,15^\circ$, while whitened $\chi^2$ rises monotonically $45{,}136\to45{,}300\to45{,}727$).
+  \item \emph{Initial phase $\phi_0$ is strictly $SO(2)$-invariant under Lambertian photometry:} across fixed $\theta_{\rm pole}=0^\circ$, both whitened $\chi^2$ ($45{,}135.55$ vs.\ $45{,}135.27$ vs.\ $45{,}135.55$) and gradient sharpness ($0.001040$ vs.\ $0.001041$ vs.\ $0.001043$) remain invariant to $\Delta\phi_0$. Consequently, breaking the azimuthal zero-mode in flight requires a phase-anchored external observable such as the non-Lambertian Cox--Munk glint likelihood of Section~\ref{sec:surface}, rather than any rotation-invariant image-sharpness functional.
+\end{enumerate}
+
+% =========================================================================
+\section{3D Radiative Transfer Atmosphere and Exo-NDVI Mapping}
+\label{sec:bio}
+
+\subsection{Two-Layer 3D Radiative-Transfer Forward Model}
+We simulate four visible/near-infrared photometric bands $\lambda_b\in\{0.55,0.65,0.76,0.94\}\,\mu$m capturing Rayleigh scattering ($\tau_R=[0.090,0.046,0.024,0.011]\propto\lambda^{-4}$), two-way molecular gas transmittance ($\mathcal{T}_{\rm mol}=[0.98,0.96,0.78,0.68]$, modelling the $\mathrm{O_2}$ A-band at $0.76\,\mu$m and $\mathrm{H_2O}$ at $0.94\,\mu$m), and elevated 3D cloud decks ($z_{\rm cl}\approx5$~km bypassing the lower $55\%$ of tropospheric gas column). With two-way airmass $M(\mu_s,\mu_v)=\min[0.5(1/\mu_s+1/\mu_v),4.0]$:
+\begin{align}
+  I_{\rm clear}(\lambda_b) &= s_b\,e^{-0.5 M\tau_{{\rm tot},b}} + 0.06\,\tau_{R,b}(1-e^{-M}), \\
+  I_{\rm cloud}(\lambda_b) &= A_{\rm cl}\,e^{-0.22 M\tau_{{\rm tot},b}} + 0.02\,\tau_{R,b}(1-e^{-M}).
+\end{align}
+Vegetated continental pixels ($0.20<A_{\rm true}<0.50$) carry a sharp Vegetation Red Edge (VRE) jump from $0.08$ at $0.65\,\mu$m (chlorophyll absorption) to $0.45$ at $0.76\,\mu$m (leaf scattering), contrasted against spectrally sloped oceans ($[0.09,0.06,0.04,0.03]$), bare rock ($[0.24,0.32,0.38,0.42]$), ice ($[0.65,0.60,0.52,0.40]$), and nearly flat bright clouds ($[0.65,0.65,0.64,0.63]$). Alongside the 4 RT bands, the simulator outputs a synchronized Paper~I $1.0\,\mu$m broadband scalar stream for apples-to-apples comparison.
+
+\subsection{Joint Spectral-Spatial Asymmetric IRLS Unmixing}
+Because clouds are simultaneously bright and achromatic across all four bands, we solve a coupled multi-band asymmetric iteratively reweighted least-squares (IRLS) system in $Y_{\ell m}$ space ($\ell\le20$, quantile $\tau_q=0.25$, 5 iterations):
+\begin{equation}
+  w_i^{(k)} = \frac{\tau_q\,\mathbb{I}(\bar{r}_i^{(k)}\ge0) + (1-\tau_q)\,\mathbb{I}(\bar{r}_i^{(k)}<0)}{\max(|\bar{r}_i^{(k)}|,2\times10^{-3})\,(\sigma_i^2+10^{-6})},
+\end{equation}
+where $\bar{r}_i^{(k)}=\tfrac{1}{4}\sum_{b=1}^{4}(y_{b,i}-[\mathsf{F}_Y\mathbf{c}_b^{(k)}]_i)$ is the band-mean residual. Sharing $w_i^{(k)}$ across wavelengths locks clear-sky troughs consistently across $0.55$--$0.94\,\mu$m. After correcting for mean two-way atmospheric transmittance, non-negative least-squares linear unmixing projects the 4-band cube onto surface endmembers (ocean, bare rock, vegetation, ice) and cloud, yielding both an unmixed broadband surface map $\hat{s}_{\rm multi}$ and the spatially resolved exo-NDVI biosignature index:
+\begin{equation}
+  \widehat{\mathrm{NDVI}} = \frac{\hat{R}_{0.76}-\hat{R}_{0.65}}{\hat{R}_{0.76}+\hat{R}_{0.65}}.
+\end{equation}
+
+\begin{table}[t]
+\centering
+\caption{Four-band 3D RT + joint asymmetric IRLS unmixing vs.\ Paper~I scalar $1.0\,\mu$m baseline ($n=3$ paired seeds; \texttt{atmosphere\_and\_bio.json}).}
+\label{tab:ndvi}
+\footnotesize
+\setlength{\tabcolsep}{2.6pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lccccc}
+\toprule
+Cloud Case & $r_{\rm mono}$ ($1\,\mu$m) & $r_{\rm multi}$ (surf.) & $r_{\rm NDVI}$ & $\mathrm{AUC}_{\rm veg}$ & $d'_{\rm veg}$ \\
+\midrule
+$f_c=0.00$ & $0.9778\pm0.0001$ & $0.8240\pm0.0030$ & $0.8325\pm0.0008$ & $0.9840\pm0.0002$ & $3.60$ \\
+$f_c=0.25$ & $0.6064\pm0.0180$ & $0.8457\pm0.0034$ & $0.8274\pm0.0052$ & $0.9852\pm0.0023$ & $3.57$ \\
+$f_c=0.40$ & $0.4612\pm0.0235$ & $0.8404\pm0.0026$ & $0.8242\pm0.0022$ & $0.9812\pm0.0004$ & $3.29$ \\
+$f_c=0.55$ & $0.3502\pm0.0222$ & $0.7932\pm0.0033$ & $0.7770\pm0.0027$ & $0.9665\pm0.0024$ & $2.55$ \\
+$f_c=0.70$ & $0.2626\pm0.0237$ & $0.6798\pm0.0143$ & $0.6731\pm0.0087$ & $0.9302\pm0.0050$ & $1.75$ \\
+\midrule
+3D GCM ($0.55$) & $0.1489\pm0.0012$ & $0.6976\pm0.0025$ & $0.7162\pm0.0004$ & $0.9056\pm0.0024$ & --- \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{figures/fig_multispectral_ndvi.pdf}
+  \caption{(a) 4-band joint IRLS surface correlation, VRE exo-NDVI correlation, and Paper~I scalar $1.0\,\mu$m baseline across nominal cloud fraction $f_c\in[0,0.70]$ ($n=3$ paired seeds). (b) Threshold-free ROC AUC separating vegetated continents from ocean/rock/ice (green) and land from ocean (blue), plus the tidally locked 3D substellar convective cloud deck benchmark (star).}
+  \label{fig:ndvi}
+\end{figure}
+
+Table~\ref{tab:ndvi} and Figure~\ref{fig:ndvi} demonstrate that multispectral asymmetric IRLS decisively breaks Paper~I's scalar cloud ceiling. Whereas the scalar $1.0\,\mu$m baseline drops monotonically from $0.9778$ ($f_c=0$) to $0.3502$ ($f_c=0.55$) and $0.2626$ ($f_c=0.70$), the 4-band unmixed surface achieves $0.7932\pm0.0033$ ($\Delta r=+0.4430\pm0.0189$, $p_t=0.0018$) at $f_c=0.55$ and $0.6798\pm0.0143$ ($\Delta r=+0.4173\pm0.0378$, $p_t=0.0081$) at $f_c=0.70$. On the tidally locked 3D substellar convective cloud deck ($f_c=0.55$), fidelity rises from $0.1489\pm0.0012$ (scalar) to $0.6976\pm0.0025$ ($\Delta r=+0.5487\pm0.0019$, $p_t=1.2\times10^{-5}$). Spatially resolved exo-NDVI retains high correlation ($r_{\rm NDVI}=0.8325$ cloud-free, $0.7770$ at $f_c=0.55$, $0.6731$ at $f_c=0.70$, $0.7162$ on the 3D GCM deck) and strong vegetation detectability ($\mathrm{ROC\ AUC}=0.9840\to0.9302$, $d'=3.60\to1.75$).
+
+% =========================================================================
+\section{Discussion and Conclusions}
+\label{sec:discussion}
+
+By pairing Paper~I's exact slot-profiled TDI foundation with four targeted physical and mathematical upgrades, Paper~II closes the primary open limitations of monochromatic scalar SGL mapping:
+\begin{enumerate}
+  \item \emph{Well-conditioned harmonic inversion and blind regularization.} Moving to orthonormal $Y_{\ell m}$ ($\ell\le20$) with Laplace--Beltrami priors removes all $288$ equirectangular polar null directions, and truth-blind GCV / 4-fold pass-blocked CV lifts $f_c=0.55$ cloudy correlation from $0.3422\pm0.0082$ to $0.5576\pm0.0146$ ($n=10$ paired seeds, $p_t=1.2\times10^{-9}$), while box-QP constrains debiased albedo dispersion and aperture-integrated PSF quadrature agrees with the point core within $0.0032$.
+  \item \emph{Breaking azimuthal phase blindness via ocean glint.} Non-Lambertian Cox--Munk specular glint breaks both map-domain and $\chi^2$ phase invariance ($\Delta\chi^2=+21.95$ at $+15^\circ$, $+22.28$ at $-30^\circ$), turning ocean-glint crescent flashes into an in-flight longitudinal anchor.
+  \item \emph{M-dwarf resonance resolution and continuous-scan feasibility.} Continuous-scan Lissajous trajectories cut the cumulative $\Delta v$ requirement by $69.2\times$ ($11.38\to0.164\,\mathrm{km\,s^{-1}}$), matched seasonal obliquity unlocks high-latitude mapping ($r_{45\text{--}75^\circ\mathrm{N}}=0.679$), and $Y_{\ell m}$ regularization eliminates Proxima~Cen~b's 3:2 cadence commensurability ($0.118\to0.583$ at 4 epochs).
+  \item \emph{Breaking the scalar cloud ceiling for biosignatures.} Four-band ($0.55$--$0.94\,\mu$m) 3D radiative-transfer joint asymmetric IRLS unmixing outperforms the scalar $1.0\,\mu$m baseline by $+0.417$ at $f_c=0.70$ and $+0.549$ on a 3D substellar convective cloud deck, delivering spatially resolved exo-NDVI maps with $\mathrm{ROC\ AUC}>0.90$ across all tested weather regimes.
+\end{enumerate}
+
+Remaining priorities for future work include expanding Sections~\ref{sec:surface}--\ref{sec:bio} from the current $n=3$ fast-tier archives to full $n=10$ ensembles across multiple synthetic geographies, coupling real 3D GCM outputs (ExoCAM/ROCKE-3D NetCDF hooks), and modelling solar-corona spectral polarization and multi-band background subtraction concurrently with surface unmixing \citep{tur26exp,cov26}.
+
+\section*{Data and Code Availability}
+All Paper~II simulation modules live in \texttt{src/paper2/} (\texttt{p2common.py}, \texttt{basis\_and\_priors.py}, \texttt{surface\_physics.py}, \texttt{spin\_and\_targets.py}, \texttt{atmosphere\_and\_bio.py}, \texttt{run\_paper2.py}, and \texttt{make\_figures.py}), with paired JSON/NPZ archives in \texttt{results/paper2/} and figures generated strictly from those archives in \texttt{paper2/figures/}.
+
+\section*{Acknowledgments}
+The author acknowledges the use of AI assistance for software refactoring, runtime profiling, numerical verification, and manuscript drafting/LaTeX formatting; all scientific assumptions, model equations, simulation results, and conclusions were inspected and verified against the archived repository outputs.
 
 \begin{thebibliography}{}
+\bibitem[Sontakke(2026a)]{sontakke26a}
+Sontakke, S.\ 2026a, Time-Domain Imaging of Rotating, Cloud-Covered Exoplanets with the Solar Gravitational Lens: An Open Inversion Framework, a Cloud-Limited Fidelity Ceiling, and Mission Cadence Requirements (Paper~I)
+\bibitem[Toth(2025)]{toth25clouds}
+Toth, V.~T.\ 2025, Res.\ Astron.\ Astrophys., 25, 065007 (arXiv:2504.18630)
+\bibitem[Turyshev \& Toth(2020)]{tt20psf}
+Turyshev, S.~G., \& Toth, V.~T.\ 2020, Phys.\ Rev.\ D, 102, 024038
 \bibitem[Turyshev(2026d)]{cov26}
 Turyshev, S.~G.\ 2026d, A Covariance-Aware Framework for Spatially Resolved Exoplanet Biosignature Inference with the Solar Gravitational Lens, arXiv:2606.29138
 \bibitem[Turyshev(2026e)]{tur26exp}
