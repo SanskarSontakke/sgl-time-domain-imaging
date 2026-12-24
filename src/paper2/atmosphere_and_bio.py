@@ -275,7 +275,7 @@ def run(fast=False):
     # Substellar 3D GCM convective cloud deck (fc = 0.55)
     sub_clouds = [SubstellarConvectiveCloud(E.NLATF, E.NLONF, fc=0.55, seed=200 + sd) for sd in seeds]
     sub_res = simulate_batch_rt_4band(camp, band_surf_4, truthF, sub_clouds, seeds, sgl, nsub=3)
-    r_sub_mono, r_sub_multi, r_sub_ndvi, auc_sub_veg = [], [], [], []
+    r_sub_mono, r_sub_multi, r_sub_ndvi, dp_sub_veg, auc_sub_veg = [], [], [], [], []
     for band_ys, band_sigs, y_broad, _sig_broad in sub_res:
         s_sub_m = sol_mono.solve(y_broad, 3e-3, LtL)
         r_sub_mono.append(S.eval_map(s_sub_m, truth_c)["pearson"])
@@ -286,7 +286,8 @@ def run(fast=False):
         s_sub_multi = _unmix_surface(cube_surf)
         r_sub_multi.append(S.eval_map(s_sub_multi, truth_c)["pearson"])
         r_sub_ndvi.append(S.eval_map(ndvi_sub, ndvi_true)["pearson"])
-        _, av = P2.roc_auc_and_dprime(ndvi_sub, truth_c, positive_mask=veg_mask_c)
+        dv, av = P2.roc_auc_and_dprime(ndvi_sub, truth_c, positive_mask=veg_mask_c)
+        dp_sub_veg.append(dv)
         auc_sub_veg.append(av)
 
     out = {
@@ -300,6 +301,7 @@ def run(fast=False):
             "multi_irls_ylm": P2.summary_stats(r_sub_multi),
             "r_exo_ndvi": P2.summary_stats(r_sub_ndvi),
             "paired_multi_minus_scalar": P2.paired_summary(r_sub_multi, r_sub_mono),
+            "dprime_veg": P2.summary_stats(dp_sub_veg),
             "auc_veg": P2.summary_stats(auc_sub_veg),
         },
         "elapsed_s": round(time.time() - t0, 2),
