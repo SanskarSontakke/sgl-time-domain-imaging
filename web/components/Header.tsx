@@ -82,7 +82,7 @@ export default function Header({ activeMode, setActiveMode, onSelectChapter }: H
             href="/docs/sgl_time_domain_imaging.pdf"
             download
             className="btn btn-sm bg-[#162035] hover:bg-[#1d2b47] text-slate-200 border border-white/10 hover:border-white/20 text-xs flex items-center gap-1.5 px-3.5 py-1.5 font-medium transition-colors"
-            title="Download Complete Manuscript PDF (36 pages)"
+            title="Download Complete Manuscript PDF (22 pages)"
           >
             <Download size={13} className="shrink-0 text-blue-400" />
             <span>Paper PDF</span>

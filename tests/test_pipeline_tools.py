@@ -440,7 +440,7 @@ class TestCiNumbersJob:
 
     def test_the_three_jobs_exist_and_are_split_by_dependency(self):
         spec = self.spec()
-        assert set(spec["jobs"]) == {"gates", "numbers", "paper"}
+        assert set(spec["jobs"]) == {"gates", "numbers", "paper", "paper2"}
         paper_runs = "\n".join(str(s.get("run", ""))
                                for s in spec["jobs"]["paper"]["steps"])
         numbers_runs = "\n".join(str(s.get("run", ""))

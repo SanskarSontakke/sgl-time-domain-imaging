@@ -14,7 +14,7 @@ core-hours across four parallel streams).
 
 ## Paper
 
-📄 [`paper/main.pdf`](paper/main.pdf) — 36 pages, 9 figures, 16 tables, 28 references.
+📄 [`paper/main.pdf`](paper/main.pdf) — 22 pages, 11 figures, 18 tables, 28 references.
 
 **Headline results (every value below is in `results/audit.json`)**
 
@@ -66,7 +66,7 @@ web/          Next.js web application (app/, components/, data/, public/)
               the shipped results/ archives (regenerate with the
               make_app_* scripts above after `merge`)
 tools/        array_manifest.py (byte-level content manifest),
-              run_ext_full.sh (full-tier regeneration of the 14 extension archives),
+              run_ext_full.sh (full-tier regeneration of the 17 extension archives),
               derive_stats.py (derived statistics in `tools/derived_stats.json`),
               claims.py (numeric provenance ledger),
               manuscript_outline.py (structural audit of the built document),
@@ -173,7 +173,7 @@ python3 -m reproduce_all --fast --tol 1e-12   # the same tier as CI runs it: exa
                                    # equality is a property of one BLAS, not a result
 python3 -m reproduce_all --full    # 70 stage invocations, 10-seed ensembles (hours)
 python3 -m reproduce_all --stages "quadrature clouds 3"    # selected stages
-python3 -m reproduce_all --fast --ext    # plus the 14 extension modules
+python3 -m reproduce_all --fast --ext    # plus the 17 extension modules
 python3 -m reproduce_all --make-baseline tools/baseline_manifest.json
 python3 -m reproduce_all --check   # byte-level drift check against that baseline
 ```
@@ -233,9 +233,9 @@ bash tools/verify_numbers.sh          # all of the below, in one command
 | Tool | Question it answers | What the tree currently says |
 | --- | --- | --- |
 | `tools/derive_stats.py` | Which numbers does the paper derive from archives rather than read off them? | 1241 statistics in 8 families, in `tools/derived_stats.json` |
-| `tools/claims.py` | Can every printed number be traced to an archived value, or to arithmetic over one? | 663 ledger entries, of which 639 are harvested claims and 24 are prose arithmetic re-evaluated from archived inputs; 2248 printed numbers examined, 0 unexplained, 871 exempt for length and ratcheted |
-| `tools/manuscript_outline.py` | Is the document the shape its own abstract claims, in the order it claims? | 36 pages, 9 figures, 16 tables, 28 references, 18 numbered equations, 4 appendices, 0 findings |
-| `tools/doc_numbers.py` | Do the README, the test documentation, Appendix D and CI still state the same counts as the tree? | 33 documented claims, 59 numbers, 21 module rows, 0 findings |
+| `tools/claims.py` | Can every printed number be traced to an archived value, or to arithmetic over one? | 672 ledger entries, of which 648 are harvested claims and 24 are prose arithmetic re-evaluated from archived inputs; 2060 printed numbers examined, 0 unexplained, 753 exempt for length and ratcheted |
+| `tools/manuscript_outline.py` | Is the document the shape its own abstract claims, in the order it claims? | 22 pages, 11 figures, 18 tables, 28 references, 18 numbered equations, 4 appendices, 0 findings |
+| `tools/doc_numbers.py` | Do the README, the test documentation, Appendix D and CI still state the same counts as the tree? | 33 documented claims, 59 numbers, 25 module rows, 0 findings |
 
 `tools/claims.py --check` is the strict one: a decimal printed in the manuscript
 either resolves to a path in `tools/derived_stats.json` or to a relation this tool

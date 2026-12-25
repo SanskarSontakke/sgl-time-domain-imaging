@@ -90,9 +90,9 @@ import claims as CL  # noqa: E402  (tools/ is not a package)
 # manuscript's own reproduction appendix and in the demo app.  A mismatch is a
 # documentation defect, so it is a finding.
 DOCUMENTED = {
-    "pages": 36,
-    "figures": 9,
-    "tables": 16,
+    "pages": 22,
+    "figures": 11,
+    "tables": 18,
     "equations": 18,
     "bibitems": 28,
     "sections": 9,             # top-level headings before \appendix

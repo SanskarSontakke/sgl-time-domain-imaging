@@ -148,21 +148,16 @@ def dataset(camp, sglop, truthF, seed, fc, nsub=NSUB):
     return S.simulate_dataset(camp, truthF, cloud, sglop, seed=seed, nsub=nsub)
 
 
-def dat_key(camp, fc, seed, nsub=NSUB, tag=""):
-    return ("dat_n%d_ts%d_mp%d_ns%d_mode%s_gap%d_stat%d_fc%g_s%d%s"
+def dat_key(camp, fc, seed, nsub=NSUB, tag="", core="point"):
+    core_sfx = "" if core == "point" else f"_core_{core}"
+    return ("dat_n%d_ts%d_mp%d_ns%d_mode%s_gap%d_stat%d_fc%g_s%d%s%s"
             % (camp.n, round(camp.ts), camp.mp, nsub, camp.mode,
-               round(camp.gap_total_s), int(camp.static), fc, seed, tag))
+               round(camp.gap_total_s), int(camp.static), fc, seed, core_sfx, tag))
 
 
 def get_dat(camp, sglop, truthF, seed, fc, nsub=NSUB, cache=True, tag=""):
-    """Simulated data, cached as a TRIMMED npz.
-
-    Simulating one campaign costs ~25 s, and the same (fc, seed) stream is
-    needed by five commands; caching the 0.8 MB result removes that repeat
-    cost and, more importantly, guarantees those commands are literally looking
-    at the same photons.
-    """
-    p = CACHE / (dat_key(camp, fc, seed, nsub, tag) + ".npz") if cache else None
+    """Simulated data, cached as a TRIMMED npz, keyed by sglop.core too."""
+    p = CACHE / (dat_key(camp, fc, seed, nsub, tag, core=sglop.core) + ".npz") if cache else None
     if p is not None and p.exists():
         d = np.load(p)
         return {k: d[k] for k in d.files}
@@ -209,14 +204,11 @@ def sigcl_cache():
 
 def get_sigcl(fc, camp, sglop, truthF, tau=TAU_DAYS, geometry="fixed", tag="",
               **ckw):
-    """Cloud-induced per-sample sigma, keyed by the quadrature that produced it.
-
-    ``NSUB`` is passed through to both the cache key and the estimator so the
-    cached cloud variance matches the 16-node dwell-averaged quadrature.
-    """
+    """Cloud-induced per-sample sigma, keyed by quadrature AND kernel core."""
     d = sigcl_cache()
-    key = ("fc%g_n%d_ts%g_mp%g_tau%g_%s_nsub%d%s"
-           % (fc, camp.n, camp.ts, camp.mp, tau, geometry, NSUB, tag))
+    core_sfx = "" if sglop.core == "point" else f"_core_{sglop.core}"
+    key = ("fc%g_n%d_ts%g_mp%g_tau%g_%s_nsub%d%s%s"
+           % (fc, camp.n, camp.ts, camp.mp, tau, geometry, NSUB, core_sfx, tag))
     for k in sorted(ckw):
         key += "_%s%g" % (k, ckw[k])
     if key not in d:

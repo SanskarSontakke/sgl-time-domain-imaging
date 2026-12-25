@@ -429,7 +429,7 @@ RELATIONS: list[dict] = [
      "expr": "anchored / unprofiled * 100",
      "vars": {"anchored": 782.6, "unprofiled": 923.8},
      "shown": "84.72", "digits": 2,
-     "quote": "for the anchored profile ($84.72\\%$ retained)",
+     "quote": "restores $782.6$ ($84.72\\%$)",
      "statement": "the retention percentage is the ratio of the two gains "
                   "quoted in the same sentence",
      "note": "hand-written; the two gains are the archived 782.63059 and "

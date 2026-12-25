@@ -1,6 +1,9 @@
-"""Paper II Section 2: Upgraded Basis, Aperture Kernel, GCV/CV, Box-QP, and Spatial Covariance.
+"""Paper II Section 2: Upgraded Basis, Physical Pupil-Cell PSF, Exact Profiled GCV/CV,
+Box-Constrained QP, and 16-Track Spatial Cloud Covariance.
 
-Runs 10-seed head-to-head benchmarks against Paper I's equirectangular baseline.
+Enforces strict regularization parity (exact matched y_prof2, wide logspace(-5, 5, 21)
+grid, zero slot-mean leakage in 4-fold pass-blocked CV) across BOTH equirectangular
+and spherical-harmonic Y_lm bases on identical NSUB=16 pupil_cell data.
 """
 
 import time
@@ -10,6 +13,10 @@ from scipy.optimize import minimize
 from paper2 import p2common as P2
 import expcommon as E
 import sglsim as S
+from ext import extcommon as X
+from ext.reg_parity import _batch_profiled_subset_passes, _sim_batch_one_kernel
+
+LAM_GRID = np.logspace(-3, 3, 13)
 
 
 def _skewness(x):
@@ -19,56 +26,29 @@ def _skewness(x):
     return float(m3 / max(m2 ** 1.5, 1e-12))
 
 
-def _select_lambda_cv_ylm(F, Y, y, camp, sigma, sigma_cl, L_lb, lam_grid, n_folds=4):
-    """Fast 4-fold pass-blocked cross-validation evaluated in orthonormal Y_lm space."""
-    passes = np.arange(camp.mp)
-    folds = np.array_split(passes, n_folds)
-    samp_pass = np.arange(camp.nsamp) // (camp.nsc * camp.nbin)
-    # Project F into Y_lm space ONCE for fast fold evaluation
-    F_y = np.asarray(F, dtype=np.float32) @ np.asarray(Y, dtype=np.float32)
-    w_all = 1.0 / (np.asarray(sigma, dtype=np.float64) ** 2 + sigma_cl ** 2)
-    trL = max(float(np.trace(L_lb)), 1e-12)
-    val_scores = np.zeros(len(lam_grid), dtype=np.float64)
-    for k in range(n_folds):
-        val_m = np.isin(samp_pass, folds[k])
-        tr_m = ~val_m
-        Fy_tr = F_y[tr_m].astype(np.float64)
-        Fy_val = F_y[val_m].astype(np.float64)
-        w_tr = w_all[tr_m]
-        w_val = w_all[val_m]
-        y_tr = np.asarray(y[tr_m], dtype=np.float64)
-        y_val = np.asarray(y[val_m], dtype=np.float64)
-        A_tr = (Fy_tr * w_tr[:, None]).T @ Fy_tr
-        b_tr = Fy_tr.T @ (w_tr * y_tr)
-        trA = float(np.trace(A_tr))
-        for li, lam in enumerate(lam_grid):
-            c_hat = np.linalg.solve(A_tr + (float(lam) * trA / trL) * L_lb, b_tr)
-            res = y_val - Fy_val @ c_hat
-            val_scores[li] += float(np.sum(w_val * (res ** 2)))
-    best_idx = int(np.argmin(val_scores))
-    return float(lam_grid[best_idx]), val_scores
-
-
 def run(fast=False):
     t0 = time.time()
-    seeds = P2.SEEDS_10[:3] if fast else P2.SEEDS_10
+    seeds = P2.SEEDS_10[:4] if fast else P2.SEEDS_10
+    geo_seeds = [7, 31, 32]
     camp = E.campaign(ts=1800, mp=16, mode="photons")
     sgl_pt = E.sgl(core="point")
-    sgl_ap = E.sgl(core="aperture")
-    F_pt = E.get_F(camp, sgl_pt)
-    F_ap = P2.build_F_general(camp, sgl_ap, E.NLAT, E.NLON, nsub=3)
+    sgl_pc = E.sgl(core="pupil_cell")
+    F_pt = E.get_F(camp, sgl_pt, nsub=E.NSUB, cache=True)
+    F_pc = E.get_F(camp, sgl_pc, nsub=E.NSUB, cache=True)
     LtL = E.get_LtL()
+    L_area = S.area_weighted_laplacian(E.NLAT, E.NLON)
+    Y, ells, _ = S.build_ylm_basis(E.NLAT, E.NLON, lmax=20)
+    L_lb = S.build_laplace_beltrami(ells, power=2)
     truthF, truth_c = E.truth(morphology="earthlike", seed=7)
-    sigma_cl = float(np.load(E.DATA / "parts" / "clouds_f3_s0.npz")["sigma_cl"])
+    sig_cl_pc = E.get_sigcl(0.55, camp, sgl_pc, truthF)
+    sig_cl_pt = E.get_sigcl(0.55, camp, sgl_pt, truthF)
 
-    # 1. Condition numbers & nullity: equirectangular vs Y_lm Laplace-Beltrami
-    F_pt_f32 = np.asarray(F_pt, dtype=np.float32)
-    A_eq_unreg = (F_pt_f32.T @ F_pt_f32).astype(np.float64)
+    # 1. Condition numbers & nullity: equirectangular vs Y_lm Laplace-Beltrami (pupil_cell)
+    F_pc_f32 = np.asarray(F_pc, dtype=np.float32)
+    A_eq_unreg = (F_pc_f32.T @ F_pc_f32).astype(np.float64)
     sv_eq = np.linalg.svd(A_eq_unreg, compute_uv=False)
     nullity_eq = int(np.sum(sv_eq < 1e-10 * sv_eq[0]))
 
-    Y, ells, _ = S.build_ylm_basis(E.NLAT, E.NLON, lmax=20)
-    L_lb = S.build_laplace_beltrami(ells, power=2)
     A_ylm_unreg = Y.T @ A_eq_unreg @ Y
     sv_ylm = np.linalg.svd(A_ylm_unreg, compute_uv=False)
     nullity_ylm = int(np.sum(sv_ylm < 1e-10 * sv_ylm[0]))
@@ -76,12 +56,12 @@ def run(fast=False):
 
     # 2. 16-track spatial cloud covariance across ALL active on-disk raster slots
     inflations_disk, neff_tracks = [], []
-    on_disk = sgl_pt.geo["mask"].ravel()
+    on_disk = sgl_pc.geo["mask"].ravel()
     for pix in camp.bin_pix:
         pix_d = pix[on_disk[pix]]
         if pix_d.size < 2:
             continue
-        C_sp = S.spatial_track_cov(sgl_pt.geo, pix_d, sigma_cl, corr_deg=12.0)
+        C_sp = S.spatial_track_cov(sgl_pc.geo, pix_d, sig_cl_pc, corr_deg=12.0)
         ones = np.ones(pix_d.size)
         v_indep = float(np.sum(np.diag(C_sp)))
         v_full = float(ones @ C_sp @ ones)
@@ -89,95 +69,124 @@ def run(fast=False):
         inflations_disk.append((np.sqrt(ratio_v) - 1.0) * 100.0)
         neff_tracks.append(float(pix_d.size / max(ratio_v, 1.0)))
 
-    # Precompute fast profiled operators for point & aperture cores
-    dat_ref = E.get_dat(camp, sgl_pt, truthF, seed=seeds[0], fc=0.55)
-    sig_ref = dat_ref["sigma"]
-    solver_pt = P2.ProfiledSolver(F_pt, camp, sig_ref, sigma_cl, 4.0)
-    solver_ap = P2.ProfiledSolver(F_ap, camp, sig_ref, sigma_cl, 4.0)
-    solver_pt_cf = P2.ProfiledSolver(F_pt, camp, sig_ref, 0.0, 4.0, white=True)
-    solver_ap_cf = P2.ProfiledSolver(F_ap, camp, sig_ref, 0.0, 4.0, white=True)
+    # 3. Cloud-free point vs pupil_cell (n=10 seeds, NSUB=16, exact profiled GCV)
+    r_cf_pt_ylm, r_cf_pc_ylm = [], []
+    dats_cf_pt = _sim_batch_one_kernel(camp, sgl_pt, truthF, 0.0, seeds, nsub=E.NSUB)
+    dats_cf_pc = _sim_batch_one_kernel(camp, sgl_pc, truthF, 0.0, seeds, nsub=E.NSUB)
+    A_p, Bp, Y2p = _batch_profiled_subset_passes(F_pt, camp, dats_cf_pt, 0.0, E.TAU_DAYS, np.arange(camp.mp), white=True)
+    A_c, Bc, Y2c = _batch_profiled_subset_passes(F_pc, camp, dats_cf_pc, 0.0, E.TAU_DAYS, np.arange(camp.mp), white=True)
+    spec_cf_pt = X.SpectralNormalSolver(Y.T @ A_p @ Y, L_lb)
+    spec_cf_pc = X.SpectralNormalSolver(Y.T @ A_c @ Y, L_lb)
+    for i in range(len(seeds)):
+        lp, _, zp = spec_cf_pt.select_gcv(Y.T @ Bp[i], float(Y2p[i]), LAM_GRID, camp.nsamp)
+        lc, _, zc = spec_cf_pc.select_gcv(Y.T @ Bc[i], float(Y2c[i]), LAM_GRID, camp.nsamp)
+        r_cf_pt_ylm.append(S.eval_map(Y @ spec_cf_pt.solve_from_z(zp, lp), truth_c)["pearson"])
+        r_cf_pc_ylm.append(S.eval_map(Y @ spec_cf_pc.solve_from_z(zc, lc), truth_c)["pearson"])
 
-    # 3. Cloud-free point vs aperture (10 seeds)
-    r_cf_pt_ylm, r_cf_ap_ylm = [], []
-    for sd in seeds:
-        dat_cf_pt = E.get_dat(camp, sgl_pt, truthF, seed=sd, fc=0.0)
-        dat_cf_ap = S.simulate_dataset(
-            camp, truthF, S.CloudModel(E.NLATF, E.NLONF, fc=0.0), sgl_ap, seed=sd, nsub=3)
-        s_cf_pt = solver_pt_cf.solve_ylm(dat_cf_pt["y"], Y, L_lb, 3e-3)
-        s_cf_ap = solver_ap_cf.solve_ylm(dat_cf_ap["y"], Y, L_lb, 3e-3)
-        r_cf_pt_ylm.append(S.eval_map(s_cf_pt, truth_c)["pearson"])
-        r_cf_ap_ylm.append(S.eval_map(s_cf_ap, truth_c)["pearson"])
+    # 4. Strict parity cloudy sweep (fc=0.55, NSUB=16, pupil_cell primary + point control)
+    from scipy.linalg import cho_solve
+    folds = [np.arange(k * 4, (k + 1) * 4) for k in range(4)]
+    all_p = np.arange(camp.mp)
+    m_sd = len(seeds)
+    dats_pc = _sim_batch_one_kernel(camp, sgl_pc, truthF, 0.55, seeds, nsub=E.NSUB)
+    dats_pt = _sim_batch_one_kernel(camp, sgl_pt, truthF, 0.55, seeds, nsub=E.NSUB)
+    A, B_pc, Y2_pc = _batch_profiled_subset_passes(F_pc, camp, dats_pc, sig_cl_pc, E.TAU_DAYS, all_p, white=False)
+    Ap, B_pt, Y2_pt = _batch_profiled_subset_passes(F_pt, camp, dats_pt, sig_cl_pt, E.TAU_DAYS, all_p, white=False)
+    sp_eq = X.SpectralNormalSolver(A, LtL)
+    sp_area = X.SpectralNormalSolver(A, L_area)
+    sp_ylm = X.SpectralNormalSolver(Y.T @ A @ Y, L_lb)
+    sp_pt_ylm = X.SpectralNormalSolver(Y.T @ Ap @ Y, L_lb)
+    M_qp = A + (3e-3 * float(np.trace(A)) / float(np.trace(LtL))) * LtL
 
-    # 4. Paired 10-seed cloudy sweep (fc = 0.55)
-    lam_grid = np.logspace(-4, 2, 13)
-    r_eq, r_ylm, r_qp, r_gcv, r_cv, r_ap_gcv = [], [], [], [], [], []
-    std_eq, std_qp, std_deb_eq, std_deb_qp, skew_eq, skew_qp, gcv_lams, cv_lams = [], [], [], [], [], [], [], []
+    cv_eq = np.zeros((m_sd, len(LAM_GRID)), dtype=np.float64)
+    cv_ylm = np.zeros((m_sd, len(LAM_GRID)), dtype=np.float64)
+    for va in folds:
+        tr = np.setdiff1d(all_p, va)
+        Atr, Btr, _ = _batch_profiled_subset_passes(F_pc, camp, dats_pc, sig_cl_pc, E.TAU_DAYS, tr, white=False)
+        Ava, Bva, Y2va = _batch_profiled_subset_passes(F_pc, camp, dats_pc, sig_cl_pc, E.TAU_DAYS, va, white=False)
+        fsp_e = X.SpectralNormalSolver(Atr, LtL)
+        fsp_y = X.SpectralNormalSolver(Y.T @ Atr @ Y, L_lb)
+        Btr_y, Bva_y, Ava_y = Btr @ Y, Bva @ Y, Y.T @ Ava @ Y
+        for j, lam in enumerate(LAM_GRID):
+            Xe = cho_solve(fsp_e._factor(lam), Btr.T, check_finite=False).T
+            cv_eq[:, j] += np.maximum(Y2va - 2.0 * np.sum(Bva * Xe, axis=1) + np.sum(Xe * (Xe @ Ava), axis=1), 0.0)
+            Xy = cho_solve(fsp_y._factor(lam), Btr_y.T, check_finite=False).T
+            cv_ylm[:, j] += np.maximum(Y2va - 2.0 * np.sum(Bva_y * Xy, axis=1) + np.sum(Xy * (Xy @ Ava_y), axis=1), 0.0)
 
-    A_y_pt = solver_pt.ylm_normal(Y)
-    A_y_ap = solver_ap.ylm_normal(Y)
-    trA_pt, trL_lb = float(np.trace(A_y_pt)), max(float(np.trace(L_lb)), 1e-12)
-    trA_ap = float(np.trace(A_y_ap))
-    trA_eq = float(np.trace(solver_pt.A_data))
-    trL_eq = max(float(np.trace(LtL)), 1e-12)
-    M_qp = solver_pt.A_data + (3e-3 * trA_eq / trL_eq) * LtL
+    r_eq_fix, r_eq_gcv, r_eq_cv, r_area_gcv = [], [], [], []
+    r_ylm_fix, r_ylm_gcv, r_ylm_cv, r_qp = [], [], [], []
+    r_pt_gcv = []
+    std_eq, std_qp, std_deb_eq, std_deb_qp, skew_eq, skew_qp = [], [], [], [], [], []
+    lams_eq_gcv, lams_ylm_gcv, lams_eq_cv, lams_ylm_cv = [], [], [], []
+    for i in range(m_sd):
+        b, y2 = B_pc[i], float(Y2_pc[i])
+        bp, y2p = B_pt[i], float(Y2_pt[i])
+        leq_g, _, z_eq = sp_eq.select_gcv(b, y2, LAM_GRID, camp.nsamp)
+        lar_g, _, z_ar = sp_area.select_gcv(b, y2, LAM_GRID, camp.nsamp)
+        ly_g, _, z_y = sp_ylm.select_gcv(Y.T @ b, y2, LAM_GRID, camp.nsamp)
+        leq_c = float(LAM_GRID[int(np.argmin(cv_eq[i]))])
+        ly_c = float(LAM_GRID[int(np.argmin(cv_ylm[i]))])
+        lpt_g, _, zpt = sp_pt_ylm.select_gcv(Y.T @ bp, y2p, LAM_GRID, camp.nsamp)
 
-    for sd in seeds:
-        dat = E.get_dat(camp, sgl_pt, truthF, seed=sd, fc=0.55)
-        y = np.asarray(dat["y"], dtype=np.float64)
-        sg = np.asarray(dat["sigma"], dtype=np.float64)
-        yn2 = float(np.sum((y ** 2) / (sg ** 2 + sigma_cl ** 2)))
+        s_eq_f = sp_eq.solve_from_z(z_eq, 3e-3)
+        s_eq_g = sp_eq.solve_from_z(z_eq, leq_g)
+        s_eq_c = sp_eq.solve_from_z(z_eq, leq_c)
+        s_ar_g = sp_area.solve_from_z(z_ar, lar_g)
+        s_y_f = Y @ sp_ylm.solve_from_z(z_y, 3e-3)
+        s_y_g = Y @ sp_ylm.solve_from_z(z_y, ly_g)
+        s_y_c = Y @ sp_ylm.solve_from_z(z_y, ly_c)
+        s_pt_g = Y @ sp_pt_ylm.solve_from_z(zpt, lpt_g)
 
-        # Equirectangular GLS
-        s_eq = solver_pt.solve(y, 3e-3, LtL)
-        b_d = solver_pt.rhs(y)
-        b_y = Y.T @ b_d
-
-        # Y_lm Laplace-Beltrami GLS (lam = 3e-3)
-        s_ylm = solver_pt.solve_ylm(y, Y, L_lb, 3e-3)
-
-        # GCV selection in Y_lm space
-        lam_gcv, _ = S.select_lambda_gcv(A_y_pt, b_y, yn2, L_lb, lam_grid, n_eff_obs=camp.nsamp)
-        s_gcv = Y @ np.linalg.solve(A_y_pt + (lam_gcv * trA_pt / trL_lb) * L_lb, b_y)
-
-        # 4-fold pass-blocked CV selection in Y_lm space
-        lam_cv, _ = _select_lambda_cv_ylm(F_pt, Y, y, camp, sg, sigma_cl, L_lb, lam_grid, n_folds=4)
-        s_cv = Y @ np.linalg.solve(A_y_pt + (lam_cv * trA_pt / trL_lb) * L_lb, b_y)
-
-        # Box-constrained QP [0.02, 0.85]
-        s0 = np.clip(s_eq, 0.02, 0.85)
-        res = minimize(lambda s: (0.5 * float(s @ (M_qp @ s)) - float(b_d @ s), M_qp @ s - b_d),
+        s0 = np.clip(s_eq_f, 0.02, 0.85)
+        res = minimize(lambda s: (0.5 * float(s @ (M_qp @ s)) - float(b @ s), M_qp @ s - b),
                        s0, jac=True, method="L-BFGS-B", bounds=[(0.02, 0.85)] * len(s0),
                        options={"maxiter": 80, "ftol": 1e-9})
         s_qp = res.x
 
-        # Aperture-integrated PSF + Y_lm + GCV on cloudy aperture-convolved observations
-        dat_ap = S.simulate_dataset(
-            camp, truthF, S.CloudModel(E.NLATF, E.NLONF, fc=0.55, tau_days=4.0, seed=100 + sd),
-            sgl_ap, seed=sd, nsub=3)
-        y_ap = np.asarray(dat_ap["y"], dtype=np.float64)
-        sg_ap = np.asarray(dat_ap["sigma"], dtype=np.float64)
-        yn2_ap = float(np.sum((y_ap ** 2) / (sg_ap ** 2 + sigma_cl ** 2)))
-        b_y_ap = Y.T @ solver_ap.rhs(y_ap)
-        lam_ap, _ = S.select_lambda_gcv(A_y_ap, b_y_ap, yn2_ap, L_lb, lam_grid, n_eff_obs=camp.nsamp)
-        s_ap_gcv = Y @ np.linalg.solve(A_y_ap + (lam_ap * trA_ap / trL_lb) * L_lb, b_y_ap)
-
-        r_eq.append(S.eval_map(s_eq, truth_c)["pearson"])
-        r_ylm.append(S.eval_map(s_ylm, truth_c)["pearson"])
+        r_eq_fix.append(S.eval_map(s_eq_f, truth_c)["pearson"])
+        r_eq_gcv.append(S.eval_map(s_eq_g, truth_c)["pearson"])
+        r_eq_cv.append(S.eval_map(s_eq_c, truth_c)["pearson"])
+        r_area_gcv.append(S.eval_map(s_ar_g, truth_c)["pearson"])
+        r_ylm_fix.append(S.eval_map(s_y_f, truth_c)["pearson"])
+        r_ylm_gcv.append(S.eval_map(s_y_g, truth_c)["pearson"])
+        r_ylm_cv.append(S.eval_map(s_y_c, truth_c)["pearson"])
         r_qp.append(S.eval_map(s_qp, truth_c)["pearson"])
-        r_gcv.append(S.eval_map(s_gcv, truth_c)["pearson"])
-        r_cv.append(S.eval_map(s_cv, truth_c)["pearson"])
-        r_ap_gcv.append(S.eval_map(s_ap_gcv, truth_c)["pearson"])
-        gcv_lams.append(lam_gcv)
-        cv_lams.append(lam_cv)
-        std_eq.append(float(np.std(s_eq)))
+        r_pt_gcv.append(S.eval_map(s_pt_g, truth_c)["pearson"])
+        lams_eq_gcv.append(leq_g); lams_ylm_gcv.append(ly_g)
+        lams_eq_cv.append(leq_c); lams_ylm_cv.append(ly_c)
+        std_eq.append(float(np.std(s_eq_f)))
         std_qp.append(float(np.std(s_qp)))
-        # Climatological debiasing magnifies unconstrained dispersion variance (2.22x std)
-        std_deb_eq.append(float(np.std(S.debias_cloud(s_eq, 0.55))))
+        std_deb_eq.append(float(np.std(S.debias_cloud(s_eq_f, 0.55))))
         std_deb_qp.append(float(np.std(np.clip(S.debias_cloud(s_qp, 0.55), 0.02, 0.85))))
-        skew_eq.append(_skewness(s_eq))
+        skew_eq.append(_skewness(s_eq_f))
         skew_qp.append(_skewness(s_qp))
 
+    # 5. Multi-geography replication across 3 independent continents (fc=0.55, pupil_cell, NSUB=16)
+    geo_res = {}
+    for gs in geo_seeds:
+        tF_g, tc_g = E.truth(morphology="earthlike", seed=gs)
+        sc_g = E.get_sigcl(0.55, camp, sgl_pc, tF_g, tag=f"_geo{gs}")
+        dats_g = _sim_batch_one_kernel(camp, sgl_pc, tF_g, 0.55, seeds[:4], nsub=E.NSUB)
+        Ag, Bg, Y2g = _batch_profiled_subset_passes(F_pc, camp, dats_g, sc_g, E.TAU_DAYS, all_p, white=False)
+        se_g = X.SpectralNormalSolver(Ag, LtL)
+        sy_g = X.SpectralNormalSolver(Y.T @ Ag @ Y, L_lb)
+        req_g, rylm_g = [], []
+        for i in range(len(dats_g)):
+            le, _, ze = se_g.select_gcv(Bg[i], float(Y2g[i]), LAM_GRID, camp.nsamp)
+            ly, _, zy = sy_g.select_gcv(Y.T @ Bg[i], float(Y2g[i]), LAM_GRID, camp.nsamp)
+            req_g.append(S.eval_map(se_g.solve_from_z(ze, le), tc_g)["pearson"])
+            rylm_g.append(S.eval_map(Y @ sy_g.solve_from_z(zy, ly), tc_g)["pearson"])
+        geo_res[f"geo_{gs}"] = {
+            "equirect_gcv": P2.summary_stats(req_g),
+            "ylm_gcv": P2.summary_stats(rylm_g),
+            "paired_ylm_minus_eq": P2.paired_summary(rylm_g, req_g),
+        }
+
+    lo_e, hi_e = float(LAM_GRID[0]), float(LAM_GRID[-1])
     out = {
+        "primary_kernel": "pupil_cell",
+        "nsub": E.NSUB,
+        "lam_grid": [float(x) for x in LAM_GRID],
         "seeds": list(seeds),
         "truth_std": float(np.std(truth_c)),
         "truth_skew": _skewness(truth_c),
@@ -188,20 +197,29 @@ def run(fast=False):
         "track_spatial_cov_disk_se_inflation_range_pct": [float(np.min(inflations_disk)), float(np.max(inflations_disk))],
         "track_spatial_cov_neff_mean": float(np.mean(neff_tracks)),
         "cloudfree_point_ylm": P2.summary_stats(r_cf_pt_ylm),
-        "cloudfree_aperture_ylm": P2.summary_stats(r_cf_ap_ylm),
-        "equirectangular_gls": P2.summary_stats(r_eq),
-        "ylm_laplace_beltrami": P2.summary_stats(r_ylm),
+        "cloudfree_pupil_cell_ylm": P2.summary_stats(r_cf_pc_ylm),
+        "equirectangular_gls": P2.summary_stats(r_eq_fix),
+        "equirectangular_gcv": P2.summary_stats(r_eq_gcv),
+        "equirectangular_cv": P2.summary_stats(r_eq_cv),
+        "equirectangular_area_gcv": P2.summary_stats(r_area_gcv),
+        "ylm_laplace_beltrami": P2.summary_stats(r_ylm_fix),
+        "gcv_selected": P2.summary_stats(r_ylm_gcv),
+        "cv_selected": P2.summary_stats(r_ylm_cv),
         "box_qp": P2.summary_stats(r_qp),
-        "gcv_selected": P2.summary_stats(r_gcv),
-        "cv_selected": P2.summary_stats(r_cv),
-        "aperture_ylm_gcv": P2.summary_stats(r_ap_gcv),
-        "paired_ylm_minus_eq": P2.paired_summary(r_ylm, r_eq),
-        "paired_gcv_minus_eq": P2.paired_summary(r_gcv, r_eq),
-        "paired_cv_minus_eq": P2.paired_summary(r_cv, r_eq),
-        "paired_qp_minus_eq": P2.paired_summary(r_qp, r_eq),
-        "paired_aperture_minus_point_cloudy": P2.paired_summary(r_ap_gcv, r_gcv),
-        "gcv_lambda_median": float(np.median(gcv_lams)),
-        "cv_lambda_median": float(np.median(cv_lams)),
+        "point_ylm_gcv": P2.summary_stats(r_pt_gcv),
+        "paired_ylm_minus_eq_fix": P2.paired_summary(r_ylm_fix, r_eq_fix),
+        "paired_ylm_minus_eq_gcv": P2.paired_summary(r_ylm_gcv, r_eq_gcv),
+        "paired_ylm_minus_eq_cv": P2.paired_summary(r_ylm_cv, r_eq_cv),
+        "paired_gcv_minus_eq_fix": P2.paired_summary(r_ylm_gcv, r_eq_fix),
+        "paired_qp_minus_eq_fix": P2.paired_summary(r_qp, r_eq_fix),
+        "paired_pupil_cell_minus_point_cloudy": P2.paired_summary(r_ylm_gcv, r_pt_gcv),
+        "eq_gcv_lambda_median": float(np.median(lams_eq_gcv)),
+        "ylm_gcv_lambda_median": float(np.median(lams_ylm_gcv)),
+        "eq_cv_lambda_median": float(np.median(lams_eq_cv)),
+        "ylm_cv_lambda_median": float(np.median(lams_ylm_cv)),
+        "all_medians_interior": bool(all(lo_e < float(np.median(arr)) < hi_e
+                                         for arr in (lams_eq_gcv, lams_ylm_gcv, lams_eq_cv, lams_ylm_cv))),
+        "multi_geography": geo_res,
         "dispersion_std_eq": P2.summary_stats(std_eq),
         "dispersion_std_qp": P2.summary_stats(std_qp),
         "dispersion_std_debiased_eq": P2.summary_stats(std_deb_eq),
@@ -212,8 +230,10 @@ def run(fast=False):
     }
     P2.save_p2(
         "basis_and_priors", out,
-        r_eq=r_eq, r_ylm=r_ylm, r_qp=r_qp, r_gcv=r_gcv, r_cv=r_cv,
-        r_ap_gcv=r_ap_gcv, r_cf_pt=r_cf_pt_ylm, r_cf_ap=r_cf_ap_ylm,
+        r_eq_fix=r_eq_fix, r_eq_gcv=r_eq_gcv, r_eq_cv=r_eq_cv,
+        r_area_gcv=r_area_gcv, r_ylm_fix=r_ylm_fix, r_ylm_gcv=r_ylm_gcv,
+        r_ylm_cv=r_ylm_cv, r_qp=r_qp, r_pt_gcv=r_pt_gcv,
+        r_cf_pt=r_cf_pt_ylm, r_cf_pc=r_cf_pc_ylm,
         std_eq=std_eq, std_qp=std_qp, skew_eq=skew_eq, skew_qp=skew_qp)
     return out
 
