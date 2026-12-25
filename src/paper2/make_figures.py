@@ -45,34 +45,34 @@ def make_fig_basis():
     # Panel (a): Cloudy (fc = 0.55) recovery across methods with 95% bootstrap CIs
     keys = [
         "equirectangular_gls",
+        "equirectangular_gcv",
+        "equirectangular_area_gcv",
         "box_qp",
-        "ylm_laplace_beltrami",
         "cv_selected",
         "gcv_selected",
-        "aperture_ylm_gcv",
     ]
     labels = [
-        "Equirect.\nGLS",
+        "Equirect.\n(fixed $\\lambda$)",
+        "Equirect.\nGCV",
+        "Equirect.\n$\\cos\\phi$ GCV",
         "Box-QP\n[0.02,0.85]",
-        r"$Y_{\ell m}$ L--B" + "\n(fixed $\\lambda$)",
         r"$Y_{\ell m}$" + "\n4-fold CV",
         r"$Y_{\ell m}$" + "\nGCV",
-        "Aperture\n+ GCV",
     ]
     means = [d[k]["mean"] for k in keys]
     errs = np.array([_ci_err(d[k]) for k in keys]).T
-    colors = [C_GRAY, C_GOLD, C_BLUE, C_PURPLE, C_GREEN, "#56b4e9"]
+    colors = [C_GRAY, "#888888", C_BLUE, C_GOLD, C_PURPLE, C_GREEN]
     bars = axes[0].bar(np.arange(len(keys)), means, yerr=errs, capsize=3,
                        color=colors, edgecolor="black", linewidth=0.5, error_kw={"lw": 0.9})
     axes[0].set_xticks(np.arange(len(keys)))
-    axes[0].set_xticklabels(labels, fontsize=6.6)
-    axes[0].set_ylabel(r"Pearson $r$ ($f_c=0.55$)")
-    axes[0].set_title(f"(a) Basis, Bounds & Blind $\\lambda$ ($n={n_sd}$ seeds)")
-    axes[0].set_ylim(0, 0.72)
+    axes[0].set_xticklabels(labels, fontsize=6.4)
+    axes[0].set_ylabel(r"Pearson $r$ ($f_c=0.55$, \texttt{pupil\_cell})")
+    axes[0].set_title(f"(a) Strict Parity: Basis & Blind $\\lambda$ ($n={n_sd}$)")
+    axes[0].set_ylim(0, max(0.55, max(means) * 1.32))
     axes[0].grid(axis="y", alpha=0.25, lw=0.5)
     for rect, m in zip(bars, means):
-        axes[0].text(rect.get_x() + rect.get_width() / 2.0, m + 0.032,
-                     f"{m:.3f}", ha="center", va="bottom", fontsize=6.4)
+        axes[0].text(rect.get_x() + rect.get_width() / 2.0, m + 0.025,
+                     f"{m:.3f}", ha="center", va="bottom", fontsize=6.2)
 
     # Panel (b): Debiased albedo dispersion vs truth
     disp_labels = ["Truth\nstd", "Equirect.\nraw", "Box-QP\nraw", "Equirect.\ndebiased", "Box-QP\ndebiased"]
@@ -107,7 +107,7 @@ def make_fig_surface():
     n_sd = len(d["seeds"])
     fig, axes = plt.subplots(1, 2, figsize=(7.6, 3.2))
 
-    # Panel (a): Cox-Munk glint phase sweep vs Lambertian / Orographic / Glint-corrected
+    # Panel (a): Cox-Munk glint phase sweep vs Lambertian / Orographic / Oracle upper bound
     phis = [-30, -15, 0, 15, 30]
     r_gl = [d["cox_munk_glint_phase_sweep"][f"phi_{p}"]["mean"] for p in phis]
     e_gl = np.array([_ci_err(d["cox_munk_glint_phase_sweep"][f"phi_{p}"]) for p in phis]).T
@@ -115,30 +115,35 @@ def make_fig_surface():
                      lw=1.3, ms=5, label="Cox--Munk glint (uncorrected)")
     axes[0].axhline(d["lambertian_baseline"]["mean"], ls="--", color=C_GRAY, lw=1.0,
                     label=f"Lambertian ($r={d['lambertian_baseline']['mean']:.3f}$)")
-    axes[0].axhline(d["cox_munk_glint_corrected"]["mean"], ls=":", color=C_GREEN, lw=1.2,
-                    label=f"Glint-corrected ($r={d['cox_munk_glint_corrected']['mean']:.3f}$)")
+    axes[0].axhline(d["cox_munk_glint_oracle_corrected"]["mean"], ls=":", color=C_GREEN, lw=1.2,
+                    label=f"Oracle glint-corr.* ($r={d['cox_munk_glint_oracle_corrected']['mean']:.3f}$)")
     axes[0].axhline(d["orographic_coupled"]["mean"], ls="-.", color=C_ORANGE, lw=1.0,
                     label=f"Orographic ($r={d['orographic_coupled']['mean']:.3f}$)")
     axes[0].set_xlabel(r"Assumed phase offset $\Delta\phi_0$ (deg)")
     axes[0].set_ylabel(r"Pearson $r$")
     axes[0].set_title(f"(a) Map Fidelity vs. Phase Error ($n={n_sd}$ seeds)")
     axes[0].set_xticks(phis)
-    axes[0].set_ylim(-0.02, 0.48)
+    y_hi = max(0.30, max(r_gl + [d["cox_munk_glint_oracle_corrected"]["mean"]]) * 1.4)
+    axes[0].set_ylim(-0.08, y_hi)
     axes[0].grid(alpha=0.25, lw=0.5)
-    axes[0].legend(loc="lower center", fontsize=6.4, frameon=False)
+    axes[0].legend(loc="lower center", fontsize=6.2, frameon=False)
 
-    # Panel (b): Glint-aware forward delta-chi2 breaking phase invariance
-    dc_m = [d["glint_forward_dchi2_by_phi"][f"phi_{p}"]["mean"] for p in phis]
-    dc_se = [d["glint_forward_dchi2_by_phi"][f"phi_{p}"]["se"] for p in phis]
+    # Panel (b): Blind glint delta-chi2 + two false-positive controls
+    dc_m = [d["blind_glint_recovery"]["dchi2_by_phi"][f"phi_{p}"]["mean"] for p in phis]
+    dc_se = [d["blind_glint_recovery"]["dchi2_by_phi"][f"phi_{p}"]["se"] for p in phis]
+    fp_l = [d["fp_control_lambertian_ocean"]["dchi2_by_phi"][f"phi_{p}"]["mean"] for p in phis]
+    fp_d = [d["fp_control_desert_no_ocean"]["dchi2_by_phi"][f"phi_{p}"]["mean"] for p in phis]
     axes[1].errorbar(phis, dc_m, yerr=dc_se, fmt="-s", color=C_ORANGE, capsize=3,
-                     lw=1.3, ms=5, label=r"Joint glint $\Delta\chi^2(\Delta\phi_0)$")
-    axes[1].axhline(0.0, ls=":", color=C_GRAY, lw=0.8)
+                     lw=1.3, ms=5, label="Blind ocean-glint (zero oracle)")
+    axes[1].plot(phis, fp_l, "--o", color=C_GRAY, lw=1.0, ms=4, label="FP ctrl: Lambertian ocean")
+    axes[1].plot(phis, fp_d, ":^", color=C_BLUE, lw=1.0, ms=4, label="FP ctrl: desert (no ocean)")
+    axes[1].axhline(0.0, ls=":", color="#222222", lw=0.7)
     axes[1].set_xlabel(r"Trial phase offset $\Delta\phi_0$ (deg)")
     axes[1].set_ylabel(r"$\Delta\chi^2 = \chi^2(\Delta\phi_0) - \chi^2(0)$")
-    axes[1].set_title("(b) Glint-Broken $\\chi^2$ Phase Likelihood")
+    axes[1].set_title(r"(b) Blind Glint $\Delta\chi^2$ & FP Controls")
     axes[1].set_xticks(phis)
     axes[1].grid(alpha=0.25, lw=0.5)
-    axes[1].legend(loc="upper center", fontsize=6.8, frameon=False)
+    axes[1].legend(loc="upper center", fontsize=6.2, frameon=False)
 
     fig.tight_layout()
     fig.savefig(P2.FIG_P2 / "fig_ocean_glint_topo.pdf")
@@ -165,7 +170,7 @@ def make_fig_spin():
     axes[0].set_ylabel(r"Pearson $r$")
     axes[0].set_title(f"(a) Seasonal Obliquity ($n={n_sd}$)")
     axes[0].set_xticks(eps_vals)
-    axes[0].set_ylim(-0.08, 0.80)
+    axes[0].set_ylim(-0.15, max(0.55, max(mid_m + npol_m) * 1.35))
     axes[0].grid(alpha=0.25, lw=0.5)
     axes[0].legend(fontsize=6.8, frameon=False)
 
@@ -183,7 +188,7 @@ def make_fig_spin():
     axes[1].set_ylabel(r"Global Pearson $r$")
     axes[1].set_title("(b) M-Dwarf 3:2 Multi-Epoch")
     axes[1].set_xticks(ep)
-    axes[1].set_ylim(0.0, 0.70)
+    axes[1].set_ylim(-0.05, max(0.55, max(pb_ylm + r128_ylm) * 1.3))
     axes[1].grid(alpha=0.25, lw=0.5)
     axes[1].legend(fontsize=6.3, frameon=False)
 
@@ -228,17 +233,17 @@ def make_fig_ndvi():
     mono_se = [d["fc_sweep"][k]["r_mono_band"]["se"] for k in fk]
 
     axes[0].errorbar(fcs, multi_r, yerr=multi_se, fmt="-o", color=C_BLUE, capsize=3,
-                     lw=1.3, label="4-band IRLS surface")
+                     lw=1.3, label="4-band IRLS surface (G2V)")
     axes[0].errorbar(fcs, ndvi_r, yerr=ndvi_se, fmt="-^", color=C_GREEN, capsize=3,
                      lw=1.3, label="Exo-NDVI (VRE)")
     axes[0].errorbar(fcs, mono_r, yerr=mono_se, fmt="--s", color=C_ORANGE, capsize=3,
-                     lw=1.2, label=r"Scalar 1.0\,$\mu$m (Paper I)")
+                     lw=1.2, label=r"Scalar 1.0\,$\mu$m (\texttt{pupil\_cell})")
     axes[0].set_xlabel(r"Nominal cloud fraction $f_c$")
     axes[0].set_ylabel(r"Pearson $r$")
     axes[0].set_title(f"(a) Multispectral vs. Scalar ($n={n_sd}$ seeds)")
-    axes[0].set_ylim(0.15, 1.03)
+    axes[0].set_ylim(0.0, 1.05)
     axes[0].grid(alpha=0.25, lw=0.5)
-    axes[0].legend(fontsize=6.6, frameon=False, loc="lower left")
+    axes[0].legend(fontsize=6.4, frameon=False, loc="lower left")
 
     auc_veg = [d["fc_sweep"][k]["auc_veg"]["mean"] for k in fk]
     auc_veg_se = [d["fc_sweep"][k]["auc_veg"]["se"] for k in fk]
@@ -248,16 +253,18 @@ def make_fig_ndvi():
                      lw=1.3, label="Vegetation (VRE)")
     axes[1].errorbar(fcs, auc_land, yerr=auc_land_se, fmt="--o", color=C_BLUE, capsize=3,
                      lw=1.3, label="Land vs. ocean")
-    # Mark substellar 3D GCM benchmark at fc = 0.55
-    axes[1].plot([0.55], [d["substellar_3d_gcm"]["auc_veg"]["mean"]], "*",
-                 color=C_ORANGE, ms=9, label="3D GCM deck (veg.)")
+    axes[1].plot([0.55], [d["substellar_convective_cloud"]["auc_veg"]["mean"]], "*",
+                 color=C_ORANGE, ms=9, label="Convective deck (veg.)")
+    if "falsification_and_ood" in d:
+        axes[1].plot([0.55], [d["falsification_and_ood"]["m4v_sed_matched_photons"]["auc_veg_region"]["mean"]],
+                     "D", color=C_PURPLE, ms=6, label="M4V SED (matched ph.)")
     axes[1].axhline(0.5, ls=":", color=C_GRAY, lw=0.8)
     axes[1].set_xlabel(r"Nominal cloud fraction $f_c$")
     axes[1].set_ylabel("ROC AUC")
     axes[1].set_title("(b) Biosignature & Continent Detectability")
-    axes[1].set_ylim(0.84, 1.01)
+    axes[1].set_ylim(0.45, 1.02)
     axes[1].grid(alpha=0.25, lw=0.5)
-    axes[1].legend(fontsize=6.6, frameon=False, loc="lower left")
+    axes[1].legend(fontsize=6.2, frameon=False, loc="lower left")
 
     fig.tight_layout()
     fig.savefig(P2.FIG_P2 / "fig_multispectral_ndvi.pdf")

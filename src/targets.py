@@ -415,7 +415,7 @@ if __name__ == "__main__":
         r"\toprule",
         r"Planet & Discovery & Host (SpT) & $z_0$ & $M_\star$ & $a$ & $M\sin i$ &",
         r"$R_p$\,$\pm$\,disp.$^{d}$ & $S$ & $P$ & $D_{\rm img}$ &",
-        r"$\mathrm{SNR_C}$\,[range]$^{b}$ & $\beta_{\rm ecl}$ &",
+        r"$\mathrm{SNR_C}$\,[range]$^{b}$ & $\beta_{\rm ecl}^{c}$ &",
         r"$\Delta v_{90}$ (face)$^{b}$ \\",
         r"& Reference & & (pc) & ($M_\odot$) & (au) & ($M_\oplus$) & ($R_\oplus$) &",
         r"($S_\oplus$) & (d) & (km) & (1800\,s) & (deg) &",

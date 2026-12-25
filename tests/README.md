@@ -19,7 +19,11 @@ Comprehensive pytest test suite covering the simulation pipeline, physics consta
 | `test_pipeline_live.py` | Slow tier: re-runs the fiducial estimator on the cached dataset and compares against the shipped checkpoints; proves `results/` is read-only, with a cold tree's memoisation rebuild classified apart from a write into the shipped evidence | 20 |
 | `test_ledger_resource.py` | Analytic resource-ledger and `N_eff` arithmetic: OU pair weights, Arm A/B photon-vs-wall-clock conservation, dose accounting | 12 |
 | `test_latex_integrity.py` | Macro hygiene (`\rev` absent), ref/label integrity, cite keys, Toth (2025) and 2026 citation series, timing error arithmetic, brace/environment balance, byte-level source integrity, generated-table shape, document-mirror freshness, and absence of internal tracker IDs | 40 |
-| `test_ext_archives.py` | Contract for the 14 computed extensions in `src/ext/`: every `ext_*.{npz,json}` pair exists, carries a schema, a `provenance` block with tier and argv, headline strings within length limits, and values that agree with the manuscript | 163 |
+| `test_ext_archives.py` | Contract for the 17 computed extensions in `src/ext/`: every `ext_*.{npz,json}` pair exists, carries a schema, a `provenance` block with tier and argv, headline strings within length limits, and values that agree with the manuscript | 190 |
+| `test_optical_kernel_study.py` | Unit and archive contract tests for the 4-rung optical kernel ladder (`pupil_cell` vs `point`, quadrature convergence, Duffy singularity) | 5 |
+| `test_disk_kernel_j2.py` | Unit and archive contract tests for $J_2$ oblateness caustic displacement and ring shift | 3 |
+| `test_reg_parity.py` | Unit and archive contract tests for basis $\times$ blind-selector regularization parity (`GCV` vs `CV4`) | 3 |
+| `test_phase_identifiability.py` | Unit and archive contract tests for $SO(2)$ shift-invariance and matched-budget C3b/C3c comparison | 3 |
 | `test_claims_ledger.py` | Provenance of every number the manuscript prints: `tools/claims.py` harvests the printed decimals, `tools/derive_stats.py` reduces the shipped archives to deterministic statistics, and each claim must resolve to an archived value or to an arithmetic relation that is re-evaluated rather than remembered. Includes tamper proofs, so the gate cannot be satisfied by an empty ledger | 140 |
 | `test_cadence_law.py` | The cadence law derived from the per-seed checkpoints (`results/parts/cad_*.npz`, `cadctl_*.npz`) rather than read from a summary: seed-for-seed pairing, the 8 h and wall-clock dwell schedules, monotonicity and unanimity of every step, the saturating gain, the matched-revisit equivalence of the two arms -- and then the manuscript's own sentences, parsed out of `main.tex` and re-derived digit by digit with the tolerance set by the decimals it prints, and the rotational phase grid (168/288 degrees, 15-point and 5-point lattices) derived from the archived pass spacings rather than from $360^\circ/M_p$ | 18 |
 | `test_manuscript_outline.py` | Structural audit of the document itself, from `main.aux`/`main.log` or from the tracked build record: chapter order and the documented spine, page monotonicity, float numbering, captions, citations and placement, equation numbers, unresolved references, log ceilings, PDF metadata, and the counts the README and the demo app claim, plus the diff between a freshly distilled build record and the tracked one | 92 |
@@ -28,7 +32,7 @@ Comprehensive pytest test suite covering the simulation pipeline, physics consta
 | `test_reproduce_entrypoint.py` | `reproduce_all.py` CLI surface: stage registry (8 fast / 70 full), subcommand <-> module mapping, scratch isolation, baseline freeze/check, `--figures`/`--ext` plumbing, and the slow tier's read-only guard -- its cold-rebuild classification driven through the fixture itself, so a guard that cannot fire cannot be trusted | 54 |
 | `test_paper2.py` | Verification suite for companion Paper II (`results/paper2/*.{json,npz}`, `paper2/figures/*.pdf`, and `paper2/main.pdf` integrity) | 6 |
 
-**Total: 621 test functions, 847 collected checks** (825 in the default fast
+**Total: 635 test functions, 888 collected checks** (866 in the default fast
 tier, 22 marked `slow`).
 
 ## Running the Tests
@@ -39,7 +43,7 @@ tier, 22 marked `slow`).
 python3 -m pytest tests -q
 ```
 
-### Exclude slow tests (default CI tier; 825 of 847 checks)
+### Exclude slow tests (default CI tier; 866 of 888 checks)
 ```bash
 python3 -m pytest tests -q -m "not slow"
 ```
@@ -61,7 +65,7 @@ python3 -m pytest tests/test_constants.py -v
 
 ## Test Tiers
 
-**Fast (default)**: 825 checks. No simulation is re-run; every value is read
+**Fast (default)**: 866 checks. No simulation is re-run; every value is read
   from a shipped archive, `results/audit.json`, or the manuscript source, or --
   in `test_operator_identities.py` -- recomputed from `sglsim` directly, which is
   the only way to notice an operator that disagrees with the text describing it.
@@ -79,8 +83,8 @@ python3 -m pytest tests/test_constants.py -v
 ## Data Dependencies
 
 Tests read from (but never write to):
-- `results/*.npz` (44 shipped archives, 14 of them `ext_*` extension archives)
-- `results/*.json` (22 headline files — all 14 `ext_*` archives ship an
+- `results/*.npz` (47 shipped archives, 17 of them `ext_*` extension archives)
+- `results/*.json` (25 headline files — all 17 `ext_*` archives ship an
   `npz`/`json` pair, plus `audit`, `precision`, `targets`, `kinematics`,
   `core_ablation`, `deflation_diag`, `kernel_convergence`, `uniform_disk`)
 - `results/parts/*.npz` (582 checkpoint files)
@@ -95,7 +99,7 @@ Tests read from (but never write to):
 Measured on the four-core / 7 GB reference workstation with the memoised forward
 operators present under `results/cache/`:
 
-- **Fast tier** (`-m "not slow"`, 825 checks): ~5 s
+- **Fast tier** (`-m "not slow"`, 866 checks): ~5 s
 - **Slow tier** (`-m slow`, 22 checks): ~120 s
 - **Both tiers**: ~3 min
 

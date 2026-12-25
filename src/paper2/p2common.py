@@ -421,6 +421,7 @@ def simulate_batch_general(camp, truthF, items, sgl, nsub=3,
                 ops.append(None)
 
         acc = np.zeros((m, n, n), dtype=np.float64)
+        any_glint = (ocean_flat is not None) and any(ug for _, _, ug, _, _ in items)
         for dt, wt in zip(offs, wts):
             tt = 0.0 if camp.static else (t + dt)
             lon = (lon0_f + 2.0 * np.pi * tt / camp.prot).ravel()
@@ -430,9 +431,14 @@ def simulate_batch_general(camp, truthF, items, sgl, nsub=3,
             cd, sd_ = np.cos(decl), np.sin(decl)
             mu = np.clip(cd * np.sin(alpha) * X + sd_ * Y + cd * np.cos(alpha) * Zc,
                          0.0, None) * mask_f
-            mu_norm = (mu / S.MU_NORM)[None, :, :]
-            # Vectorized bilinear projection across all m clouds simultaneously
-            A_disks = np.sum(Aeffs[:, idx4] * w4[None, :, :], axis=-1).reshape(m, n, n)
+            mu_norm = mu / S.MU_NORM
+            # Vectorized bilinear projection across all m clouds simultaneously (no 3D temp)
+            A_disks = (
+                Aeffs[:, idx4[:, 0]] * w4[:, 0]
+                + Aeffs[:, idx4[:, 1]] * w4[:, 1]
+                + Aeffs[:, idx4[:, 2]] * w4[:, 2]
+                + Aeffs[:, idx4[:, 3]] * w4[:, 3]
+            ).reshape(m, n, n)
 
             if gxF is not None:
                 gxd = (gxF.ravel()[idx4] * w4).sum(axis=-1).reshape(n, n)
@@ -445,18 +451,20 @@ def simulate_batch_general(camp, truthF, items, sgl, nsub=3,
             base_glint = None
             if ocean_flat is not None:
                 oc_disk = (ocean_flat[idx4] * w4).sum(axis=-1).reshape(n, n)
+                if any_glint:
+                    base_glint = cox_munk_brdf_disk(
+                        geo, tt, 1.0, wind_ms=wind_ms, porb_s=porb_s,
+                        prograde_orbit=prograde_orbit, decl=decl)
 
             for i, (_cl, _cw, ug, ut, _sd) in enumerate(items):
-                mn = mu_topo_norm if (ut and mu_topo_norm is not None) else mu_norm[0]
+                mn = mu_topo_norm if (ut and mu_topo_norm is not None) else mu_norm
                 img = A_disks[i] * mn
-                if ug and ocean_flat is not None:
+                if ug and base_glint is not None:
                     oc_use = oc_disk
                     if ops[i] is not None:
                         cl_d = 1.0 - (ops[i][idx4] * w4).sum(axis=-1).reshape(n, n)
                         oc_use = oc_disk * np.clip(cl_d, 0.0, 1.0)
-                    img = img + cox_munk_brdf_disk(
-                        geo, tt, oc_use, wind_ms=wind_ms, porb_s=porb_s,
-                        prograde_orbit=prograde_orbit, decl=decl)
+                    img = img + np.where(oc_use > 0.5, base_glint, 0.0)
                 acc[i] += wt * img
 
         pad_buf[:, :n, :n] = acc
@@ -472,3 +480,206 @@ def simulate_batch_general(camp, truthF, items, sgl, nsub=3,
         y_noisy = y_clean[i] + rng.standard_normal(camp.nsamp) * sig
         out.append(dict(y=y_noisy, y_clean=y_clean[i], sigma=sig, covers=covers[i]))
     return out
+
+
+def simulate_continuous_dataset(camp, truthF, cloud, sgl, drift_amp_cells=0.35,
+                                seed=11, nsub=16):
+    """Simulate a continuous-scan Lissajous dataset matching S.build_F_continuous.
+
+    Fixes the prior mismatch where continuous-scan F_cont was tested on
+    stop-and-dwell data.
+    """
+    rng = np.random.default_rng(seed)
+    n = camp.n
+    nlatF, nlonF = truthF.shape
+    tf = truthF.ravel()
+    y = np.zeros(camp.nsamp, dtype=np.float64)
+    covers = np.zeros(camp.nbins_tot, dtype=np.float64)
+    offs, wts = (S.gauss_legendre_offsets(nsub, camp.ts) if nsub > 1
+                 else (np.zeros(1), np.ones(1)))
+    geo0 = sgl.geo
+    latf = geo0["lat"].ravel()
+    lon0_f = geo0["lon0"]
+    mask_f = geo0["mask"]
+    Kfull = sgl.K
+    npix = n * n
+    tau_norm = offs / max(0.5 * camp.ts, 1.0)
+    dx_nodes = drift_amp_cells * np.sin(np.pi * tau_norm)
+    dy_nodes = 0.5 * drift_amp_cells * np.cos(2.0 * np.pi * tau_norm)
+    # Precompute bilinear-shifted kernel rows matching S.build_F_continuous
+    K_node_cache = []
+    for k_sub in range(len(offs)):
+        dx_k, dy_k = float(dx_nodes[k_sub]), float(dy_nodes[k_sub])
+        ix0, iy0 = int(np.floor(dx_k)), int(np.floor(dy_k))
+        fx, fy = dx_k - ix0, dy_k - iy0
+        K_j = np.empty((camp.nbin, camp.nsc, npix), dtype=np.float64)
+        for j in range(camp.nbin):
+            pix = camp.bin_pix[j]
+            jy = np.clip(pix // n, 0, n - 1)
+            jx = np.clip(pix % n, 0, n - 1)
+            for q in range(camp.nsc):
+                r0 = np.clip(n - jy[q] - iy0, 0, n)
+                r1 = np.clip(r0 - 1, 0, n)
+                c0 = np.clip(n - jx[q] - ix0, 0, n)
+                c1 = np.clip(c0 - 1, 0, n)
+                k00 = Kfull[r0:r0 + n, c0:c0 + n]
+                k01 = Kfull[r0:r0 + n, c1:c1 + n]
+                k10 = Kfull[r1:r1 + n, c0:c0 + n]
+                k11 = Kfull[r1:r1 + n, c1:c1 + n]
+                K_j[j, q] = ((1.0 - fy) * ((1.0 - fx) * k00 + fx * k01) +
+                             fy * ((1.0 - fx) * k10 + fx * k11)).ravel()
+        K_node_cache.append(K_j)
+
+    for b in range(camp.nbins_tot):
+        j = b % camp.nbin
+        t = camp.bins_t[b]
+        if cloud is not None and not camp.static:
+            cloud.step_to(t)
+            op = cloud.opacity()
+            covers[b] = op.mean()
+            Aeff = (truthF * (1.0 - op) + S.ACLOUD * op).ravel()
+        else:
+            Aeff = tf
+        y_blk = np.zeros(camp.nsc, dtype=np.float64)
+        for k_sub, (dt, wt) in enumerate(zip(offs, wts)):
+            tt = 0.0 if camp.static else (t + dt)
+            lon = (lon0_f + 2.0 * np.pi * tt / camp.prot).ravel()
+            idx4, w4 = S.bilinear_weights(latf, lon, nlatF, nlonF)
+            Ad = (Aeff[idx4] * w4).sum(axis=-1).reshape(n, n)
+            mu_n = (S.illum(geo0, tt) / S.MU_NORM) * mask_f
+            y_blk += wt * (K_node_cache[k_sub][j] @ (Ad * mu_n).ravel())
+        s0 = b * camp.nsc
+        y[s0:s0 + camp.nsc] = y_blk
+    sig = S.noise_sigma(y, camp.ts)
+    return dict(y=y + rng.standard_normal(camp.nsamp) * sig, y_clean=y, sigma=sig, covers=covers)
+
+
+_GLINT_UNIT_CACHE = {}
+_GLINT_BW_CACHE = {}
+
+
+def _predict_glint_from_mask_vec(camp, ocean_mask_vec, sgl, phi_deg, wind_ms=7.0):
+    """Forward-predict Cox-Munk glint excess light curve from an arbitrary sphere mask."""
+    n = camp.n
+    geo0 = sgl.geo
+    latf = geo0["lat"].ravel()
+    nlat, nlon = E.NLAT, E.NLON
+    ph_key = (int(camp.nbins_tot), int(n), float(wind_ms))
+    if ph_key not in _GLINT_UNIT_CACHE:
+        _GLINT_UNIT_CACHE[ph_key] = [
+            cox_munk_brdf_disk(geo0, camp.bins_t[b], 1.0, wind_ms=wind_ms)
+            for b in range(camp.nbins_tot)
+        ]
+    unit_list = _GLINT_UNIT_CACHE[ph_key]
+
+    bw_key = (int(camp.nbins_tot), int(n), float(phi_deg))
+    if bw_key not in _GLINT_BW_CACHE:
+        ph_rad = np.deg2rad(phi_deg)
+        bw_list = []
+        for b in range(camp.nbins_tot):
+            t = camp.bins_t[b]
+            lon = (geo0["lon0"] + ph_rad + 2.0 * np.pi * t / camp.prot).ravel()
+            bw_list.append(S.bilinear_weights(latf, lon, nlat, nlon))
+        _GLINT_BW_CACHE[bw_key] = bw_list
+    bw_list = _GLINT_BW_CACHE[bw_key]
+
+    g_vec = np.zeros(camp.nsamp, dtype=np.float64)
+    for b in range(camp.nbins_tot):
+        idx4, w4 = bw_list[b]
+        oc_disk = (ocean_mask_vec[idx4] * w4).sum(axis=-1).reshape(n, n)
+        gl_img = np.where(oc_disk > 0.5, unit_list[b], 0.0)
+        conv = sgl.conv(gl_img)
+        pix = camp.bin_pix_all[b]
+        g_vec[b * camp.nsc:(b + 1) * camp.nsc] = conv.ravel()[pix]
+    return g_vec
+
+
+def blind_glint_recover(y, sigma, camp, sgl, solvers_by_phi, LtL, sigma_cl,
+                        phi_sweep_deg=(-30.0, -15.0, 0.0, 15.0, 30.0),
+                        ocean_thresh=0.14, wind_ms=7.0, lam=3e-3, tau_days=4.0):
+    """Strictly BLIND ocean-glint rotational-phase recovery (ZERO oracle inputs).
+
+    Takes ONLY observed light curve `y`, photon noise `sigma`, campaign/operator,
+    and candidate phase angles. Does NOT accept any true map, ocean mask, or
+    land mask. For each candidate `phi0`:
+      1. Inverts an initial Lambertian map `s_hat` from `y`.
+      2. Infers a soft liquid-ocean probability mask solely from `s_hat`
+         (dark low-albedo surfaces at |lat| < 66 deg).
+      3. Forward-predicts a candidate Cox-Munk glint excess template `g_hat(phi0)`
+         from that inferred mask.
+      4. Fits a non-negative glint amplitude `alpha >= 0` jointly with `s` via
+         projected residual least squares (so Lambertian / desert worlds give
+         `alpha ~ 0` and zero spurious phase lock).
+      5. Scores the exact profiled whitened chi^2 of `(s, alpha * g_hat)`.
+    """
+    lat_c = (np.arange(E.NLAT) + 0.5) / E.NLAT * 180.0 - 90.0
+    ice_free = (np.abs(lat_c) < 66.0)[:, None]
+    y_arr = np.asarray(y, dtype=np.float64)
+    sg_arr = np.asarray(sigma, dtype=np.float64)
+    w_diag = 1.0 / (sg_arr ** 2 + max(float(sigma_cl), 0.0) ** 2)
+
+    st = S.raster_stack(camp)
+    idx_st, dtabs_st = st["idx"], st["dt"]
+    nbin, mp, nsc = camp.nbin, camp.mp, camp.nsc
+    sg2 = sg_arr[idx_st].transpose(1, 2, 0) ** 2
+    if float(sigma_cl) == 0.0:
+        iv_ci = 1.0 / sg2
+        var_ci = None
+    else:
+        tau_s = float(tau_days) * 86400.0
+        corr = np.exp(-np.abs(dtabs_st) / tau_s).transpose(2, 0, 1)
+        var_ci = np.broadcast_to((float(sigma_cl) ** 2) * corr[:, None], (nbin, nsc, mp, mp)).copy()
+        di = np.arange(mp)
+        var_ci[:, :, di, di] += sg2
+        var_ci = np.linalg.inv(var_ci)
+        iv_ci = None
+
+    chi2_by_phi = {}
+    alpha_by_phi = {}
+    s_by_phi = {}
+    inferred_ocean_frac = {}
+    for ph in phi_sweep_deg:
+        sol = solvers_by_phi[ph]
+        s0 = sol.solve(y_arr, lam, LtL)
+        s2d = s0.reshape(E.NLAT, E.NLON)
+        # Unsupervised soft ocean probability solely from reconstructed albedo
+        oc_prob = (1.0 / (1.0 + np.exp((s2d - ocean_thresh) / 0.03))) * ice_free
+        inferred_ocean_frac[float(ph)] = float(oc_prob.mean())
+        oc_vec = oc_prob.ravel()
+        if oc_vec.max() < 0.15 or oc_vec.mean() < 0.03:
+            alpha = 0.0
+            s_fin = s0
+            y_corr = y_arr
+        else:
+            g_hat = _predict_glint_from_mask_vec(camp, oc_vec, sgl, ph, wind_ms=wind_ms)
+            # Residual from pure Lambertian fit projects out static surface signal
+            res0 = y_arr - sol.F @ s0
+            # Include cloud-attenuation factor (1 - fc) inside fitted alpha >= 0
+            denom = float(np.sum(w_diag * g_hat * g_hat))
+            num = float(np.sum(w_diag * g_hat * res0))
+            alpha = float(np.clip(num / max(denom, 1e-18), 0.0, 2.5))
+            y_corr = y_arr - alpha * g_hat
+            s_fin = sol.solve(y_corr, lam, LtL)
+        r_vec = (y_corr - sol.F @ s_fin).reshape(mp, nbin, nsc).transpose(1, 2, 0)
+        if var_ci is None:
+            c2 = float((iv_ci * (r_vec ** 2)).sum())
+        else:
+            cr = np.einsum("ijab,ijb->ija", var_ci, r_vec)
+            c2 = float((cr * r_vec).sum())
+        chi2_by_phi[float(ph)] = float(c2)
+        alpha_by_phi[float(ph)] = float(alpha)
+        s_by_phi[float(ph)] = s_fin
+
+    best_phi = min(chi2_by_phi, key=chi2_by_phi.get)
+    c2_0 = chi2_by_phi.get(0.0, chi2_by_phi[best_phi])
+    dchi2_by_phi = {ph: float(chi2_by_phi[ph] - c2_0) for ph in chi2_by_phi}
+    return dict(
+        best_phi_deg=float(best_phi),
+        best_alpha=float(alpha_by_phi[best_phi]),
+        chi2_by_phi=chi2_by_phi,
+        dchi2_by_phi=dchi2_by_phi,
+        alpha_by_phi=alpha_by_phi,
+        inferred_ocean_frac=inferred_ocean_frac,
+        s_best=s_by_phi[best_phi],
+    )
+

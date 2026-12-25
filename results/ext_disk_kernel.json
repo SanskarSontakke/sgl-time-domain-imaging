@@ -1,31 +1,36 @@
 {
   "headline": {
-    "offdiag_rel_err_n16": 4.523954,
-    "offdiag_rel_err_n64": 2.05007,
-    "offdiag_rel_err_n128": 1.970071,
-    "e3x3_disk_n64": 0.166148,
-    "e_r4_disk_n64": 0.77286,
-    "K00_disk_n64": 0.120809,
+    "offdiag_rel_err_n16": 3.051428,
+    "offdiag_rel_err_n64": 0.189844,
+    "offdiag_rel_err_n128": 0.052947,
+    "e3x3_disk_n64": 0.012574,
+    "e_r4_disk_n64": 0.093896,
+    "K00_disk_n64": 0.009067,
     "K00_point_n64": 1.0,
-    "j2_adopted": 2.2e-07,
-    "j2_rel_dev_max": 4.4e-07,
-    "j2_ring_shift_cells_n64": 2.816e-05,
-    "status": "n_dependent_diagnostics_computed"
+    "j2_adopted": 2.25e-07,
+    "j2_caustic_eq_tt23_m": 287.39,
+    "j2_caustic_eq_fid_m": 281.0,
+    "j4_caustic_eq_tt23_m": 9.56,
+    "j2_ring_shift_cells_n64": 13.74,
+    "j2_ring_shift_cells_n128": 27.48,
+    "legacy_bug_factor": 477150.0,
+    "status": "j2_eq18_corrected_and_swept"
   },
   "caveats": [
-    "Limb-darkening coefficients are approximate (Claret 2000 tables at 1 um); wavelength-dependent coefficients would change the result.",
-    "Solar J2 oblateness is NOT applied to the shipped kernel: the operator stays axisymmetric. solar_oblateness_factor() is used only to bound the omitted term at the adopted dynamical J2 = 2.2e-07, whose largest effect on the Einstein-ring radius is 5.889e-04 m = 2.816e-05 cells at n=64, i.e. below one imaging cell.",
-    "Occultation of the limb ring by a planet or the Moon is not modelled in this module at all; it requires a specific ephemeris and observer timeline and is left to the ephemeris module.",
-    "The disk-integrated kernel is a simplified model; a full wave-optics treatment would be needed for precise predictions.",
-    "The offdiag_rel_err is computed vs the point kernel; comparison with the cell-mean kernel would give a different value."
+    "Solar J2/J4 caustic scale follows Turyshev & Toth (2023, PRD 107, 104063, arXiv:2301.07495v3) Eq. (18): 4*beta_2/alpha = 2*J2*R_sun^2/sqrt(2*r_g*z)*sin^2(beta_s) = 287.39 m at z=650 AU for J2=2.25e-7 (281.00 m for J2=2.20e-7).",
+    "The f_J sensitivity sweep applies a geometric radial displacement surrogate (NOT a full wave-optical J2/J4 diffraction integral B_al(x)) to quantify calibration residual scale; mission PSF calibration still requires wave-optical multipole PSF libraries.",
+    "Previous buggy bound (5.89e-4 m) erroneously scaled 2*J2 by D_img (1338 m) instead of b = sqrt(2*r_g*z) (~758,000 km), understating the equatorial caustic by ~4.8e5x.",
+    "Limb-darkening coefficients remain approximate single-wavelength (1 um) Claret 2000 proxies.",
+    "Occultation of the Einstein ring by Solar System bodies is out of scope.",
+    "f_J sweep used n=10 seeds (tier=full)."
   ],
   "provenance": {
     "module": "disk_kernel",
     "tier": "full",
     "argv": [],
-    "generated_utc": "2026-10-31T16:25:10Z",
+    "generated_utc": "2026-12-24T16:32:02Z",
     "numpy": "2.5.3",
-    "python": "3.12.10",
+    "python": "3.12.16",
     "fiducial": {
       "nlat": 36,
       "nlon": 72,
@@ -59,62 +64,277 @@
   ],
   "j2_bound": {
     "applied_to_kernel": false,
-    "j2": 2.2e-07,
-    "deflection_rel_min": -2.1999999999522402e-07,
-    "deflection_rel_max": 4.3999999999044803e-07,
-    "dimg_shift_m": 0.00058892127814173,
+    "source": "arXiv:2301.07495v3 Eq. (18)",
+    "j2_tt23": 2.25e-07,
+    "j2_fid": 2.2e-07,
+    "j4_abs_tt23": 4.44e-09,
+    "b_sun_m": 757852162.3746098,
+    "b_over_rsun": 1.0893375914540893,
+    "caustic_eq_tt23_m": 287.3902474825173,
+    "caustic_eq_fid_m": 281.00379753846136,
+    "a4_eq_tt23_m": 9.55823034693162,
+    "legacy_buggy_m": 0.0005889212781545149,
+    "correction_factor": 477150.01641481626,
     "shift_cells_by_n": {
-      "16": 7.0399999998471685e-06,
-      "32": 1.4079999999694337e-05,
-      "64": 2.8159999999388674e-05,
-      "128": 5.631999999877735e-05
-    }
+      "16": 3.435480118186677,
+      "32": 6.870960236373354,
+      "64": 13.741920472746708,
+      "128": 27.483840945493416
+    },
+    "target_caustics": [
+      {
+        "name": "Proxima Cen b",
+        "confirmed": true,
+        "foc_ra_deg": 37.425000000000004,
+        "foc_dec_deg": 62.683,
+        "beta_s_deg": 43.59137872068921,
+        "sin2_beta_s": 0.47542482614093634,
+        "a2_tt23_m": 136.63245844397645,
+        "a2_fid_m": 133.59618158966586,
+        "a4_tt23_m": 2.160435003876419,
+        "dimg_km": 31.8,
+        "cells_n64_tt23": 0.27498356416397773,
+        "cells_n128_tt23": 0.5499671283279555
+      },
+      {
+        "name": "Ross 128 b",
+        "confirmed": true,
+        "foc_ra_deg": 356.925,
+        "foc_dec_deg": -0.8,
+        "beta_s_deg": 82.39615531749814,
+        "sin2_beta_s": 0.9824906493761589,
+        "a2_tt23_m": 282.3582308734734,
+        "a2_fid_m": 276.0836035207296,
+        "a4_tt23_m": 9.226443870974936,
+        "dimg_km": 13.1,
+        "cells_n64_tt23": 1.379460059229183,
+        "cells_n128_tt23": 2.758920118458366
+      },
+      {
+        "name": "GJ 1061 d",
+        "confirmed": true,
+        "foc_ra_deg": 234.0,
+        "foc_dec_deg": 44.517,
+        "beta_s_deg": 34.6904602216804,
+        "sin2_beta_s": 0.32392333113477634,
+        "a2_tt23_m": 93.09240630018476,
+        "a2_fid_m": 91.02368616018066,
+        "a4_tt23_m": 1.0029099785829587,
+        "dimg_km": 12.7,
+        "cells_n64_tt23": 0.46912708686707283,
+        "cells_n128_tt23": 0.9382541737341457
+      },
+      {
+        "name": "Teegarden c",
+        "confirmed": true,
+        "foc_ra_deg": 223.24499999999998,
+        "foc_dec_deg": -16.883,
+        "beta_s_deg": 93.93698535107384,
+        "sin2_beta_s": 0.995285900830325,
+        "a2_tt23_m": 286.03546135548726,
+        "a2_fid_m": 279.67911776980975,
+        "a4_tt23_m": 9.468325865429215,
+        "dimg_km": 10.9,
+        "cells_n64_tt23": 1.679474268509283,
+        "cells_n128_tt23": 3.358948537018566
+      },
+      {
+        "name": "GJ 273 b (Luyten b)",
+        "confirmed": true,
+        "foc_ra_deg": 291.855,
+        "foc_dec_deg": -5.233,
+        "beta_s_deg": 69.23710202812954,
+        "sin2_beta_s": 0.8743286586712428,
+        "a2_tt23_m": 251.27352959658583,
+        "a2_fid_m": 245.6896733833284,
+        "a4_tt23_m": 7.306794955898163,
+        "dimg_km": 14.4,
+        "cells_n64_tt23": 1.1167712426514926,
+        "cells_n128_tt23": 2.2335424853029853
+      },
+      {
+        "name": "tau Cet e (alt.)",
+        "confirmed": false,
+        "foc_ra_deg": 206.02499999999998,
+        "foc_dec_deg": 15.933,
+        "beta_s_deg": 71.38357720425348,
+        "sin2_beta_s": 0.898091596212694,
+        "a2_tt23_m": 258.1027660975351,
+        "a2_fid_m": 252.36714907314544,
+        "a4_tt23_m": 7.709367658748223,
+        "dimg_km": 16.5,
+        "cells_n64_tt23": 1.0011258806207421,
+        "cells_n128_tt23": 2.0022517612414843
+      }
+    ]
+  },
+  "fj_sweep": {
+    "64": [
+      {
+        "f_J": 0.0,
+        "residual_a2_m": 0.0,
+        "residual_cells": 0.0,
+        "r_mean": 0.8863854700789773,
+        "r_se": 0.0004861208433986138,
+        "ssim_mean": 0.4398453757638491
+      },
+      {
+        "f_J": 0.01,
+        "residual_a2_m": 2.8739024748251727,
+        "residual_cells": 0.13741920472746708,
+        "r_mean": 0.8523003650450232,
+        "r_se": 0.0005295354670360554,
+        "ssim_mean": 0.41861828213684593
+      },
+      {
+        "f_J": 0.05,
+        "residual_a2_m": 14.369512374125865,
+        "residual_cells": 0.6870960236373355,
+        "r_mean": 0.8476087290491806,
+        "r_se": 0.000513901809561714,
+        "ssim_mean": 0.41130261557451747
+      },
+      {
+        "f_J": 0.1,
+        "residual_a2_m": 28.73902474825173,
+        "residual_cells": 1.374192047274671,
+        "r_mean": 0.7734515952114814,
+        "r_se": 0.0007017508791019924,
+        "ssim_mean": 0.3819581635775261
+      },
+      {
+        "f_J": 0.25,
+        "residual_a2_m": 71.84756187062932,
+        "residual_cells": 3.435480118186677,
+        "r_mean": 0.6513352848924601,
+        "r_se": 0.0009216516762093336,
+        "ssim_mean": 0.3253132295648671
+      },
+      {
+        "f_J": 0.5,
+        "residual_a2_m": 143.69512374125864,
+        "residual_cells": 6.870960236373354,
+        "r_mean": 0.5449964437043462,
+        "r_se": 0.0007642127268704154,
+        "ssim_mean": 0.25280824232915344
+      },
+      {
+        "f_J": 1.0,
+        "residual_a2_m": 287.3902474825173,
+        "residual_cells": 13.741920472746708,
+        "r_mean": 0.3847871900156258,
+        "r_se": 0.0006502772438107763,
+        "ssim_mean": 0.19487020392188883
+      }
+    ],
+    "128": [
+      {
+        "f_J": 0.0,
+        "residual_a2_m": 0.0,
+        "residual_cells": 0.0,
+        "r_mean": 0.9021995685475408,
+        "r_se": 0.0004645881127349581,
+        "ssim_mean": 0.4699346085337436
+      },
+      {
+        "f_J": 0.01,
+        "residual_a2_m": 2.8739024748251727,
+        "residual_cells": 0.27483840945493415,
+        "r_mean": 0.8926418092918802,
+        "r_se": 0.0004520314544959005,
+        "ssim_mean": 0.4621194261074565
+      },
+      {
+        "f_J": 0.05,
+        "residual_a2_m": 14.369512374125865,
+        "residual_cells": 1.374192047274671,
+        "r_mean": 0.8687311121206791,
+        "r_se": 0.0004355839697811379,
+        "ssim_mean": 0.44880724196069394
+      },
+      {
+        "f_J": 0.1,
+        "residual_a2_m": 28.73902474825173,
+        "residual_cells": 2.748384094549342,
+        "r_mean": 0.8273986506501642,
+        "r_se": 0.0004558457720367956,
+        "ssim_mean": 0.4255312762543063
+      },
+      {
+        "f_J": 0.25,
+        "residual_a2_m": 71.84756187062932,
+        "residual_cells": 6.870960236373354,
+        "r_mean": 0.6720635981635813,
+        "r_se": 0.000495473489523959,
+        "ssim_mean": 0.3765073233231112
+      },
+      {
+        "f_J": 0.5,
+        "residual_a2_m": 143.69512374125864,
+        "residual_cells": 13.741920472746708,
+        "r_mean": 0.549847141313745,
+        "r_se": 0.00047998876517779156,
+        "ssim_mean": 0.31131519356456183
+      },
+      {
+        "f_J": 1.0,
+        "residual_a2_m": 287.3902474825173,
+        "residual_cells": 27.483840945493416,
+        "r_mean": 0.38492093164349367,
+        "r_se": 0.0004656435500398935,
+        "ssim_mean": 0.24659316104951484
+      }
+    ]
   },
   "results": {
     "16": {
+      "n": 16,
       "pitch": 83.65359064694813,
       "K00_point": 1.0,
-      "K00_disk": 0.025827860340392528,
+      "K00_disk": 0.00704182161353943,
       "K00_cell": 0.010535992301146936,
       "e3x3_point": 0.769881471488144,
-      "e3x3_disk": 0.16960808154987186,
-      "e_r4_point": 0.8016150991165091,
-      "e_r4_disk": 0.777786627162812,
-      "offdiag_rel_err": 4.523953729089218
+      "e3x3_disk": 0.04662895089478957,
+      "e_r4_point": 0.8173513965366171,
+      "e_r4_disk": 0.3389646750541628,
+      "offdiag_rel_err": 3.0514277221188815
     },
     "32": {
+      "n": 32,
       "pitch": 41.826795323474066,
       "K00_point": 1.0,
-      "K00_disk": 0.04488706978157986,
+      "K00_disk": 0.007716779930362123,
       "K00_cell": 0.021071984602293873,
       "e3x3_point": 0.44762196415020283,
-      "e3x3_disk": 0.16822145466363647,
-      "e_r4_point": 0.4837993848808134,
-      "e_r4_disk": 0.7758096783053292,
-      "offdiag_rel_err": 2.4900342273098985
+      "e3x3_disk": 0.02916108167499654,
+      "e_r4_point": 0.5017393020934426,
+      "e_r4_disk": 0.21424841823196034,
+      "offdiag_rel_err": 0.7487760332433608
     },
     "64": {
+      "n": 64,
       "pitch": 20.913397661737033,
       "K00_point": 1.0,
-      "K00_disk": 0.12080929044117823,
+      "K00_disk": 0.009066851351799809,
       "K00_cell": 0.042143969204587746,
       "e3x3_point": 0.1703963161307175,
-      "e3x3_disk": 0.16614756873822598,
-      "e_r4_point": 0.19690033451498082,
-      "e_r4_disk": 0.772859918567739,
-      "offdiag_rel_err": 2.050069674253554
+      "e3x3_disk": 0.012573588688667281,
+      "e_r4_point": 0.21004333603397438,
+      "e_r4_disk": 0.09389639771844409,
+      "offdiag_rel_err": 0.18984373880756975
     },
     "128": {
+      "n": 128,
       "pitch": 10.456698830868516,
       "K00_point": 1.0,
-      "K00_disk": 0.42013914783073547,
+      "K00_disk": 0.011766994194675182,
       "K00_cell": 0.08428793840917549,
       "e3x3_point": 0.05173614062903483,
-      "e3x3_disk": 0.16351464606715652,
-      "e_r4_point": 0.06670119729505279,
-      "e_r4_disk": 0.7691150215161947,
-      "offdiag_rel_err": 1.9700710989212367
+      "e3x3_disk": 0.004617855927276497,
+      "e_r4_point": 0.07412217624404417,
+      "e_r4_disk": 0.035212859062790286,
+      "offdiag_rel_err": 0.05294671960151366
     }
   },
-  "wall_clock_s": 0.0
+  "wall_clock_s": 0.9
 }

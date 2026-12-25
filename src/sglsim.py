@@ -271,30 +271,55 @@ def render_disk(map_flat, geo, t, nlat, nlon, prot=PROT, static=False,
     return A * mu / MU_NORM
 
 
-def make_kernel(n, pitch, d=DTEL, core="point"):
+def h_circular_pupil(rho, d=DTEL):
+    """Exact circular-aperture-averaged envelope of d/(4*r) normalized to h(0)=1.
+
+    A circular collecting aperture of radius R = d/2 centered at offset rho
+    averages 1/|rho - u| over |u| <= R.  Scaled by d/4 = R/2, the closed form
+    uses complete elliptic integrals of the first (K) and second (E) kind:
+
+      rho <= R : (2/pi) * E((rho/R)^2)
+      rho >  R : (2*rho/(pi*R)) * [E((R/rho)^2) - (1 - (R/rho)^2) * K((R/rho)^2)]
+
+    Limits: h(0) = 1 exactly (finite, smooth); h(R) = 2/pi continuously from
+    both sides; as rho/d -> inf, h(rho) -> d/(4*rho).
+    """
+    from scipy.special import ellipe, ellipk
+    r_ap = 0.5 * d
+    rho_arr = np.asarray(rho, dtype=np.float64)
+    out = np.empty_like(rho_arr)
+    inside = rho_arr <= r_ap
+    if np.any(inside):
+        m_in = np.clip((rho_arr[inside] / r_ap) ** 2, 0.0, 1.0)
+        out[inside] = (2.0 / np.pi) * ellipe(m_in)
+    outside = ~inside
+    if np.any(outside):
+        x = r_ap / rho_arr[outside]
+        m_out = np.clip(x * x, 0.0, 1.0 - 1e-15)
+        out[outside] = (2.0 / (np.pi * x)) * (ellipe(m_out) - (1.0 - m_out) * ellipk(m_out))
+    return out
+
+
+def make_kernel(n, pitch, d=DTEL, core="point", quad_order=None):
     """Discrete aperture-averaged SGL kernel.
 
-    core="point"    : K(0)=1 with a d/(4 rho) tail.  The central
-                      value is a POINT sample of the singular kernel, whereas
-                      every other entry is also a point sample of a function
-                      whose cell average is far smaller; the resulting
-                      diagonal/off-diagonal imbalance is a discretization
-                      error that no global renormalization can remove.
-    core="cellmean" : the central cell carries the cell AVERAGE of d/(4 rho)
-                      over one square raster cell,
-                          K00 = d ln(1+sqrt(2)) / pitch,
-                      which is the asymptotically correct finite-cell weight
-                      of the discretized kernel.
-    core="aperture" : 2D 4x4 Gauss-Legendre quadrature of the physical
-                      aperture-averaged monopole PSF d/(4 max(rho, d/2))
-                      over every discrete cell, resolving the point-vs-cellmean
-                      discretization ambiguity.
+    core="point"      : K(0)=1 with a d/(4 rho) tail.  The central value is a
+                        POINT sample of the singular kernel (legacy benchmark).
+    core="cellmean"   : central cell carries the exact analytic cell AVERAGE of
+                        d/(4 rho) over one square cell: d ln(1+sqrt(2)) / pitch.
+    core="aperture"   : 2D Gauss-Legendre quadrature (default 4x4) of the
+                        clipped proxy d/(4 max(rho, d/2)) over every cell.
+    core="pupil_cell" : 2D Gauss-Legendre integration of the EXACT circular-pupil
+                        response `h_circular_pupil(rho, d)` over each square
+                        cell [-pitch/2, pitch/2]^2 (default 16x16 on |dx|,|dy|<=2,
+                        8x8 on the rest of the grid).
     """
     ax = np.arange(2 * n) - n
     dy, dx = np.meshgrid(ax, ax, indexing="ij")
     rho = pitch * np.hypot(dy, dx)
     if core == "aperture":
-        xg, wg = np.polynomial.legendre.leggauss(4)
+        nq = 4 if quad_order is None else int(quad_order)
+        xg, wg = np.polynomial.legendre.leggauss(nq)
         ux = 0.5 * xg * pitch
         wx = 0.5 * wg
         K = np.zeros((2 * n, 2 * n), dtype=np.float64)
@@ -304,6 +329,30 @@ def make_kernel(n, pitch, d=DTEL, core="point"):
                 r_eff = np.maximum(r_sub, 0.5 * d)
                 K += (wx_i * wy_j) * (d / (4.0 * r_eff))
         return K
+    if core == "pupil_cell":
+        nq_far = 4 if quad_order is None else min(int(quad_order), 8)
+        nq_near = 16 if quad_order is None else int(quad_order)
+        # Integrate the far field with nq_far x nq_far GL, then overwrite the
+        # near region (|dy|,|dx| <= 2) with high-order nq_near x nq_near GL.
+        xf, wf = np.polynomial.legendre.leggauss(nq_far)
+        uxf, wxf = 0.5 * xf * pitch, 0.5 * wf
+        K = np.zeros((2 * n, 2 * n), dtype=np.float64)
+        for ix, wx_i in zip(uxf, wxf):
+            for iy, wy_j in zip(uxf, wxf):
+                r_sub = np.hypot(pitch * dy + iy, pitch * dx + ix)
+                K += (wx_i * wy_j) * h_circular_pupil(r_sub, d=d)
+        r0 = max(0, n - 2)
+        r1 = min(2 * n, n + 3)
+        dy_n, dx_n = dy[r0:r1, r0:r1], dx[r0:r1, r0:r1]
+        xn, wn = np.polynomial.legendre.leggauss(nq_near)
+        uxn, wxn = 0.5 * xn * pitch, 0.5 * wn
+        K_near = np.zeros_like(dy_n, dtype=np.float64)
+        for ix, wx_i in zip(uxn, wxn):
+            for iy, wy_j in zip(uxn, wxn):
+                r_sub = np.hypot(pitch * dy_n + iy, pitch * dx_n + ix)
+                K_near += (wx_i * wy_j) * h_circular_pupil(r_sub, d=d)
+        K[r0:r1, r0:r1] = K_near
+        return K
     with np.errstate(divide="ignore"):
         K = d / (4.0 * rho)
     K[n, n] = 1.0 if core == "point" else d * np.log(1.0 + np.sqrt(2.0)) / pitch
@@ -311,14 +360,17 @@ def make_kernel(n, pitch, d=DTEL, core="point"):
 
 
 class SGLOperator:
-    def __init__(self, n, pitch=None, d=DTEL, core="point"):
+    def __init__(self, n, pitch=None, d=DTEL, core="point", quad_order=None):
         self.n = n
         self.core = core
+        self.quad_order = quad_order
         self.pitch = DIMG / n if pitch is None else pitch
         geo = disk_geometry(n)
-        Kraw = make_kernel(n, self.pitch, d, core=core)
+        Kraw = make_kernel(n, self.pitch, d, core=core, quad_order=quad_order)
         ref = AREF * geo["Zc"] * geo["mask"] / MU_NORM
         c0 = self._conv_raw(ref, Kraw).mean(where=geo["mask"])
+        self.c0 = float(c0)
+        self.Kraw = Kraw
         self.K = Kraw / c0
         self.Khat = np.fft.rfft2(np.roll(self.K, (-n, -n), axis=(0, 1)))
         self.geo = geo
@@ -1842,6 +1894,167 @@ def build_F_continuous(camp, sgl, nlat, nlon, prot_assumed=PROT,
             blk += wt * (K_node_cache[k_sub][j] @ P_sub)
         F[b * camp.nsc:(b + 1) * camp.nsc] = blk.astype(np.float32)
     return F
+
+
+def area_weighted_laplacian(nlat, nlon):
+    """Intrinsic spherical Laplace-Beltrami operator on the equirectangular grid.
+
+    Applies metric weights cos(lat) (cell area proportional to sin(theta))
+    to longitudinal gradients (1/cos(lat)) and latitude face weights cos(lat_face),
+    forming L_w^T diag(area) L_w so polar cells are penalized properly relative
+    to equatorial cells.
+    """
+    ns = nlat * nlon
+    lat = (np.arange(nlat) + 0.5) / nlat * np.pi - np.pi / 2.0
+    dlat = np.pi / nlat
+    dlon = 2.0 * np.pi / nlon
+    rows, cols, vals = [], [], []
+    for a in range(nlat):
+        c_lat = float(np.cos(lat[a]))
+        area = c_lat * dlat * dlon
+        w_lon = 1.0 / max(c_lat * dlon, 1e-6)
+        w_lat_s = float(np.cos(lat[a] - 0.5 * dlat)) / max(c_lat * dlat, 1e-6) if a > 0 else 0.0
+        w_lat_n = float(np.cos(lat[a] + 0.5 * dlat)) / max(c_lat * dlat, 1e-6) if a < nlat - 1 else 0.0
+        scale = np.sqrt(area)
+        for o in range(nlon):
+            i = a * nlon + o
+            diag = 0.0
+            # east-west (periodic)
+            o_w = (o - 1) % nlon
+            o_e = (o + 1) % nlon
+            c_ew = w_lon / dlon
+            diag += 2.0 * c_ew
+            rows += [i, i]
+            cols += [a * nlon + o_w, a * nlon + o_e]
+            vals += [-scale * c_ew, -scale * c_ew]
+            if a > 0:
+                c_s = w_lat_s / dlat
+                diag += c_s
+                rows.append(i); cols.append((a - 1) * nlon + o); vals.append(-scale * c_s)
+            if a < nlat - 1:
+                c_n = w_lat_n / dlat
+                diag += c_n
+                rows.append(i); cols.append((a + 1) * nlon + o); vals.append(-scale * c_n)
+            rows.append(i); cols.append(i); vals.append(scale * diag)
+    L = sparse.csr_matrix((vals, (rows, cols)), shape=(ns, ns))
+    return (L.T @ L).toarray()
+
+
+def profiled_normal_with_ynorm(F, y, camp, sigma, sigma_cl, tau_days,
+                               white=False, deflate=True, anchor=True,
+                               chunk_mb=220.0):
+    """Exact whitened/slot-profiled normal matrix A, RHS b, and MATCHED y_prof^2.
+
+    Unlike `_assemble_normal_eqs`, this returns the exact scalar quadratic form
+    `y_prof2` of the SAME operator that produced `(A, b)`:
+
+        y_prof2 = y^T C^-1 y - sum_j g_j^T H_j^-1 g_j + m^2 / S   (anchored)
+
+    so that for ANY candidate map s, the exact profiled residual sum of squares
+    is identically `RSS(s) = y_prof2 - 2 b^T s + s^T A s >= 0`.
+    """
+    tau = tau_days * 86400.0
+    nbin, mp, nsc = camp.nbin, camp.mp, camp.nsc
+    ns = F.shape[1]
+    st = raster_stack(camp)
+    idx, dtabs = st["idx"], st["dt"]
+    A0 = np.zeros((ns, ns), dtype=np.float64)
+    b0 = np.zeros(ns, dtype=np.float64)
+    y2_0 = 0.0
+    qvec = np.zeros(ns, dtype=np.float64)
+    S_tot, m_tot = 0.0, 0.0
+    per_pos = nsc * mp * ns * 8.0 * 4.0
+    jchunk = max(8, min(nbin, int(chunk_mb * 1e6 // per_pos)))
+    di = np.arange(mp)
+    sig_arr = np.asarray(sigma, dtype=np.float64)
+    y_arr = np.asarray(y, dtype=np.float64)
+    for j0 in range(0, nbin, jchunk):
+        j1 = min(j0 + jchunk, nbin)
+        cj = j1 - j0
+        rows = idx[:, j0:j1, :].reshape(-1)
+        sgT = np.ascontiguousarray(sig_arr[idx[:, j0:j1]].transpose(1, 2, 0), dtype=np.float64)
+        yT = np.ascontiguousarray(y_arr[idx[:, j0:j1]].transpose(1, 2, 0), dtype=np.float64)
+        Fq = np.ascontiguousarray(
+            np.asarray(F[rows]).reshape(mp, cj, nsc, ns).transpose(1, 2, 0, 3),
+            dtype=np.float64)
+        if white or sigma_cl == 0.0:
+            Ci = np.zeros((cj, nsc, mp, mp), dtype=np.float64)
+            Ci[:, :, di, di] = 1.0 / (sgT ** 2 + (sigma_cl ** 2 if white else 0.0))
+        else:
+            corr = np.exp(-np.abs(dtabs[:, :, j0:j1]) / tau).transpose(2, 0, 1)
+            var = np.broadcast_to(sigma_cl ** 2 * corr[:, None],
+                                  (cj, nsc, mp, mp)).copy()
+            var[:, :, di, di] += sgT ** 2
+            Ci = np.linalg.inv(var)
+        Cf = np.matmul(Ci, Fq)
+        Cy = np.matmul(Ci, yT[:, :, :, None])[:, :, :, 0]
+        Fq2 = Fq.reshape(cj * nsc * mp, ns)
+        A0 += Fq2.T @ Cf.reshape(cj * nsc * mp, ns)
+        b0 += Fq2.T @ Cy.reshape(cj * nsc * mp)
+        y2_0 += float((yT * Cy).sum())
+        del Fq, Fq2
+        if not deflate:
+            continue
+        Hj = Ci.sum(axis=1)
+        Gj = Cf.sum(axis=1)
+        gj = Cy.sum(axis=1)
+        del Ci, Cf, Cy
+        Sj = np.linalg.inv(Hj)
+        Gj2 = Gj.reshape(cj * mp, ns)
+        Sg = np.matmul(Sj, gj[:, :, None])[:, :, 0]
+        A0 -= Gj2.T @ np.matmul(Sj, Gj).reshape(cj * mp, ns)
+        b0 -= Gj2.T @ Sg.reshape(cj * mp)
+        y2_0 -= float((gj * Sg).sum())
+        if anchor:
+            u1 = Sj.sum(axis=2).reshape(cj * mp)
+            S_tot += float(Sj.sum())
+            qvec += Gj2.T @ u1
+            m_tot += float(u1 @ gj.ravel())
+    if deflate and anchor:
+        A0 = A0 + np.outer(qvec, qvec) / S_tot
+        b0 = b0 + qvec * (m_tot / S_tot)
+        y2_0 = y2_0 + (m_tot * m_tot) / S_tot
+    return A0, b0, float(y2_0)
+
+
+def eval_map_shift_invariant(s_hat, truth_c, lat_max_deg=60.0):
+    """Evaluate map fidelity allowing rigid longitudinal (prime-meridian) shift.
+
+    For an unknown planet without an externally anchored prime meridian, shifting
+    the initial rotational phase `phi0` relabels longitude rigidly.  This helper
+    computes both the raw coordinate-locked metrics and the shift-invariant
+    optimum over all discrete column rolls (exact integer longitude steps).
+    """
+    nlat, nlon = truth_c.shape
+    lat = (np.arange(nlat) + 0.5) / nlat * 180.0 - 90.0
+    sel = np.abs(lat) <= lat_max_deg
+    est2 = s_hat.reshape(nlat, nlon)
+    ref_sel = truth_c[sel]
+    ref_f = ref_sel.ravel()
+    ref_c = ref_f - ref_f.mean()
+    ref_norm = float(np.linalg.norm(ref_c)) + 1e-15
+    raw = eval_map(est2, truth_c, lat_max_deg=lat_max_deg)
+    # Fast exact check over all discrete longitudinal shifts (360/nlon deg step)
+    best_r, best_shift = -2.0, 0
+    for sh in range(nlon):
+        cand_f = np.roll(est2, sh, axis=1)[sel].ravel()
+        cc = cand_f - cand_f.mean()
+        r_sh = float((cc @ ref_c) / ((np.linalg.norm(cc) + 1e-15) * ref_norm))
+        if r_sh > best_r:
+            best_r = r_sh
+            best_shift = sh
+    shifted = eval_map(np.roll(est2, best_shift, axis=1), truth_c, lat_max_deg=lat_max_deg)
+    # Wrap shift to (-180, +180] deg
+    dphi_deg = ((best_shift / nlon) * 360.0 + 180.0) % 360.0 - 180.0
+    return dict(
+        pearson_raw=raw["pearson"],
+        ssim_raw=raw["ssim"],
+        nrmse_raw=raw["nrmse"],
+        pearson_circ_max=shifted["pearson"],
+        ssim_circ_max=shifted["ssim"],
+        nrmse_circ_min=shifted["nrmse"],
+        best_dphi_deg=float(dphi_deg),
+    )
 
 
 # end of module

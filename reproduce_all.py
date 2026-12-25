@@ -101,7 +101,8 @@ FAST_STAGES = [("setup", []), ("quadrature", []), ("ledger", []),
 EXT_MODULES = ("fisher_bounds", "corona_screen", "disk_kernel", "ephemeris",
                "portability", "telemetry", "truth_ensemble", "evidence_lambda",
                "scheduling", "priors", "observable_roc", "cloud_physics",
-               "swarm", "target_uncertainty")
+               "swarm", "target_uncertainty",
+               "optical_kernel_study", "reg_parity", "phase_identifiability")
 
 
 # ---------------------------------------------------------------- running ----

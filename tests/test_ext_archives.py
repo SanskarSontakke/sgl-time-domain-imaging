@@ -422,17 +422,16 @@ class TestUnitsAndScaling:
         """The bound must use the J2 the paper states, not another one."""
         h = ext_json("disk_kernel")["headline"]
         tex = (D.PAPER / "main.tex").read_text()
-        assert h["j2_adopted"] == pytest.approx(2.2e-7, rel=1e-12), (
+        assert h["j2_adopted"] == pytest.approx(2.25e-7, rel=1e-12), (
             "ext_disk_kernel bounds the omitted term at a J2 the manuscript "
             "does not use")
-        assert "2\\times10^{-7}" in tex, (
+        assert "2.25\\times10^{-7}" in tex, (
             "the manuscript's J_2 no longer reads 2\\times10^{-7}; re-check "
             "which value the bound uses")
-        # the bound is 2*J2 in magnitude, and it must stay sub-cell
-        assert abs(h["j2_rel_dev_max"]) == pytest.approx(2 * h["j2_adopted"],
-                                                        rel=1e-6)
-        assert h["j2_ring_shift_cells_n64"] < 1e-4, (
-            "the sub-cell argument needs the shift to be far below one cell")
+        # Exact Turyshev & Toth (2023) Eq. (18) equatorial caustic check
+        assert h["j2_caustic_eq_tt23_m"] == pytest.approx(287.39, abs=0.1)
+        assert h["j2_ring_shift_cells_n64"] > 10.0
+        assert h["legacy_bug_factor"] > 4e5
 
     def test_corona_refraction_is_reported_as_out_of_range_not_as_a_loss(self):
         """A clamp to the base point is not a measured Delta r."""
@@ -586,8 +585,8 @@ class TestManuscriptQuotesTheArchive:
         # J2: cells (1 dp mantissa) and the adopted constant itself.
         assert _sci(dk["j2_ring_shift_cells_n64"], 1) in tex, (
             f"J2 ring shift {dk['j2_ring_shift_cells_n64']} not quoted in cells")
-        assert dk["j2_adopted"] == 2.2e-7
-        assert r"J_2=2.2\times10^{-7}" in tex
+        assert dk["j2_adopted"] == 2.25e-7
+        assert r"J_2=2.25\times10^{-7}" in tex
         # refraction: the equivalent coronal residual and the grid ratio
         ratio = cs["eps_grid_min_coronal"] / cs["eps_equiv_coronal_at_1um"]
         assert _sci(ratio, 2) in tex, (

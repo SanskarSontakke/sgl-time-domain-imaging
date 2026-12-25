@@ -624,7 +624,7 @@ export default function TechnicalDocumentation({ defaultSection = "overview" }: 
               <div className="bg-space-950/90 p-4 rounded-xl border border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
                   <div className="text-sm font-serif font-normal text-white">Main Manuscript PDF</div>
-                  <div className="text-xs text-slate-400">36 pages, OJA two-column format, zero overfull errors</div>
+                  <div className="text-xs text-slate-400">22 pages, OJA two-column format, zero overfull errors</div>
                 </div>
                 <a
                   href="/docs/sgl_time_domain_imaging.pdf"
