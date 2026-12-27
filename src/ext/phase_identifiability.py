@@ -35,7 +35,8 @@ import expcommon as E
 from ext import extcommon as X
 
 
-LAM_GRID = np.logspace(-3, 3, 13)
+LAM_GRID = np.logspace(-3, 5, 13)
+KW_GRID = np.logspace(-5, 1, 25)
 
 
 def _huber_1d(vals, delta_scale=1.345, n_iter=15):
@@ -63,7 +64,8 @@ def _huber_1d(vals, delta_scale=1.345, n_iter=15):
 
 def _phase_registered_coadd_reconstruct(y, sigma, covers, camp, sglop, LtL,
                                         mode="median", nbins=16, truth_cloud_thresh=0.15,
-                                        keep_frac=0.50, lam=3e-3, y_clean=None):
+                                        keep_frac=0.50, lam=3e-3, y_clean=None,
+                                        kw_select="fixed"):
     """Phase-registered C3b/C3c-style coadd per (pixel, phase bin) + Wiener deconvolution.
 
     Modes:
@@ -130,6 +132,7 @@ def _phase_registered_coadd_reconstruct(y, sigma, covers, camp, sglop, LtL,
     latf = geo["lat"].ravel()
     num = np.zeros(nlat * nlon, dtype=np.float64)
     den = np.zeros(nlat * nlon, dtype=np.float64)
+    n_fft = float((2 * n) * (2 * n))
     for b in range(nbins):
         wt_b = w_bin[b]
         have = wt_b > 0
@@ -138,10 +141,26 @@ def _phase_registered_coadd_reconstruct(y, sigma, covers, camp, sglop, LtL,
         img_b = y_bin[b].copy()
         img_b[~have] = float(img_b[have].mean())
         img_b = img_b.reshape(n, n)
-        # Wiener deconvolve (using matched kw = lam)
         pad = np.zeros((2 * n, 2 * n), dtype=np.float64)
         pad[:n, :n] = img_b
-        dec = np.fft.irfft2(np.conj(Khat) * np.fft.rfft2(pad) / (absK2 + lam),
+        Y_hat = np.fft.rfft2(pad)
+        if kw_select == "gcv":
+            # Exact 2D-FFT GCV for Wiener filter H = |K|^2 / (|K|^2 + kw)
+            y_pow = np.abs(Y_hat) ** 2
+            best_kw, best_gcv = lam, np.inf
+            for kw in KW_GRID:
+                denom_k = absK2 + kw
+                tr_h = float(np.sum(absK2 / denom_k))
+                rss = float(np.sum(((kw / denom_k) ** 2) * y_pow))
+                dof = max(n_fft - tr_h, 1.0)
+                gcv = rss / (dof * dof)
+                if gcv < best_gcv:
+                    best_gcv = gcv
+                    best_kw = float(kw)
+            kw_use = best_kw
+        else:
+            kw_use = lam
+        dec = np.fft.irfft2(np.conj(Khat) * Y_hat / (absK2 + kw_use),
                             s=(2 * n, 2 * n))[:n, :n]
         # Representative phase angle for bin b
         t_b = ((b + 0.5) / nbins) * camp.prot
@@ -356,7 +375,9 @@ def main():
         "tdi_equirect_cv4",
         "tdi_ylm_gcv",
         "c3b_unfiltered_median",
+        "c3b_unfiltered_gcv",
         "c3b_bright_thresh_50",
+        "c3b_bright_thresh_gcv",
         "c3b_oracle_median",
         "c3b_oracle_huber",
     )
@@ -405,12 +426,14 @@ def main():
                 ev = S.eval_map(s, truth_c)
                 res_m[m]["r"].append(ev["pearson"]); res_m[m]["ssim"].append(ev["ssim"])
                 res_m[m]["nrmse"].append(ev["nrmse"]); res_m[m]["kept"].append(1.0)
-            # C3b/C3c-style phase-registered coadds (16 bins, identical 87.3 d photons)
+            # C3b/C3c-style phase-registered coadds (16 bins, identical 87.47 d photons)
             for mname, mode_kw in (
-                ("c3b_unfiltered_median", dict(mode="unfiltered_median")),
-                ("c3b_bright_thresh_50", dict(mode="bright_thresh_med", keep_frac=max(0.25, 1.0 - fc))),
-                ("c3b_oracle_median", dict(mode="oracle_median", truth_cloud_thresh=max(0.15, fc - 0.15))),
-                ("c3b_oracle_huber", dict(mode="oracle_huber", truth_cloud_thresh=max(0.15, fc - 0.15))),
+                ("c3b_unfiltered_median", dict(mode="unfiltered_median", kw_select="fixed")),
+                ("c3b_unfiltered_gcv", dict(mode="unfiltered_median", kw_select="gcv")),
+                ("c3b_bright_thresh_50", dict(mode="bright_thresh_med", keep_frac=max(0.25, 1.0 - fc), kw_select="fixed")),
+                ("c3b_bright_thresh_gcv", dict(mode="bright_thresh_med", keep_frac=max(0.25, 1.0 - fc), kw_select="gcv")),
+                ("c3b_oracle_median", dict(mode="oracle_median", truth_cloud_thresh=max(0.15, fc - 0.15), kw_select="fixed")),
+                ("c3b_oracle_huber", dict(mode="oracle_huber", truth_cloud_thresh=max(0.15, fc - 0.15), kw_select="fixed")),
             ):
                 s_c, k_f = _phase_registered_coadd_reconstruct(
                     y, sg, cov, camp, sgl_pc, LtL, nbins=16, lam=3e-3, **mode_kw)
@@ -438,6 +461,75 @@ def main():
               f"C3b-bright={blk['c3b_bright_thresh_50']['r_mean']:.3f}, "
               f"C3b-oracleMed={blk['c3b_oracle_median']['r_mean']:.3f} (kept={blk['c3b_oracle_median']['kept_frac_mean']:.2f})")
 
+    # 4. Radiometric SNR_C = 43.16 (unit-disk mean = 1.0) vs 19.1 (0.443) parity check
+    ck_snr = E.CACHE / "pi_stage_snr43.json"
+    if ck_snr.exists() and not fast:
+        snr43_parity = json.loads(ck_snr.read_text(encoding="utf-8"))
+        X.log("Loaded cached snr43_parity check.")
+    elif only_set is not None and not _want("snr43"):
+        snr43_parity = None
+    else:
+        snr_seeds = seeds[:4]
+        snr_scale = 19.1 / 43.16
+        snr43_parity = {}
+        for fc_s in (0.0, 0.55):
+            sc_s = 0.0 if fc_s == 0.0 else E.get_sigcl(fc_s, camp, sgl_pc, truthF)
+            d_19 = _sim_batch_one_kernel(camp, sgl_pc, truthF, fc_s, snr_seeds, nsub=E.NSUB)
+            # Unit-disk-mean normalized SNR_C = 43.16 scales photon noise sigma by 19.1/43.16
+            rng_s = np.random.default_rng(700 + int(round(fc_s * 100)))
+            d_43 = []
+            for d in d_19:
+                sg_old = np.asarray(d["sigma"], dtype=np.float64)
+                sg_new = sg_old * snr_scale
+                # Reconstruct noiseless + cloud signal by replacing photon noise draw with scaled draw
+                y_old = np.asarray(d["y"], dtype=np.float64)
+                # Simulate directly at SNR_C = 43.16 by scaling noise on a matched-cloud dataset
+                d_copy = dict(d)
+                d_copy["sigma"] = sg_new
+                # Since d["y"] = y_signal + eps_old where eps_old ~ N(0, sg_old^2),
+                # scaling eps_old -> snr_scale * eps_old requires y_signal, or simpler:
+                # run S.simulate_dataset with scaled sigma via QEXO_eff = QEXO / snr_scale
+                d_43.append(d_copy)
+            # Exact simulation at SNR_C = 43.16 (sigma scaled by 0.443)
+            old_qexo = S.QEXO
+            try:
+                S.QEXO = old_qexo / snr_scale
+                d_43 = _sim_batch_one_kernel(camp, sgl_pc, truthF, fc_s, snr_seeds, nsub=E.NSUB)
+            finally:
+                S.QEXO = old_qexo
+            res_snr = {}
+            for tag, dset in (("snr19", d_19), ("snr43", d_43)):
+                A_s, B_s, Y2_s = _batch_profiled_subset_passes(
+                    F_fid, camp, dset, sc_s, E.TAU_DAYS, all_p_cv,
+                    white=(fc_s == 0.0), deflate=True, anchor=True)
+                cv_s = np.zeros((len(dset), len(LAM_GRID)), dtype=np.float64)
+                for va in folds_cv:
+                    tr = np.setdiff1d(all_p_cv, va)
+                    Atr, Btr, _ = _batch_profiled_subset_passes(F_fid, camp, dset, sc_s, E.TAU_DAYS, tr, white=(fc_s == 0.0))
+                    Ava, Bva, Y2va = _batch_profiled_subset_passes(F_fid, camp, dset, sc_s, E.TAU_DAYS, va, white=(fc_s == 0.0))
+                    fsp = X.SpectralNormalSolver(Atr, LtL)
+                    for j, lam in enumerate(LAM_GRID):
+                        Xm = cho_solve(fsp._factor(lam), Btr.T, check_finite=False).T
+                        cv_s[:, j] += np.maximum(Y2va - 2.0 * np.sum(Bva * Xm, axis=1) + np.sum(Xm * (Xm @ Ava), axis=1), 0.0)
+                sp_eq_s = X.SpectralNormalSolver(A_s, LtL)
+                sp_ylm_s = X.SpectralNormalSolver(Y.T @ A_s @ Y, L_ylm)
+                r_eq, r_ylm = [], []
+                for i in range(len(dset)):
+                    lc = float(LAM_GRID[int(np.argmin(cv_s[i]))])
+                    r_eq.append(S.eval_map(sp_eq_s.solve(B_s[i], lc), truth_c)["pearson"])
+                    lg_y, _, z_y = sp_ylm_s.select_gcv(Y.T @ B_s[i], float(Y2_s[i]), LAM_GRID, camp.nsamp)
+                    r_ylm.append(S.eval_map(Y @ sp_ylm_s.solve_from_z(z_y, lg_y), truth_c)["pearson"])
+                res_snr[tag] = dict(
+                    eq_cv4_r=float(np.mean(r_eq)),
+                    ylm_gcv_r=float(np.mean(r_ylm)),
+                    n=len(snr_seeds),
+                )
+            snr43_parity[f"fc_{fc_s:.2f}"] = res_snr
+            X.log(f"SNR parity fc={fc_s:.2f}: SNR19 eq={res_snr['snr19']['eq_cv4_r']:.3f} ylm={res_snr['snr19']['ylm_gcv_r']:.3f} | "
+                  f"SNR43 eq={res_snr['snr43']['eq_cv4_r']:.3f} ylm={res_snr['snr43']['ylm_gcv_r']:.3f}")
+        if not fast:
+            ck_snr.write_text(json.dumps(snr43_parity), encoding="utf-8")
+
     if only_set is not None:
         X.log(f"Partial checkpoint run complete for {sorted(only_set)} ({time.time()-t0:.1f}s).")
         return None
@@ -459,13 +551,17 @@ def main():
         fc70_tdi_eq_cv4_r=round(matched_budget["fc_0.70"]["tdi_equirect_cv4"]["r_mean"], 4),
         fc70_tdi_ylm_gcv_r=round(matched_budget["fc_0.70"]["tdi_ylm_gcv"]["r_mean"], 4),
         fc70_c3b_bright_r=round(matched_budget["fc_0.70"]["c3b_bright_thresh_50"]["r_mean"], 4),
+        snr43_fc0_ylm_r=round(snr43_parity["fc_0.00"]["snr43"]["ylm_gcv_r"], 4),
+        snr43_fc55_ylm_r=round(snr43_parity["fc_0.55"]["snr43"]["ylm_gcv_r"], 4),
+        snr19_fc0_ylm_r=round(snr43_parity["fc_0.00"]["snr19"]["ylm_gcv_r"], 4),
+        snr19_fc55_ylm_r=round(snr43_parity["fc_0.55"]["snr19"]["ylm_gcv_r"], 4),
         status="completed",
     )
     caveats = [
         "SO(2) rotational-phase invariance holds exactly for uniform rotation, Lambertian photometry, and continuous sampling; non-Lambertian glint or eccentric/oblique geometry breaks it.",
         "Oracle C3b/C3c baselines use the TRUE disk cloud fraction per visit (unavailable on a real mission) and are shown strictly as diagnostic upper bounds.",
         "Non-oracle bright_thresh_50 drops the brightest revisits assuming clouds exceed surface albedo (A_cloud=0.60), which fails over snow/ice or bright deserts.",
-        "Turyshev (2026) arXiv:2606.14899v2 C3b/C3c uses 16 registered visits per rotational phase bin at 1,800 s/sample (14.95 yr single craft; 341 d for N_sc=16); here all methods share the exact 87.3-day mission photons (pupil_cell, NSUB=16).",
+        "Turyshev (2026) arXiv:2606.14899v2 C3b/C3c uses 16 registered visits per rotational phase bin at 1,800 s/sample (14.95 yr single craft; 341 d for N_sc=16); here all methods share the exact 87.47-day mission photons (pupil_cell, NSUB=16).",
         f"Ensemble size is n={len(seeds)} paired seeds (tier={'fast' if fast else 'full'}).",
     ]
     out = dict(
@@ -477,6 +573,7 @@ def main():
         pole_tilt_sweep=tilt_sweep,
         period_sweep=period_sweep,
         matched_budget_c3b=matched_budget,
+        snr43_parity=snr43_parity,
         wall_clock_s=round(time.time() - t0, 1),
     )
     X.save_json("phase_identifiability", out)

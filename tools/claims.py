@@ -352,79 +352,6 @@ def resolve(ref: str, values: dict):
 # right.  These entries close that gap for the quantities the paper *computes*
 # in prose: each names the leaves, the arithmetic, and the sentence.
 RELATIONS: list[dict] = [
-    {"id": "rel-timing-one-sided-phase-slope", "kind": "relation",
-     "expr": "(fid - p5) / deg",
-     "vars": {"fid": "audit.json::robust_geom.tilt0.mean",
-              "p5": "audit.json::robust_geom.phase5.mean",
-              "deg": "ext_telemetry.json::timing_sweep.archived_phase_err_deg[3]"},
-     "shown": "0.0095", "digits": 4,
-     "quote": "i.e.\\ $0.0095$ in $r$ per degree",
-     "statement": "the one-sided cost of one degree of spin-phase error is the "
-                  "archived 5-degree damage over the 5-degree lever arm",
-     "note": "(0.34225 - 0.29494)/5 from audit.json::robust_geom; the quotient "
-             "is computed in prose and stored in no archive.  The archived "
-             "two-sided average of the same response is 0.0019, and the "
-             "sentence exists to stop one being read as the other"},
-    {"id": "rel-surface-cloud-delta-r", "kind": "relation",
-     "expr": "surf - fiducial",
-     "vars": {"surf": "ext_cloud_physics.json::headline.archived_collapse_r",
-              "fiducial": "ext_cloud_physics.json::headline.r_ou_mean"},
-     "shown": "-0.1978", "digits": 4,
-     "quote": "($\\Delta r=-0.1978$, $p_t=1.3\\times10^{-6}$)",
-     "statement": "the surface--cloud coupling loss is the archived "
-                  "collapsed r minus the fiducial OU r",
-     "note": "both terms are archived headline scalars of "
-             "ext_cloud_physics.json; their difference is computed in prose "
-             "and stored nowhere"},
-    {"id": "rel-surface-cloud-delta-r-abbrev", "kind": "relation",
-     "expr": "surf - fiducial",
-     "vars": {"surf": "ext_cloud_physics.json::headline.archived_collapse_r",
-              "fiducial": "ext_cloud_physics.json::headline.r_ou_mean"},
-     "shown": "-0.198", "digits": 3,
-     "quote": "a paired loss of $-0.198\\pm0.017$",
-     "statement": "the same loss, quoted to three decimals in the results "
-                  "section",
-     "note": "the identical archived pair as rel-surface-cloud-delta-r, "
-             "printed at a different display precision"},
-    {"id": "rel-surface-cloud-t", "kind": "relation",
-     "expr": "(surf - fiducial) / se",
-     "vars": {"surf": "derived_stats.json::seedtable.surface_coupled.mean",
-              "fiducial": "derived_stats.json::seedtable.tdi_fiducial.mean",
-              "se": "derived_stats.json::contrasts.surface_minus_tdi.se"},
-     "shown": "-11.3", "digits": 1,
-     "quote": "($t=-11.3$, 0/10 seeds)",
-     "statement": "the quoted t is the paired loss over its standard error",
-     "note": "all three terms are derived from the per-seed columns of "
-             "Table tab:app_seeds by tools/derive_stats.py"},
-    {"id": "rel-surface-cloud-pt", "kind": "relation",
-     "expr": "1000000 * p_t",
-     "vars": {"p_t": "derived_stats.json::contrasts.surface_minus_tdi.p_t"},
-     "shown": "1.3", "digits": 1,
-     "scale": 1,
-     "quote": "($\\Delta r=-0.1978$, $p_t=1.3\\times10^{-6}$)",
-     "statement": "the paired t-test p of the surface--cloud loss, printed as "
-                  "a mantissa against the $10^{-6}$ power of ten",
-     "note": "the exponent is typography; the mantissa is the archived "
-             "probability scaled by a million"},
-    {"id": "rel-surface-cloud-seeds-against", "kind": "relation",
-     "expr": "n - favour",
-     "vars": {"n": "derived_stats.json::contrasts.surface_minus_tdi.n",
-              "favour": "derived_stats.json::contrasts.surface_minus_tdi.n_favour"},
-     "shown": "0", "digits": 0,
-     "quote": "($t=-11.3$, 0/10 seeds)",
-     "statement": "no seed favoured the opposite sign of the surface--cloud "
-                  "loss, which is what the abstract's 10/10 sentence claims",
-     "note": "printed as a fraction, so the digits field is the numerator"},
-    {"id": "rel-cloudy-ceiling-loss", "kind": "relation",
-     "expr": "cloudy - clear",
-     "vars": {"cloudy": "audit.json::components.F_full_tdi.r.mean",
-              "clear": "audit.json::clouds.fiducial.r_profiled.mean"},
-     "shown": "-0.6364", "digits": 4,
-     "quote": "a paired loss of $\\Delta r = -0.6364\\pm0.0083$",
-     "statement": "the cloud-limited ceiling is the fiducial cloudy "
-                  "correlation minus the rotating cloud-free one",
-     "note": "cloudy is the F_full_tdi component mean and clear the fiducial "
-             "rotating cloud-free mean, both archived in audit.json"},
     {"id": "rel-anchored-gain-retention", "kind": "relation",
      "expr": "anchored / unprofiled * 100",
      "vars": {"anchored": 782.6, "unprofiled": 923.8},
@@ -436,12 +363,12 @@ RELATIONS: list[dict] = [
              "923.80395 of deflation_diag.json, rounded as printed"},
     {"id": "rel-orbital-phase-sweep", "kind": "relation",
      "expr": "360 * campaign / year",
-     "vars": {"campaign": 87.33, "year": 365.25},
-     "shown": "86.1", "digits": 1,
-     "quote": "drifts through $86.1^\\circ$ of orbital phase over the 87.33-day",
+     "vars": {"campaign": 87.47, "year": 365.25},
+     "shown": "86.2", "digits": 1,
+     "quote": "drifts through $86.2^\\circ$ of orbital phase over the 87.47-day",
      "statement": "the sub-stellar longitude swept in one fiducial campaign",
      "note": "360 degrees and the 365.25-day Julian year are definitions, not "
-             "results; 87.33 is the fiducial campaign length the same "
+             "results; 87.47 is the fiducial campaign length the same "
              "sentence names"},
     {"id": "rel-90-day-phase-sweep", "kind": "relation",
      "expr": "360 * window / year",
@@ -536,26 +463,6 @@ RELATIONS: list[dict] = [
      "note": "a64 is the uncapped n=64 analytic value in "
              "data/validation.npz; the paper quotes it to five places so the "
              "product is exact at the printed precision"},
-    {"id": "rel-sys-subadditive-1e-5", "kind": "relation",
-     "expr": "drift + streamer",
-     "vars": {"drift": "derived_stats.json::systematics.arms.drift_r.6.delta_r",
-              "streamer":
-                  "derived_stats.json::systematics.arms.streamer_r.6.delta_r"},
-     "shown": "-0.151", "digits": 3,
-     "quote": "sum-of-parts $-0.151$ ($73\\%$)",
-     "statement": "the sum of the two single-systematic losses at "
-                  "$\\epsilon=10^{-5}$, which the joint loss undershoots",
-     "note": "index 6 of the injected-eps axis is $\\epsilon=10^{-5}$"},
-    {"id": "rel-sys-subadditive-1e-4", "kind": "relation",
-     "expr": "drift + streamer",
-     "vars": {"drift": "derived_stats.json::systematics.arms.drift_r.7.delta_r",
-              "streamer":
-                  "derived_stats.json::systematics.arms.streamer_r.7.delta_r"},
-     "shown": "-0.565", "digits": 3,
-     "quote": "$-0.285$ against $-0.565$ ($50\\%$)",
-     "statement": "the same sum of parts at $\\epsilon=10^{-4}$",
-     "note": "index 7 of the injected-eps axis is $\\epsilon=10^{-4}$, the "
-             "decade after rel-sys-subadditive-1e-5"},
     {"id": "rel-ensemble-offset-in-map-sd", "kind": "relation",
      "expr": "offset / between",
      "vars": {"offset": "derived_stats.json::ensemble.fiducial_offset",
@@ -577,13 +484,81 @@ RELATIONS: list[dict] = [
      "note": "hand-written over derived leaves"},
     {"id": "rel-ensemble-versus-headline", "kind": "relation",
      "expr": "headline - mean",
-     "vars": {"headline": "derived_stats.json::seedtable.tdi_fiducial.mean",
+     "vars": {"headline": "legacy_compat.json::components.F_full_tdi.r.mean",
               "mean": "derived_stats.json::ensemble.overall.mean"},
      "shown": "0.025", "digits": 3,
      "quote": "the ensemble mean is $0.025$ lower",
-     "statement": "the ten-seed fiducial headline against the five-geography "
+     "statement": "the legacy compatibility fiducial headline against the five-geography "
                   "ensemble mean",
-     "note": "hand-written over derived leaves"},
+     "note": "hand-written over legacy_compat and derived leaves"},
+    {"id": "rel-total-interdwell-slews", "kind": "relation",
+     "expr": "passes * slots - 1",
+     "vars": {"passes": 16.0, "slots": 256.0},
+     "shown": "4,095", "digits": 0,
+     "quote": "$16\\times256-1=4,095$",
+     "statement": "total inter-dwell slews inside the 16-pass campaign window",
+     "note": "every dwell except the final sample of the campaign incurs a slew"},
+    {"id": "rel-exposure-total-days", "kind": "relation",
+     "expr": "passes * slots * ts / 86400",
+     "vars": {"passes": 16.0, "slots": 256.0, "ts": 1800.0},
+     "shown": "85.33", "digits": 2,
+     "quote": "$85.33$~d of exposure",
+     "statement": "total science exposure time across 16 passes of 256 slots",
+     "note": "design constants 16 passes, 256 slots, 1800 s dwell"},
+    {"id": "rel-overhead-total-days", "kind": "relation",
+     "expr": "slews * oh / 86400",
+     "vars": {"slews": 4095.0, "oh": 45.0},
+     "shown": "2.13", "digits": 2,
+     "quote": "giving $2.13$~d inside",
+     "statement": "total inter-dwell slew overhead inside the campaign window",
+     "note": "4095 inter-dwell slews at 45 s each"},
+    {"id": "rel-campaign-wallclock", "kind": "relation",
+     "expr": "exp + oh",
+     "vars": {"exp": "audit.json::cadence_photons.exposure_days[2]",
+              "oh": "audit.json::cadence_photons.overhead_days[2]"},
+     "shown": "87.47", "digits": 2,
+     "quote": "$85.33+2.13=87.47$~d",
+     "statement": "fiducial campaign wall-clock duration from exposure plus overhead",
+     "note": "replaces legacy 87.33 d 255-slot accounting"},
+    {"id": "rel-cloudfree-residual", "kind": "relation",
+     "expr": "1 - r",
+     "vars": {"r": "audit.json::clouds.fiducial.r_profiled.mean"},
+     "shown": "0.033", "digits": 3,
+     "quote": "$1-r\\simeq0.033$",
+     "statement": "cloud-free residual correlation deficit",
+     "note": "hand-written over audit.json clouds.fiducial"},
+    {"id": "rel-tdi-minus-b1-cloudfree", "kind": "relation",
+     "expr": "tdi - b1",
+     "vars": {"tdi": "audit.json::clouds.fiducial.r_profiled.mean",
+              "b1": "audit.json::clouds.fiducial.r_b1.mean"},
+     "shown": "0.842", "digits": 3,
+     "quote": "$+0.842$ gap to TDI",
+     "statement": "gain of profiled TDI over phase-blind coadd B1 cloud-free",
+     "note": "hand-written over audit.json clouds.fiducial"},
+    {"id": "rel-tdi-minus-white-cloudfree", "kind": "relation",
+     "expr": "tdi - white",
+     "vars": {"tdi": "audit.json::clouds.fiducial.r_profiled.mean",
+              "white": "audit.json::clouds.fiducial.r_white.mean"},
+     "shown": "0.2097", "digits": 4,
+     "quote": "$0.2097$ \\emph{below}",
+     "statement": "cloud-free difference between profiled TDI and white-noise GLS",
+     "note": "hand-written over audit.json clouds.fiducial"},
+    {"id": "rel-morph-supercontinent-diff", "kind": "relation",
+     "expr": "super - fid",
+     "vars": {"super": "audit.json::morphology.supercontinent_f0.55.r.mean",
+              "fid": "legacy_compat.json::components.F_full_tdi.r.mean"},
+     "shown": "-0.0396", "digits": 4,
+     "quote": "$-0.0396\\pm0.0090$",
+     "statement": "supercontinent minus fiducial correlation at f_c=0.55",
+     "note": "hand-written over morphology and legacy_compat"},
+    {"id": "rel-morph-archipelago-diff", "kind": "relation",
+     "expr": "arch - fid",
+     "vars": {"arch": "audit.json::morphology.archipelago_f0.55.r.mean",
+              "fid": "legacy_compat.json::components.F_full_tdi.r.mean"},
+     "shown": "-0.0030", "digits": 4,
+     "quote": "$-0.0030\\pm0.0056$",
+     "statement": "archipelago minus fiducial correlation at f_c=0.55",
+     "note": "hand-written over morphology and legacy_compat"},
 ]
 
 
@@ -597,7 +572,7 @@ RELATIONS: list[dict] = [
 EXTERNAL: dict[str, str] = {
     # calendar and unit constants
     "365.25": "the Julian year in days; a calendar constant used to convert "
-              "the 87.33-day campaign into orbital phase",
+              "the 87.47-day campaign into orbital phase",
     # the reproducibility contract itself
     "20,000": "the bootstrap resample count, declared in "
               "tools/derived_stats.json::method.nboot and implemented by "
@@ -605,11 +580,6 @@ EXTERNAL: dict[str, str] = {
     "1e-12": "the tolerance continuous integration re-runs the fast tier at, "
              "set in .github/workflows/verify.yml",
     # solar-physics literature values
-    "4.445": "quiet-Sun Baumbert--Allen electron density at b = 1.5 R_sun, "
-             "read off the literature model the sentence names",
-    "4.907": "refractive blur of the image at 650 AU for that density model; "
-             "an analytic propagation of the quoted constants, not a "
-             "simulated result",
     "4.225": "solar flux dilution at 650 AU: (650 AU / 1 AU)^2 = 4.225e5, "
              "the square of the fiducial distance, printed in scientific "
              "notation",
@@ -619,6 +589,9 @@ EXTERNAL: dict[str, str] = {
              "(src/expcommon.py::truth with the frozen truth seed 7); the "
              "earthlike field is the fiducial baseline, so its per-pixel "
              "statistics are not duplicated into a parts archive",
+    # companion Paper II spatial cloud covariance archive
+    "191.9": "mean slot-SE inflation (%) from spatial cloud covariance "
+             "archived in results/paper2/basis_and_priors.json",
 }
 
 

@@ -176,18 +176,57 @@ def trim(dat):
                 covers=np.asarray(dat["covers"], np.float32))
 
 
-def fit(solver, F, dat, camp, sigma_cl, white=False, deflate=True, anchor=True):
+LAM_GRID_CV4 = np.logspace(-3, 5, 9)
+CORE_PRIMARY = "pupil_cell"
+
+
+def fit(solver, F, dat, camp, sigma_cl, white=False, deflate=True, anchor=True, lam=None):
     """Solve from a trimmed dataset; the float64 cast happens inside sglsim."""
     y = np.asarray(dat["y"], dtype=np.float64)
     sg = np.asarray(dat["sigma"], dtype=np.float64)
+    lam_use = LAM_GLS if lam is None else float(lam)
     if solver == "profiled":
-        return S.solve_gls_profiled(F, y, camp, sg, sigma_cl, TAU_DAYS, LAM_GLS,
+        return S.solve_gls_profiled(F, y, camp, sg, sigma_cl, TAU_DAYS, lam_use,
                                     get_LtL(), white=white, deflate=deflate,
                                     anchor=anchor)
     if solver == "deflate":
-        return S.solve_gls(F, y, camp, sg, sigma_cl, TAU_DAYS, LAM_GLS,
+        return S.solve_gls(F, y, camp, sg, sigma_cl, TAU_DAYS, lam_use,
                            get_LtL(), white=white, deflate=deflate)
     raise ValueError(solver)
+
+
+def fit_cv4_batch(F, camp, dats, sigma_cl, white=False, deflate=True, anchor=True, lam_grid=None):
+    """Batched truth-blind 4-fold pass-blocked CV4 over LAM_GRID_CV4 for all seeds sharing (F, camp, sigma_cl)."""
+    from scipy.linalg import cho_solve
+    from ext import extcommon as X
+    from ext.reg_parity import _batch_profiled_subset_passes
+    grid = LAM_GRID_CV4 if lam_grid is None else np.asarray(lam_grid, dtype=np.float64)
+    LtL = get_LtL()
+    all_p = np.arange(camp.mp)
+    nfolds = min(4, camp.mp)
+    folds = np.array_split(all_p, nfolds)
+    A_full, B_full, _ = _batch_profiled_subset_passes(
+        F, camp, dats, sigma_cl, TAU_DAYS, all_p, white=white, deflate=deflate, anchor=anchor, chunk_mb=400.0)
+    m = len(dats)
+    cv_scores = np.zeros((m, len(grid)), dtype=np.float64)
+    for va in folds:
+        tr = np.setdiff1d(all_p, va)
+        Atr, Btr, _ = _batch_profiled_subset_passes(
+            F, camp, dats, sigma_cl, TAU_DAYS, tr, white=white, deflate=deflate, anchor=anchor, chunk_mb=400.0)
+        Ava, Bva, Y2va = _batch_profiled_subset_passes(
+            F, camp, dats, sigma_cl, TAU_DAYS, va, white=white, deflate=deflate, anchor=anchor, chunk_mb=400.0)
+        fsp = X.SpectralNormalSolver(Atr, LtL)
+        for j, lam in enumerate(grid):
+            Xm = cho_solve(fsp._factor(float(lam)), Btr.T, check_finite=False).T
+            rss = Y2va - 2.0 * np.sum(Bva * Xm, axis=1) + np.sum(Xm * (Xm @ Ava), axis=1)
+            cv_scores[:, j] += np.maximum(rss, 0.0)
+    sp = X.SpectralNormalSolver(A_full, LtL)
+    s_list, lam_list = [], []
+    for i in range(m):
+        lam_best = float(grid[int(np.argmin(cv_scores[i]))])
+        s_list.append(sp.solve(B_full[i], lam_best))
+        lam_list.append(lam_best)
+    return s_list, lam_list
 
 
 def get_LtL():

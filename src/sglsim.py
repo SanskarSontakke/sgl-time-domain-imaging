@@ -163,7 +163,7 @@ class Campaign:
             t0 = np.cumsum(gaps) + np.arange(self.mp) * self.nbin * self.ts
         else:
             if self.mode == "wallclock":
-                budget = self.wall_target * 86400.0 - self.gap_total_s
+                budget = self.wall_target * 86400.0 - self.gap_total_s + self.overhead
                 self.ts = max(budget / (self.nbin * self.mp) - self.overhead, 0.0)
                 assert self.ts > 0, "wall_target too small for this (n, nsc, mp)"
             elif self.mode != "photons":
@@ -173,7 +173,7 @@ class Campaign:
             gaps[0] = 0.0
             if self.mp == 1:
                 gaps = np.zeros(1)
-            slot_t = (np.arange(self.nbin) + 0.5) * self.ts
+            slot_t = (np.arange(self.nbin) + 0.5) * self.ts + np.arange(self.nbin) * self.overhead
             t0 = np.cumsum(gaps) + np.arange(self.mp) * self.nbin * self.slot_wall
         self.bins_t = (t0[:, None] + slot_t[None, :]).ravel()
         self.bin_pix_all = np.tile(self.bin_pix, (self.mp, 1))
@@ -991,6 +991,9 @@ def solve_gls_profiled(F, y, camp, sigma, sigma_cl, tau_days, lam, LtL,
         b = b + qvec * (m_tot / S_tot)
     lam_eff = lam * np.trace(A) / np.trace(LtL)
     A = A + lam_eff * LtL
+    if lam == 0.0 and return_diag:
+        s = np.zeros(ns, dtype=np.float64)
+        return s, dict(lam_eff=lam_eff, A=A, b=b, eig=None, cond=np.inf)
     s = np.linalg.solve(A, b)
     if return_diag:
         return s, dict(lam_eff=lam_eff, A=A, b=b, eig=np.linalg.eigvalsh(A),

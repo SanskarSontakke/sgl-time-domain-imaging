@@ -25,14 +25,14 @@ Comprehensive pytest test suite covering the simulation pipeline, physics consta
 | `test_reg_parity.py` | Unit and archive contract tests for basis $\times$ blind-selector regularization parity (`GCV` vs `CV4`) | 3 |
 | `test_phase_identifiability.py` | Unit and archive contract tests for $SO(2)$ shift-invariance and matched-budget C3b/C3c comparison | 3 |
 | `test_claims_ledger.py` | Provenance of every number the manuscript prints: `tools/claims.py` harvests the printed decimals, `tools/derive_stats.py` reduces the shipped archives to deterministic statistics, and each claim must resolve to an archived value or to an arithmetic relation that is re-evaluated rather than remembered. Includes tamper proofs, so the gate cannot be satisfied by an empty ledger | 140 |
-| `test_cadence_law.py` | The cadence law derived from the per-seed checkpoints (`results/parts/cad_*.npz`, `cadctl_*.npz`) rather than read from a summary: seed-for-seed pairing, the 8 h and wall-clock dwell schedules, monotonicity and unanimity of every step, the saturating gain, the matched-revisit equivalence of the two arms -- and then the manuscript's own sentences, parsed out of `main.tex` and re-derived digit by digit with the tolerance set by the decimals it prints, and the rotational phase grid (168/288 degrees, 15-point and 5-point lattices) derived from the archived pass spacings rather than from $360^\circ/M_p$ | 18 |
+| `test_cadence_law.py` | The cadence law derived from the per-seed checkpoints (`results/parts/cad_*.npz`, `cadctl_*.npz`) rather than read from a summary: seed-for-seed pairing, the 8 h and wall-clock dwell schedules, monotonicity and unanimity of every step, the saturating gain, the matched-revisit equivalence of the two arms -- and then the manuscript's own sentences, parsed out of `main.tex` and re-derived digit by digit with the tolerance set by the decimals it prints, and the rotational phase grid (168/288 degrees, 15-point and 5-point lattices) derived from the archived pass spacings rather than from $360^\circ/M_p$ | 9 |
 | `test_manuscript_outline.py` | Structural audit of the document itself, from `main.aux`/`main.log` or from the tracked build record: chapter order and the documented spine, page monotonicity, float numbering, captions, citations and placement, equation numbers, unresolved references, log ceilings, PDF metadata, and the counts the README and the demo app claim, plus the diff between a freshly distilled build record and the tracked one | 92 |
 | `test_doc_numbers.py` | Documentation audit: every count the README, this file, Appendix D and the CI workflow state is re-measured from the tree -- pytest collection, an AST walk, `np.load` over `results/`, the ledger and the build record -- with tamper proofs for each claim family, the per-module table audited in both directions, and the workflow checked against its own ceiling, install-step cap, tier and mirror-order comments, where a mirror-order comment counts only if it is an executed ``run:`` step rather than prose | 120 |
 | `test_references.py` | Reference integrity against a curated table of the sources themselves: every entry stays findable (verified venue, first author matching the natbib label, a title where an arXiv-only entry has no venue), every ``quoted'' phrase is the source's own wording and cited within the same passage, and unsupported citation claims stay absent | 40 |
 | `test_reproduce_entrypoint.py` | `reproduce_all.py` CLI surface: stage registry (8 fast / 70 full), subcommand <-> module mapping, scratch isolation, baseline freeze/check, `--figures`/`--ext` plumbing, and the slow tier's read-only guard -- its cold-rebuild classification driven through the fixture itself, so a guard that cannot fire cannot be trusted | 54 |
 | `test_paper2.py` | Verification suite for companion Paper II (`results/paper2/*.{json,npz}`, `paper2/figures/*.pdf`, and `paper2/main.pdf` integrity) | 6 |
 
-**Total: 635 test functions, 888 collected checks** (866 in the default fast
+**Total: 629 test functions, 879 collected checks** (857 in the default fast
 tier, 22 marked `slow`).
 
 ## Running the Tests
@@ -43,7 +43,7 @@ tier, 22 marked `slow`).
 python3 -m pytest tests -q
 ```
 
-### Exclude slow tests (default CI tier; 866 of 888 checks)
+### Exclude slow tests (default CI tier; 857 of 879 checks)
 ```bash
 python3 -m pytest tests -q -m "not slow"
 ```
@@ -65,7 +65,7 @@ python3 -m pytest tests/test_constants.py -v
 
 ## Test Tiers
 
-**Fast (default)**: 866 checks. No simulation is re-run; every value is read
+**Fast (default)**: 857 checks. No simulation is re-run; every value is read
   from a shipped archive, `results/audit.json`, or the manuscript source, or --
   in `test_operator_identities.py` -- recomputed from `sglsim` directly, which is
   the only way to notice an operator that disagrees with the text describing it.
@@ -84,10 +84,10 @@ python3 -m pytest tests/test_constants.py -v
 
 Tests read from (but never write to):
 - `results/*.npz` (47 shipped archives, 17 of them `ext_*` extension archives)
-- `results/*.json` (25 headline files — all 17 `ext_*` archives ship an
+- `results/*.json` (26 headline files — all 17 `ext_*` archives ship an
   `npz`/`json` pair, plus `audit`, `precision`, `targets`, `kinematics`,
   `core_ablation`, `deflation_diag`, `kernel_convergence`, `uniform_disk`)
-- `results/parts/*.npz` (582 checkpoint files)
+- `results/parts/*.npz` (576 checkpoint files)
 - `results/cache/` (memoised forward operators and photon streams)
 - `paper/main.tex`
 - `paper/targets_table.tex`
@@ -99,7 +99,7 @@ Tests read from (but never write to):
 Measured on the four-core / 7 GB reference workstation with the memoised forward
 operators present under `results/cache/`:
 
-- **Fast tier** (`-m "not slow"`, 866 checks): ~5 s
+- **Fast tier** (`-m "not slow"`, 857 checks): ~5 s
 - **Slow tier** (`-m slow`, 22 checks): ~120 s
 - **Both tiers**: ~3 min
 

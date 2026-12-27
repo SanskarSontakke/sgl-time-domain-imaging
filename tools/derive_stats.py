@@ -209,9 +209,10 @@ def derive() -> dict:
     # (iii) the absolute cost of weather at fixed cadence, and (iv) the change of
     # that cost between the M_p=4 and M_p=8 configurations, per arm.
     for arm in ("photons", "wallclock"):
+        ncfg = 4 if arm == "wallclock" else 5
         gap = [scalar_parts(f"cadctl_{arm}_c{i}_cf", "pearson")
                - scalar_parts(f"cad_{arm}_c{i}", "profiled_pearson")
-               for i in range(5)]
+               for i in range(ncfg)]
         cost = stats.setdefault("cadence_cost", {})
         cost[f"{arm}_cf_minus_ou"] = [one_sample(g) for g in gap]
         cost[f"{arm}_widening_4_to_8"] = paired(gap[1], gap[0])
