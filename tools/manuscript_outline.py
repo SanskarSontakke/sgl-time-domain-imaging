@@ -93,7 +93,7 @@ DOCUMENTED = {
     "pages": 22,
     "figures": 11,
     "tables": 18,
-    "equations": 18,
+    "equations": 19,
     "bibitems": 28,
     "sections": 9,             # top-level headings before \appendix
     "numbered_sections": 8,    # ... of which LaTeX gave a number to

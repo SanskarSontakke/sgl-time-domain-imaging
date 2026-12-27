@@ -6,7 +6,8 @@
     "z_drift_90d_25auyr_au": 6.16,
     "z_drift_90d_32_5auyr_au": 8.008,
     "z_drift_87_47d_32_5auyr_au": 7.783,
-    "dimg_expansion_32_5auyr_pct": 0.614,
+    "dimg_expansion_32_5auyr_pct": 1.197,
+    "dimg_expansion_90d_32_5auyr_pct": 1.232,
     "phase_err_8_64s_deg": 0.036,
     "phase_err_1s_deg": 0.0042,
     "top_target": "Ross 128 b",
@@ -24,8 +25,10 @@
   "provenance": {
     "module": "ephemeris",
     "tier": "full",
-    "argv": [],
-    "generated_utc": "2026-12-25T16:32:09Z",
+    "argv": [
+      "--full"
+    ],
+    "generated_utc": "2026-12-27T15:49:20Z",
     "numpy": "2.5.3",
     "python": "3.12.16",
     "fiducial": {

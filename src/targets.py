@@ -361,6 +361,8 @@ if __name__ == "__main__":
     ax.plot(xf, yf, "^", color="#cc79a7", ms=7, mfc="none")
     ax.annotate("tau Cet e (refuted)", (xt, yt), textcoords="offset points", xytext=(4, 4),
                 fontsize=6.5, color="#029e73")
+    ax.annotate("tau Cet e focus", (xf, yf), textcoords="offset points", xytext=(4, -9),
+                fontsize=6.5, color="#994f88")
 
     lam = np.linspace(0, 2 * np.pi, 361)
     ra_e = np.arctan2(np.sin(lam) * np.cos(EPS), np.cos(lam))
@@ -371,8 +373,9 @@ if __name__ == "__main__":
 
     ax.plot([], [], "o", color="#0173b2", label="confirmed target planet")
     ax.plot([], [], "*", color="#d55e00", label="SGL focal direction (650 AU)")
-    ax.plot([], [], "s", color="#029e73", mfc="none", label="solar-type candidate")
-    ax.legend(loc="lower right", fontsize=6.5, frameon=False)
+    ax.plot([], [], "s", color="#029e73", mfc="none", label="solar-type candidate (refuted)")
+    ax.plot([], [], "^", color="#cc79a7", mfc="none", label="refuted target focal direction")
+    ax.legend(loc="lower right", fontsize=6.0, frameon=False)
     ax.grid(alpha=0.3, lw=0.4)
     ax.set_xticklabels(["14h", "16h", "18h", "20h", "22h", "0h", "2h", "4h", "6h",
                         "8h", "10h"], fontsize=7)

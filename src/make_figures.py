@@ -105,9 +105,9 @@ def fig1_model():
     ax.loglog(rho, kvals, "o", ms=2.5, color="#0173b2",
               label="grid kernel (normalized)")
     # K(0) = 1/c0 on this grid, so the reference line is the renormalised tail
-    # d/(4 c0 rho) of Eq. (1), not the unrenormalised d/(4 rho).
+    # d/(4 c0 rho) of Eq. (2), not the unrenormalised d/(4 rho).
     ax.loglog(rho, sgl.K[n, n] * S.DTEL / (4 * rho), "-", lw=1, color="0.3",
-              label=r"$d/(4c_0\rho)$, Eq. 1")
+              label=r"$d/(4c_0\rho)$, Eq. 2")
     ax.set_xlabel(r"image-plane separation $\rho$ [m]")
     ax.set_ylabel(r"$K(\rho)$")
     ax.set_title("(a) aperture-averaged SGL kernel")
@@ -174,7 +174,7 @@ def fig3_gallery():
              title="TDI, cloud-free\n$r$=%.3f, SSIM=%.3f" % (r, ss))
     r, _ = m(mi["b1"], fcl)
     show_map(axs[0, 2], d["map_b1_fc%d" % fcl],
-             title="B1 phase-blind coadd, cover $%.2f$\n$r$=%.3f" % (ccov, r))
+             title="B1 phase-blind coadd\ncover $%.2f$, $r$=%.3f" % (ccov, r))
     r, _ = m(mi["b2"], fcl)
     show_map(axs[1, 0], d["map_b2_fc%d" % fcl],
              title="B2 16-bin coadd\n$r$=%.3f" % r)
@@ -243,7 +243,7 @@ def fig5_cadence():
                       label=LBL[k])
                for k, (mk, c, ls, ms) in style.items()]
     handles += [Line2D([], [], marker="o", color="0.15", ls="", ms=4,
-                       label="arm A (8 h/pixel; 93.7 d at $M_p$=64)"),
+                       label="arm A (8 h/pixel; 93.9 d at $M_p$=64)"),
                 Line2D([], [], marker="o", color="0.65", ls="", ms=4,
                        label="arm B (90 d)")]
     ax.legend(handles=handles, frameon=False, fontsize=6.0, loc="upper left",
@@ -307,9 +307,10 @@ def fig6_robust():
     ax.set_xlabel("spin-ephemeris error [deg]")
     ax.set_ylabel(r"Pearson $r$")
     ax.set_title("(a) geometry tolerance (10 seeds)")
-    ax.set_ylim(0.0, 0.4)
+    ax.axhline(0.0, color="0.8", lw=0.6, ls=":")
+    ax.set_ylim(-0.14, 0.64)
     ax.set_xticks([0, 5, 15, 30, 60])
-    ax.legend(frameon=False, fontsize=6.8)
+    ax.legend(frameon=False, fontsize=6.4, loc="lower left")
 
     ax = axs[1]
     d = np.load(DATA / "profile_likelihood.npz")

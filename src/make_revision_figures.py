@@ -49,11 +49,15 @@ def make_fig_optical_kernel():
     ):
         vals = [d["grid_convergence"][str(n)][core]["K00_shipped"] for n in ns]
         axes[0].loglog(ns, vals, marker="o", ms=4, lw=1.3, color=col, ls=ls, label=lab)
+    axes[0].set_xticks(ns)
+    axes[0].set_xticklabels([str(n) for n in ns])
+    axes[0].xaxis.set_minor_locator(plt.NullLocator())
+    axes[0].xaxis.set_minor_formatter(plt.NullFormatter())
     axes[0].set_xlabel(r"Image grid size $n$")
     axes[0].set_ylabel(r"Normalized central weight $K_{00}$")
     axes[0].set_title("(a) Central-Cell Weight vs. Grid Size")
     axes[0].grid(True, which="both", alpha=0.25, lw=0.5)
-    axes[0].legend(frameon=False, fontsize=6.4)
+    axes[0].legend(frameon=False, fontsize=6.2, loc="upper right")
 
     # (b) Complexity ladder (fix vs GCV) across point, cellmean, aperture, pupil_cell
     cores = ["point", "cellmean", "aperture", "pupil_cell"]
@@ -68,10 +72,10 @@ def make_fig_optical_kernel():
     axes[1].set_xticks(x)
     axes[1].set_xticklabels(["point", "cellmean", "aperture", "pupil_cell"], fontsize=6.8)
     axes[1].set_ylabel(r"Pearson $r$")
-    axes[1].set_ylim(0, 1.08)
+    axes[1].set_ylim(0, 1.32)
     axes[1].set_title(r"(b) Complexity Ladder ($N_{\rm sub}=16$)")
     axes[1].grid(axis="y", alpha=0.25, lw=0.5)
-    axes[1].legend(frameon=False, fontsize=6.1, loc="upper right")
+    axes[1].legend(frameon=False, fontsize=5.8, loc="upper center", ncol=2, columnspacing=0.8)
 
     # (c) Cloudy Rung 4 (point vs pupil_cell, GCV)
     fcs = [0.25, 0.55, 0.70]
@@ -108,10 +112,11 @@ def make_fig_j2_caustic():
     axes[0].set_yticks(y_pos)
     axes[0].set_yticklabels(names, fontsize=7.0)
     axes[0].invert_yaxis()
+    axes[0].set_xlim(0, max(a2s) * 1.18)
     axes[0].set_xlabel(r"Astroid caustic scale $a_2 = 4\beta_2/\alpha$ (m)")
     axes[0].set_title(r"(a) Solar $J_2$ Caustic at 650 AU")
     axes[0].grid(axis="x", alpha=0.25, lw=0.5)
-    axes[0].legend(frameon=False, fontsize=6.5, loc="lower right")
+    axes[0].legend(frameon=False, fontsize=6.4, loc="upper right", bbox_to_anchor=(1.0, 0.98))
 
     for n_sw, col, mk in (("64", C_BLUE, "o"), ("128", C_ORANGE, "s")):
         sw = d["fj_sweep"][n_sw]
@@ -152,7 +157,7 @@ def make_fig_reg_parity():
     axes[0].plot(fcs, gcv_eq, ":x", color=C_ORANGE, lw=1.2, ms=5, label="Equirect. graph (i.i.d. GCV)")
     axes[0].set_xlabel(r"Cloud fraction $f_c$")
     axes[0].set_ylabel(r"Pearson $r$")
-    axes[0].set_title(r"(a) Matched Regularization Parity (\texttt{pupil\_cell})")
+    axes[0].set_title("(a) Matched Regularization Parity (pupil_cell)")
     axes[0].set_ylim(0, 1.02)
     axes[0].grid(alpha=0.25, lw=0.5)
     axes[0].legend(frameon=False, fontsize=5.9, loc="lower left")
@@ -211,8 +216,8 @@ def make_fig_phase_c3b():
         axes[1].bar(xf + (idx - 1.5) * w, vals, width=w, color=col, edgecolor="black", lw=0.5, label=lab)
     axes[1].set_xticks(xf)
     axes[1].set_xticklabels([f"$f_c={f:.2f}$" for f in fcs])
-    axes[1].set_ylabel(r"Pearson $r$ (matched 87.3 d)")
-    axes[1].set_title(r"(b) TDI vs. C3b-Style Coadd (87.3 d Photons)")
+    axes[1].set_ylabel(r"Pearson $r$ (matched 87.47 d)")
+    axes[1].set_title(r"(b) TDI vs. C3b-Style Coadd (87.47 d Photons)")
     axes[1].set_ylim(0, 1.0)
     axes[1].grid(axis="y", alpha=0.25, lw=0.5)
     axes[1].legend(frameon=False, fontsize=6.0)

@@ -1826,8 +1826,8 @@ def cmd_merge():
             neff_pf_rho1=(L["neff_pf_rho1"].tolist() if "neff_pf_rho1" in L.files else None),
             note=("N_eff = mp^2/(mp + 2 sum_k (mp-k) exp(-k dt/tau)) with dt the "
                   "FULL pass time between revisits of one raster position (image-plane "
-                  "fixed-longitude OU bound); neff_pf accounts for planetary rotation "
-                  "(P_rot=24h) and 6 deg/d advection in planet-fixed coordinates."))
+                  "fixed-longitude OU bound); neff_pf is the image-plane effective looks "
+                  "including planetary rotation (P_rot=24h) minus 6 deg/d zonal cloud advection."))
 
     # --- components ---------------------------------------------------
     comps = E.ABLATION_COMPONENTS

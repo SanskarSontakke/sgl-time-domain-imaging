@@ -78,8 +78,8 @@ weather is phase-locked to topography---a failure mode that revisits cannot
 average out. Across fixed-photon ($87.47$~d fiducial) and fixed-wall-clock
 ($90.00$~d) budgets, splitting 4 long dwells into 64 short revisits raises cloudy
 $r$ from $0.364$ to $0.519$ (an independent-looks effect saturating at
-$N_{\rm eff}=12.1$ in the image plane and $N_{\rm eff,pf}=56.9$ in the planet-fixed
-frame at $\tau_{\rm cloud}=4$~d). Finally, we verify photometric $\mathrm{SNR}_{\rm C}=43.16$
+fixed-longitude $N_{\rm eff}=12.1$ and reaching $N_{\rm eff,pf}=56.9$ with
+rotation-and-advection decorrelation at $\tau_{\rm cloud}=4$~d). Finally, we verify photometric $\mathrm{SNR}_{\rm C}=43.16$
 vs.\ $19.1$ parity, map requirements onto confirmed habitable-zone M-dwarf targets,
 and evaluate sailcraft, planar RTG, and swarm architectures.
 \\[2mm]
@@ -127,9 +127,8 @@ $Q_{\rm exo}=8.01\times10^4$~s$^{-1}$ and
 $Q_{\rm cor}=6.20\times10^9$~s$^{-1}$
 \citep{tt22mnras,tur26bench}; passing those two rates through
 Eq.~\ref{eq:noise} at $s=1$ gives a convolved-image
-signal-to-noise ratio $\mathrm{SNR_C}=43.2$ per 1800~s dwell, which is an
-arithmetic restatement of the rates rather than a benchmark either source
-reports. Megapixel-class static imaging within
+signal-to-noise ratio $\mathrm{SNR_C}=43.16$ per 1800~s dwell, matching the
+benchmark reported in \citet{tur26bench} (Section~\ref{sec:noise}). Megapixel-class static imaging within
 mission-compatible integration times follows \citep{toth21,tt22mnras},
 and independent analyses of ring-based approaches
 \citep{mm22} sharpened the role of coronal statistics in these budgets.
@@ -156,7 +155,7 @@ propagate structured error terms rather than treat all residuals as
 white. In short: the time-domain inverse problem is
 the gate through which SGL imaging must pass, and none of the works cited above
 reports a rotating-planet reconstruction at Earth-like cloud cover with a fidelity
-that would support surface mapping. We emphasize that the present pipeline also does not achieve high fidelity at Earth-like cloud cover ($r = 0.249 \pm 0.010$ at $71\%$ cover under single-campaign budgets in our adopted scalar-photometry raster architecture). In \citet{tur26bench}, the cloud-mitigated \texttt{C3b}/\texttt{C3c} benchmarks assume $M_p=16$ registered visits per rotational phase bin at full per-visit photon statistics ($t_{\rm samp}=1800$~s per image-plane sample in each visit, corresponding to $14.95$~yr for a single spacecraft or $341$~d for $N_{\rm sc}=16$ before overhead), rather than dividing one $87.3$-day campaign across visits. Section~\ref{sec:robust} adds a matched-$87.3$-day comparison across $f_c\in\{0.25,0.50,0.70\}$ alongside that budget distinction. Both this paper and \citet{tur26bench} adopt a scalar, aperture-averaged measurement model, which is what makes the comparison worth stating rather than assuming. Our results are strictly scoped to the single-pixel photometric raster-scan model.
+that would support surface mapping. We emphasize that the present pipeline also does not achieve high fidelity at Earth-like cloud cover ($r = 0.3978 \pm 0.0347$ at $71.0\%$ cover under single-campaign budgets in our adopted scalar-photometry raster architecture). In \citet{tur26bench}, the cloud-mitigated \texttt{C3b}/\texttt{C3c} benchmarks assume $M_p=16$ registered visits per rotational phase bin at full per-visit photon statistics ($t_{\rm samp}=1800$~s per image-plane sample in each visit, corresponding to $14.95$~yr for a single spacecraft or $341$~d for $N_{\rm sc}=16$ before overhead), rather than dividing one $87.47$-day campaign across visits. Section~\ref{sec:proflike} adds a matched-$87.47$-day comparison across $f_c\in\{0.25,0.50,0.70\}$ alongside that budget distinction. Both this paper and \citet{tur26bench} adopt a scalar, aperture-averaged measurement model, which is what makes the comparison worth stating rather than assuming. Our results are strictly scoped to the single-pixel photometric raster-scan model.
 
 This paper attacks that gate directly, with six specific contributions, listed
 in the order the sections present them.
@@ -195,7 +194,7 @@ initial phase. We broaden the robustness tests to non-stationary latitudinal
 cloud banding, multi-timescale weather, per-pass independent weather,
 surface-coupled clouds, and a full $5\times5$ grid of affine cloud-climatology
 errors. Crucially, we identify surface--cloud coupling as a major failure mode
-($\Delta r = -0.198$, reducing $r$ to $0.144$) that cannot be bought off by
+($\Delta r = -0.276$, reducing $r$ to $0.2491\pm0.0242$) that cannot be bought off by
 cadence, and we state explicitly which metrics are blind to which errors ($r$
 is exactly affine invariant; bias, RMSE and contrast are not).
 Sixth (Section~\ref{sec:mission}), we translate the cadence requirements into
@@ -237,7 +236,7 @@ $1/\rho$, every sample mixes light from the entire disk---the property
 that couples the temporal variability of any part of the planet into
 every measurement.
 
-\emph{Central-cell discretization and physical pupil--cell integration.} On a discrete cell of pitch $\Delta_{\rm img}=20.913$~m with aperture $d=1$~m, the exact cell-mean integral of $d/(4\rho)$ is $K_{00,\rm cellmean}=(d/\Delta_{\rm img})\ln(1+\sqrt{2})\simeq0.042144$ (verified to relative error $2.22\times10^{-16}$ by polar Duffy quadrature; the legacy $24\times24$ midpoint check carried a $1.922\%$ error). Setting $h(0)\equiv1$ evaluates the singular core at a single sub-pixel point, spiking the shipped central weight at $n=64$ by $17\times$ above the physically integrated circular-pupil + source-cell kernel \texttt{pupil\_cell} ($K_{00}=0.3255$ vs.\ $0.0191$; MTF at half-Nyquist $0.1580$ vs.\ $0.0081$). Our four-rung ladder study (\texttt{src/ext/optical\_kernel\_study.py}, $N_{\rm sub}=16$, $n=10$ paired seeds; Fig.~\ref{fig:okstudy}) separates under-regularization from genuine physics. For rotating cloud-free planets, the previously reported drop from $0.98$ to $0.76$ (and $0.6289\pm0.0038$ at $N_{\rm sub}=16$, $\lambda=3\times10^{-3}$) is $\sim94\%$ frozen-$\lambda$ under-regularization: under exact truth-blind GCV, \texttt{pupil\_cell} achieves $r=0.9590\pm0.0015$ ($\mathrm{SSIM}=0.7610$, $\lambda_{\rm med}=0.316$) vs.\ $0.9819\pm0.0001$ for \texttt{point} ($\lambda_{\rm med}=0.01$, $\Delta r=-0.0229$), while inverting \texttt{pupil\_cell} data with the unphysical \texttt{point} kernel still fails ($r=0.6834$ fixed, $0.7509$ GCV). Under stochastic clouds in scalar single-band equirectangular GLS, however, the broader $1/\rho$ tail genuinely amplifies disk-wide cloud clutter: at $f_c=0.25,0.55,0.70$, GCV-selected correlation falls from $0.6689,0.4078,0.2989$ (\texttt{point}) to $0.3113,0.1607,0.1184$ (\texttt{pupil\_cell}) --- a penalty that disappears under pass-blocked CV4 (Section~\ref{sec:lamsens}, where \texttt{pupil\_cell} reaches $0.5073$ \texttt{eq} / $0.5119$ $Y_{\ell m}$ vs.\ $0.5137$ for \texttt{point} at $f_c=0.55$). We retain \texttt{point} + frozen $\lambda=3\times10^{-3}$ in \texttt{results/legacy\_compat.json} for compatibility with \citet{tur26bench} and adopt \texttt{pupil\_cell} with truth-blind pass-blocked CV4 as the unified primary spine across Sections~\ref{sec:results}--\ref{sec:lamsens} and Paper~II.
+\emph{Central-cell discretization and physical pupil--cell integration.} On a discrete cell of pitch $\Delta_{\rm img}=20.913$~m with aperture $d=1$~m, the exact cell-mean integral of $d/(4\rho)$ is $K_{00,\rm cellmean}=(d/\Delta_{\rm img})\ln(1+\sqrt{2})\simeq0.042144$ (verified to relative error $2.22\times10^{-16}$ by polar Duffy quadrature; the legacy $24\times24$ midpoint check carried a $1.922\%$ error). Setting $h(0)\equiv1$ evaluates the singular core at a single sub-pixel point, spiking the shipped central weight at $n=64$ by $17\times$ above the physically integrated circular-pupil + source-cell kernel \texttt{pupil\_cell} ($K_{00}=0.3255$ vs.\ $0.0191$; MTF at half-Nyquist $0.1580$ vs.\ $0.0081$). Our four-rung ladder study (\texttt{src/ext/optical\_kernel\_study.py}, $N_{\rm sub}=16$, $n=10$ paired seeds; Fig.~\ref{fig:okstudy}) separates under-regularization from genuine physics. For rotating cloud-free planets, the previously reported drop from $0.98$ to $0.76$ (and $0.6289\pm0.0038$ at $N_{\rm sub}=16$, $\lambda=3\times10^{-3}$) is $\sim94\%$ frozen-$\lambda$ under-regularization: under exact truth-blind GCV, \texttt{pupil\_cell} achieves $r=0.9590\pm0.0015$ ($\mathrm{SSIM}=0.7610$, $\lambda_{\rm med}=0.316$) vs.\ $0.9819\pm0.0001$ for \texttt{point} ($\lambda_{\rm med}=0.01$, $\Delta r=-0.0229$), while inverting \texttt{pupil\_cell} data with the unphysical \texttt{point} kernel still fails ($r=0.6834$ fixed, $0.7509$ GCV). Under stochastic clouds in scalar single-band equirectangular GLS, however, the broader $1/\rho$ tail genuinely amplifies disk-wide cloud clutter: at $f_c=0.25,0.55,0.70$, GCV-selected correlation falls from $0.6689,0.4078,0.2989$ (\texttt{point}) to $0.3113,0.1607,0.1184$ (\texttt{pupil\_cell}) --- a penalty that disappears under pass-blocked CV4 (Section~\ref{sec:lamsens}, where \texttt{pupil\_cell} reaches $0.5073$ \texttt{eq} / $0.5119$ $Y_{\ell m}$ vs.\ $0.5137$ for \texttt{point} at $f_c=0.55$ on a finer 13-point $\lambda$ grid; the primary spine uses a 9-point decade grid $\lambda\in\{10^{-3},10^{-2},\dots,10^{5}\}$, giving $0.5252$ at $f_c=0.55$ because 8/10 seeds select $10^4$ rather than $2.15\times10^4$). We retain \texttt{point} + frozen $\lambda=3\times10^{-3}$ in \texttt{results/legacy\_compat.json} for compatibility with \citet{tur26bench} and explicitly label any secondary diagnostic retained on that legacy reference below; \texttt{pupil\_cell} with truth-blind pass-blocked CV4 is the unified primary spine across Sections~\ref{sec:clouds}, \ref{sec:ablation}, \ref{sec:cadence}--\ref{sec:cadctl}, \ref{sec:geom}, \ref{sec:climrobust}, and \ref{sec:sys}, as well as Paper~II.
 
 \begin{figure*}[t]
 \centering
@@ -423,7 +422,7 @@ auditable ledger instead of a random draw: the fiducial campaign charges
 $T_{\rm oh}=45$~s per dwell (30~s translation slew, 10~s pointing settling,
 5~s inter-spacecraft metrology) and no additional random gap.
 
-\emph{Raster kinematics and continuous-scan vs.\ stop-and-dwell.} We explicitly distinguish stop-and-dwell stepping from continuous-scan rastering. If each step of pitch $\Delta_{\rm img} = 20.913$~m is executed as a rest-to-rest stop-and-dwell translation within the nominal 30~s translation budget, kinematics imposes a strict impulse lower bound: achieving displacement $\Delta$ in time $\Delta t$ with a symmetric bang-bang thrust profile requires peak velocity $v_{\rm max} = 2\Delta/\Delta t \simeq 1.394$~m\,s$^{-1}$ and a total velocity increment of $\Delta v_{\rm hop} = 2 v_{\rm max} \simeq 2.788$~m\,s$^{-1}$ per hop. Each spacecraft therefore steps between consecutive dwell slots
+\emph{Raster kinematics and continuous-scan vs.\ stop-and-dwell.} We explicitly distinguish stop-and-dwell stepping from continuous-scan rastering. If each step of pitch $\Delta_{\rm img} = 20.913$~m is executed as a rest-to-rest stop-and-dwell translation within the nominal 30~s translation budget, kinematics imposes a strict impulsive lower bound of $\Delta v\ge 2\Delta/\Delta t \simeq 1.394$~m\,s$^{-1}$ per hop (coast at peak speed $v_{\rm max}=2\Delta/\Delta t$, start and stop); a symmetric bang-bang constant-thrust profile requires twice that velocity increment, $\Delta v_{\rm hop} = 2 v_{\rm max} = 4\Delta/\Delta t \simeq 2.788$~m\,s$^{-1}$ per hop (matching Section~\ref{sec:sail}). Each spacecraft therefore steps between consecutive dwell slots
 $M_p\times(256-1)=16\times255=4{,}080$ times over the 16 passes, so the cumulative impulsive $\Delta v$ would reach $\approx 11.38$~km\,s$^{-1}$ per spacecraft before inter-pass repositions, an expenditure infeasible for sub-kilogram sailcraft or small exploration probes without continuous low-thrust propulsion. Accordingly, we treat these raster positions as idealized prescribed samples along the trajectory. Operationally, SGL formations would execute continuous-scan raster tracks or smooth drifting orbits through the image cylinder with continuous exposure integration, where transverse actuation is minimized to gentle station-keeping rather than discrete stop-and-dwell maneuvers. The discrete dwell times and overheads charged here serve as an explicit photometric and temporal resource ledger, not a verified closed-loop guidance and control trajectory.
 
 \subsection{Resource conventions: two mutually exclusive ledgers}
@@ -510,7 +509,7 @@ The error $\varepsilon_k$ contains coronal shot noise and cloud fluctuations.
 \hat{\mathbf{s}}=\frac{\hat{\mathbf{m}}-f_cA_{\rm cl}\,\mathbf{1}}{1-f_c}\,.
 \label{eq:debias}
 \end{equation}
-Crucially, this debiasing is evaluated using the \emph{specified} nominal cover parameter $f_c$ (e.g., $0.55$ or $0.70$) and nominal cloud albedo $A_{\rm cl}=0.65$. Because thresholded Gaussian random fields produce slightly offset \emph{realized} mean covers ($0.558$ and $0.710$), an operational cover mismatch of $\Delta f_c \approx 0.008$--$0.010$ is naturally present. This minor mis-registration induces small residual albedo biases in the retrieved maps (on the order of $10^{-3}$ to $10^{-2}$), including the cloud-free baseline bias of $-0.0006\pm0.0006$ (Table~\ref{tab:clouds}).
+Crucially, this debiasing is evaluated using the \emph{specified} nominal cover parameter $f_c$ (e.g., $0.55$ or $0.70$) and nominal cloud albedo $A_{\rm cl}=0.65$. Because thresholded Gaussian random fields produce slightly offset \emph{realized} mean covers ($0.558$ and $0.710$), an operational cover mismatch of $\Delta f_c \approx 0.008$--$0.010$ is naturally present. This minor mis-registration induces small residual albedo biases in the retrieved maps (on the order of $10^{-3}$ to $10^{-2}$), including the cloud-free baseline bias of $+0.0105\pm0.0012$ (Table~\ref{tab:clouds}).
 
 TDI solves the regularized generalized least-squares problem:
 \begin{equation}
@@ -544,12 +543,16 @@ the same factor and leaves the solution bit-identical, as verified directly on
 the solver. The cloud-amplitude sweep of Section~\ref{sec:wxsens} is \emph{not}
 that direction: it scales only $\sigma_{\rm cl}^2$ and leaves
 $\mathrm{diag}(\sigma_i^2)$ alone, which changes the shape of $\mathsf{C}$ and
-lets the solution move. By Sherman--Morrison on each block $\mathsf{C}_p =
-\sigma_{\rm cl}^2 \mathsf{R}_p + \mathrm{diag}(\sigma_i^2)$ (where $\mathsf{R}_p$
-is dominated by its nearly constant slot-mean mode $\mathbf{1}\mathbf{1}^{\sf T}$
-for $\tau_c\sim4$~d), exact slot-mean profiling projects out that leading mode,
-leaving the residual block dominated by $\sigma_i^2$ and making the estimator
-nearly invariant ($2.6\times10^{-4}$) to $\sigma_{\rm cl}$ across $0.25\times$--$16\times$.
+lets the solution move. Across the $0.25\times$--$16\times$ sweep of
+$\sigma_{\rm cl}=0.438$ (vs.\ $\sigma_i=0.0232$), the photon-to-cloud variance
+ratio satisfies $(\sigma_i/\sigma_{\rm cl})^2\in[2\times10^{-5},\,0.044]$, so
+each pixel block satisfies $\mathsf{C}_p=\sigma_{\rm cl}^2\mathsf{R}_p+\mathrm{diag}(\sigma_i^2)\approx\sigma_{\rm cl}^2\mathsf{R}_p$
+(note that at lag-1 correlation $\rho_1=0.255$, $\mathsf{R}_p$ is well-conditioned
+with eigenvalues in $[0.59,1.68]$, not rank-1). Scaling $\sigma_{\rm cl}$
+therefore rescales $\mathsf{C}$ nearly uniformly, which cancels out of the
+normal equations by the degree-$-1$ homogeneity of $\lambda_{\rm eff}$ up to
+$\mathcal{O}(\sigma_i^2/\sigma_{\rm cl}^2)$, accounting for the observed
+$2.6\times10^{-4}$ invariance.
 $\mathsf{C}$ is the working covariance, block diagonal over image-plane
 pixels: the $M_p$ samples of pixel $p$ (one per pass, at the same raster
 position) are correlated by the OU cloud field,
@@ -768,9 +771,9 @@ The bin count of B2 is not a free parameter and we fix it explicitly.
 A pass visits a given image-plane pixel once, and consecutive dwell slots are
 $t_s=1800$~s apart, i.e.\ $1/48$ of the rotation period: there are 48 distinct
 sample phases per rotation. Coadding into only 8 phase bins averages over
-$45^\circ$ of longitude, and on ideal cloud-free noiseless data that baseline
-collapses to $r=0.07$ for reasons that have nothing to do with time-domain
-inversion; $r=0.94$ is obtained at 16 bins, which is the best-tuned compromise
+$45^\circ$ of longitude, and on cloud-free data that baseline
+collapses to $r=-0.0191$ on \texttt{pupil\_cell} ($0.07$ on the legacy
+\texttt{point} kernel); $r=0.6589$ ($0.94$ legacy) is obtained at 16 bins, which is the best-tuned compromise
 between rotational smear and the number of samples per bin ($M_p=16$ passes here, providing 48 sample phases per rotation). All B1/B2 numbers quoted below use $n_{\rm bins}=16$ for B2 and the
 same Wiener regularization $K_w=3\times10^{-3}$; the naive 8-bin variant is
 reported in Table~\ref{tab:clouds} only to quantify the artifact, so that the
@@ -791,7 +794,7 @@ the weather is retained, whose 40-member ensemble limits attainable $p$ to
 $1/(N_{\rm null}+1)=0.024$.
 Finally, SSIM and the land--ocean contrast ratio are computed on the
 coarse $36\times72$ reconstruction grid with the same latitude mask as $r$, and
-the harmonic decomposition of Section~\ref{sec:clouds} uses real spherical
+the harmonic decomposition of Section~\ref{sec:res} uses real spherical
 harmonics with $\cos\vartheta$ quadrature weights, not a 2D FFT on an
 equirectangular array (which is not a spherical-harmonic decomposition: the
 grid cells are not equal-area and the azimuthal sampling is aliased at high
@@ -823,35 +826,40 @@ Registering the coadds into $16$ rotational phase bins (B2) recovers
 $r=0.6589\pm0.0005$, with a $+0.040$ albedo bias and a contrast
 ratio of $0.695$: binning averages within each $22.5^{\circ}$ phase window
 and flattens the map. (iii) A white-noise GLS fit with the same time-dependent
-operator reaches $r=0.7576\pm0.0029$, i.e.\ $0.2097$ \emph{below} the profiled
-estimator (paired difference $+0.2097\pm0.0028$, 10/10 seeds in favor of profiling,
-$t=75.3$, $p_t=6.5\times10^{-14}$).
+operator reaches $r=0.7576\pm0.0029$ at frozen $\lambda=3\times10^{-3}$, i.e.\ $0.2097$ \emph{below} the \texttt{CV4} TDI
+estimator (paired difference $+0.2097\pm0.0028$, 10/10 seeds,
+$t=75.3$, $p_t=6.5\times10^{-14}$). Because $f_c=0$ has no cloud offsets
+($\alpha=0$), this $+0.2097$ gap comes from adaptive \texttt{CV4} regularization
+versus under-regularized frozen $\lambda=3\times10^{-3}$ on \texttt{pupil\_cell},
+not from slot-mean profiling (under matched $\lambda$ in
+\texttt{legacy\_compat.json}, B3 slightly beats profiled TDI: $0.9802$ vs.\ $0.9786$).
 
 Finally, we evaluate a static ideal-data control with the planet \emph{frozen}: the same $64\times64$ raster, the
 same $16$ revisits and the same $1800$~s dwell --- so every raster position
 receives exactly the same $8$~h of integration and there is no weather --- but
 all passes see one identical pose, so there is no rotational smearing to model
-and no longitudinal phase coverage to solve. Scored on the same seeds using the B3 white-noise GLS estimator
-(archive \texttt{static\_reference.npz}), this frozen configuration
+and no longitudinal phase coverage to solve. Scored on the same seeds using the
+legacy \texttt{point}-kernel B3 white-noise GLS estimator at frozen $\lambda=3\times10^{-3}$
+(archive \texttt{static\_reference.npz}; \emph{legacy compatibility control}), this frozen configuration
 yields $r=0.4074\pm0.0254$ (standard deviation across seeds
 $0.0804$, per-seed range $0.284$--$0.523$), $\mathrm{SSIM}=0.3604$, and normalized
 RMSE $0.4299$.
 
-Measured against the rotating cloud-free headline ($r=0.9673\pm0.0003$), rotation provides a paired advantage of
-$\Delta r = +0.5599\pm0.0256$ ($t=21.9$, $p_t=4.1\times10^{-9}$, 10/10 seeds; against the B3 white-noise rotating arm of $0.7576$, the paired gain is $+0.3502\pm0.0269$). The rotating cloudy campaign falls \emph{below} the frozen control: a paired loss of $\Delta r = -0.4421\pm0.0232$ ($t=-19.1$, $p_t=1.4\times10^{-8}$, 10/10 seeds) relative to the rotating cloud-free baseline (and $-0.2325\pm0.0235$ relative to the B3 rotating arm). The physical mechanism is operator conditioning rather than information loss: with the planet frozen,
+Measured against the rotating cloud-free headline ($r=0.9673\pm0.0003$), rotation provides a nominal advantage of
+$\Delta r = +0.5599\pm0.0256$ ($t=21.9$, $p_t=4.1\times10^{-9}$, 10/10 seeds; on the matched legacy \texttt{point} operator, $+0.5728\pm0.0254$ vs.\ B3 rotating $0.9802$). On the primary \texttt{pupil\_cell} + \texttt{CV4} spine, the rotating cloudy campaign ($r=0.5252\pm0.0232$) sits $+0.1178$ \emph{above} that legacy frozen control ($0.4074$); only on the legacy \texttt{point} + frozen-$\lambda$ reference ($r=0.3422$, \texttt{legacy\_compat.json}) does it fall below $0.4074$ (paired loss relative to the rotating cloud-free baseline is $\Delta r = -0.4421\pm0.0232$, $t=-19.1$, $p_t=1.4\times10^{-8}$, 10/10 seeds). The physical mechanism is operator conditioning rather than information loss: with the planet frozen,
 the $16$ passes of each raster position produce identical rows in
-$\mathsf{F}$, so the static design lacks the longitudinal rank diversity that rotation naturally provides, leaving the reconstruction heavily reliant on the regularizer. A frozen planet is thus not an easier inverse problem, but a degenerate one; planetary rotation is structurally advantageous, and the $\approx0.442$ drop in fidelity is driven by stochastic weather.
+$\mathsf{F}$, so the static design lacks the longitudinal rank diversity that rotation naturally provides, leaving the reconstruction heavily reliant on the regularizer. A frozen planet is thus not an easier inverse problem, but a degenerate one; planetary rotation is structurally advantageous, and the $\approx0.442$ drop in fidelity from cloud-free to cloudy is driven by stochastic weather.
 
-With no weather present, the high fidelity ($r=0.9673$) is delivered by the time-registered forward operator and anchored nuisance profiling. Scale-dependent correlation $r(\ell)$ (Section~\ref{sec:res}) keeps its five-point running mean above $0.99$ at every archived degree through $\ell=20$, the single degree $\ell=17$ being the only one whose unsmoothed value dips to $0.987$, confirming that no rotational band is lost inside or just past the $\ell\approx18$ grid ceiling; the residual $1-r\simeq0.033$ arises from finite aperture and regularization. Rotation is therefore tractable under characterized spin geometry, and the imaging error budget is overwhelmingly dominated by weather.
+With no weather present, the high fidelity ($r=0.9673$) is delivered by the time-registered forward operator and adaptive \texttt{CV4} regularization. Scale-dependent correlation $r(\ell)$ (Section~\ref{sec:res}, evaluated on the legacy \texttt{point} compatibility reference) keeps its five-point running mean above $0.99$ at every archived degree through $\ell=20$, the single degree $\ell=17$ being the only one whose unsmoothed value dips to $0.987$, confirming that no rotational band is lost inside or just past the $\ell\approx18$ grid ceiling; the residual $1-r\simeq0.033$ arises from finite aperture and regularization. Rotation is therefore tractable under characterized spin geometry, and the imaging error budget is overwhelmingly dominated by weather.
 
 \begin{figure*}[t]
 \centering
 \includegraphics[width=0.82\textwidth]{figures/fig_gallery.pdf}
 \caption{Reconstruction gallery for the fiducial 87.47-day campaign
-($n=64$, $M_p=16$, $t_s=1800$~s, 16-node exposure quadrature, \texttt{pupil\_cell} + \texttt{CV4}).
+($n=64$, $M_p=16$, $t_s=1800$~s, 16-node exposure quadrature, \texttt{pupil\_cell} + \texttt{CV4}; B1/B2/B3 at frozen $\lambda=3\times10^{-3}$).
 Top: truth surface albedo; TDI reconstruction of the rotating cloud-free planet
 ($r=0.967$, $\mathrm{SSIM}=0.805$); phase-blind coadd (B1) at realized cover
-$0.56$, which is essentially featureless ($r=0.095$). Bottom, all at realized
+$0.56$, which is essentially featureless ($r=0.067$). Bottom, all at realized
 cover $\simeq0.56$: $16$-bin phase-binned coadd (B2), white-noise GLS (B3), and
 TDI. The gross continental dichotomy is recovered, but fine features are erased
 by weather.}
@@ -940,6 +948,7 @@ phase-binned (B2) and white-noise GLS (B3) across every cloud cover.}
 
 \subsection{Effective spatial resolution and the land--ocean test}
 \label{sec:res}
+\emph{[Legacy \texttt{point} + frozen-$\lambda=3\times10^{-3}$ compatibility diagnostic.]} The spectral-resolution, $d'$, and latitude-band archives in this subsection and Table~\ref{tab:lat} (\texttt{spatial\_resolution.npz}, \texttt{latband.npz}) are retained on the legacy \texttt{point} + frozen-$\lambda=3\times10^{-3}$ reference for direct comparability with \citet{tur26bench} (for \texttt{pupil\_cell} + \texttt{CV4} band-resolved $r(\ell)$, see Fig.~\ref{fig:regparity}b).
 Scale-dependent correlation. Decomposing the maps in real spherical harmonics
 with $\cos\vartheta$ quadrature weights over degrees $\ell\in[1,20]$
 (Fig.~\ref{fig:robust}c) gives, over 10 seeds:
@@ -999,8 +1008,7 @@ $\Vert F_{:,i}\Vert^{2}$, which is the information the operator delivers there.
 
 \begin{table}[t]
 \centering
-\caption{Latitude- and illumination-resolved quality for the fiducial
-campaigns (10 seeds, $\pm1$~SE). ``Dayside'' is the campaign-mean Lambert
+\caption{Latitude- and illumination-resolved quality for the legacy \texttt{point} + frozen-$\lambda=3\times10^{-3}$ compatibility campaigns (10 seeds, $\pm1$~SE). ``Dayside'' is the campaign-mean Lambert
 factor over the band's disk pixels; ``col.\ energy'' is the campaign-mean column
 energy $\Vert F_{:,i}\Vert^{2}$ of the operator; ``raster pix'' counts image-plane cells attributed to the band, not surface cells: the six bands sum to more than the whole $2592$-cell surface grid, so they cannot be cells of it. ``dead'' is the fraction of the band's $432$ grid cells whose column energy is below $10^{-3}$ of the maximum;
 ``gain'' is $\mathrm{sd}(\text{recon})/\mathrm{sd}(\text{truth})$ in the band,
@@ -1060,9 +1068,9 @@ $\le0.005$ cloud-free --- so the latitude dependence is a dependence of
 $r$ as a coverage diagnostic and explicitly not as a claim of polar imaging.
 \subsection{Observable-level detectability}
 \label{sec:roc}
-Pearson $r$ answers ``how much of the map is right'', which is not the question a
+\emph{[Legacy \texttt{point} + frozen-$\lambda=3\times10^{-3}$ compatibility diagnostic.]} Pearson $r$ answers ``how much of the map is right'', which is not the question a
 reader of a detection result asks. Section~\ref{sec:nulls} therefore scores the
-same reconstructions with a detection statistic and its nulls
+legacy \texttt{point} + frozen-$\lambda=3\times10^{-3}$ reconstructions with a detection statistic and its nulls
 ({\tt results/ext\_observable\_roc.npz}, ten seeds, all quantities on
 $|{\rm lat}|\le60^\circ$).
 
@@ -1073,11 +1081,11 @@ $1.012\pm0.027$ at $40\%$, $0.732\pm0.026$ at $55\%$, and $0.520\pm0.030$ at
 $70\%$. The statistic is still above unity at $40\%$ and crosses between $40\%$ and $55\%$ cover, i.e.\ the
 planet is still \emph{detectably} continental at roughly twice the cloud
 fraction at which the correlation coefficient has already lost two thirds of its
-value. The two estimators are indistinguishable along this whole curve
+value. The two legacy estimators are indistinguishable along this whole curve
 ($d'=0.73211$ profiled against $0.73195$ deflate at the fiducial cover: a
-$1.6\times10^{-4}$ difference against a seed scatter of $0.026$), which is the
-observable-level version of Section~\ref{sec:ablation}: profiling buys fidelity
-of the map, not detectability of the dichotomy.
+$1.6\times10^{-4}$ difference against a seed scatter of $0.026$), confirming at
+fixed $\lambda=3\times10^{-3}$ that exact profiling versus approximate deflation
+does not alter dichotomy detectability.
 
 \textbf{Against the nulls.} The $40$-member cloud-only physical null has mean
 $0.0013$, standard deviation $0.0900$, $95^{\rm th}$ percentile $0.1138$ and
@@ -1168,7 +1176,7 @@ member-to-member scatter $2.8\times10^{-4}$, and its sign agrees across
 geographies in $3$ of $5$ cloudy maps but $5$ of $5$ cloud-free ones. The
 profiling-versus-deflation comparison is thus a null result under a geography
 change --- consistent with the $1.6\times10^{-4}$ difference of
-Section~\ref{sec:roc} and the $0.83\%$ map-space difference of Section~\ref{sec:ablation} --- and the defensible claim is the equivalence, not
+Section~\ref{sec:roc} on the legacy \texttt{point} reference --- and the defensible claim is the equivalence, not
 the ordering. What the ensemble does bound is the size of the geography effect
 itself, and it also exposes a limit of the test: every member is the fiducial
 campaign, so the ensemble says how the \emph{level} of recovery moves between
@@ -1199,12 +1207,12 @@ fixed; Row~F adds truth-blind \texttt{CV4} regularization.}
 \toprule
 Configuration & Pearson $r$ & SSIM & NRMSE\\
 \midrule
-A: white, no slot handling ($\lambda=3\times10^{-3}$)   & $0.0477\pm0.0055$ & $0.0014\pm0.0002$ & ---\\
-B: OU whitened, no slot handling ($\lambda=3\times10^{-3}$) & $0.0477\pm0.0048$ & $0.0013\pm0.0002$ & ---\\
-C: approximate deflation, OU ($\lambda=3\times10^{-3}$) & $0.0977\pm0.0043$ & $0.0075\pm0.0007$ & ---\\
-D: exact profiling, white, anchored ($\lambda=3\times10^{-3}$) & $0.1014\pm0.0047$ & $0.0088\pm0.0008$ & ---\\
-E: exact profiling, white, free ($\lambda=3\times10^{-3}$) & $0.0978\pm0.0046$ & $0.0081\pm0.0007$ & ---\\
-F: full TDI (exact profiling + OU + CV4) & $0.5252\pm0.0232$ & $0.2667\pm0.0140$ & ---\\
+A: white, no slot handling ($\lambda=3\times10^{-3}$)   & $0.0477\pm0.0055$ & $0.0014\pm0.0002$ & $6.2539\pm0.1066$\\
+B: OU whitened, no slot handling ($\lambda=3\times10^{-3}$) & $0.0477\pm0.0048$ & $0.0013\pm0.0002$ & $6.3041\pm0.1134$\\
+C: approximate deflation, OU ($\lambda=3\times10^{-3}$) & $0.0977\pm0.0043$ & $0.0075\pm0.0007$ & $3.2048\pm0.0494$\\
+D: exact profiling, white, anchored ($\lambda=3\times10^{-3}$) & $0.1014\pm0.0047$ & $0.0088\pm0.0008$ & $3.0642\pm0.0515$\\
+E: exact profiling, white, free ($\lambda=3\times10^{-3}$) & $0.0978\pm0.0046$ & $0.0081\pm0.0007$ & $3.2023\pm0.0537$\\
+F: full TDI (exact profiling + OU + CV4) & $0.5252\pm0.0232$ & $0.2667\pm0.0140$ & $0.2651\pm0.0060$\\
 \bottomrule
 \end{tabular}
 }
@@ -1218,17 +1226,17 @@ gain in the \texttt{point} compatibility reference (\texttt{legacy\_compat.json}
 $0.2886\to0.3454$).
 (ii) Adding truth-blind pass-blocked \texttt{CV4} regularization (Row~F) lifts
 cloudy \texttt{pupil\_cell} correlation by a further $+0.4238$ to
-$0.5252\pm0.0232$ ($\mathrm{SSIM}=0.2667\pm0.0140$), confirming that adaptive
+$0.5252\pm0.0232$ ($\mathrm{SSIM}=0.2667\pm0.0140$, $\mathrm{NRMSE}=0.2651\pm0.0060$), confirming that adaptive
 regularization against correlated cloud clutter is essential on the physical
 finite-cell operator.
 
 \subsection{Would a stronger prior change the comparison?}
 \label{sec:priors}
-An exploratory four-seed test (\texttt{src/ext/priors.py}, \texttt{ext\_priors.json})
+\emph{[Legacy \texttt{point} + frozen-$\lambda=3\times10^{-3}$ compatibility diagnostic.]} An exploratory four-seed test (\texttt{src/ext/priors.py}, \texttt{ext\_priors.json})
 comparing TDI ($r=0.3491$) against post-processed total variation ($0.3309$) and
 sparse coding ($0.3512$) is underpowered ($n=4$, sign-test floor $p=0.125$). The
 definitive ten-seed truth-independent regularization-parity factorial across
-equirectangular and $Y_{\ell m}$ bases appears in Section~\ref{sec:robust}
+equirectangular and $Y_{\ell m}$ bases appears in Section~\ref{sec:lamsens}
 (archive \texttt{ext\_reg\_parity.json}).
 
 \subsection{Isolating the causal mechanism of the cadence law}
@@ -1275,13 +1283,15 @@ B & 32 & 904.2 & 0.953 & 90.00 & $0.500\pm0.031$ & $0.119\pm0.008$ & $-0.107\pm0
 In arm A under \texttt{pupil\_cell} + \texttt{CV4}, $r$ rises from $0.364\pm0.036$
 ($M_p=4$) to $0.540\pm0.022$ ($M_p=16$) and $0.519\pm0.031$ ($M_p=64$), while
 arm B rises monotonically from $0.391\pm0.036$ ($M_p=4$) to $0.500\pm0.031$
-($M_p=32$); the $M_p=64$ configuration is omitted from arm B because it violates
-the fixed-dwell floor in the 90-day budget. Four controls isolate the mechanism:
+($M_p=32$). Arm B at $M_p=64$ ($t_s=429.6$~s, $7.64$~h/pixel, $\eta=0.905$,
+$N_{\rm eff}=11.64$ analytically) is included in the ledger budget
+(Section~\ref{sec:ledger}) but not simulated in Table~\ref{tab:cadence_ablation}
+or Fig.~\ref{fig:cadence}a. Four controls isolate the mechanism:
 \begin{enumerate}
   \item \emph{Weather sampling dominates over conditioning.} Cloud-free $r$: $0.934\pm0.001$, $0.960\pm0.001$, $0.967\pm0.0003$, $0.970\pm0.0005$, and $0.969\pm0.0006$ for $M_p=4,8,16,32,64$ in arm A: cloud-free recovery is already above $0.93$ at $M_p=4$ and gains only $+0.035$ over $4\to64$ (vs.\ $+0.155$ cloudy). Per-pass independent weather rises monotonically from $0.349$ ($M_p=4$) through $0.373,0.532,0.535$ to $0.621$ ($M_p=64$): revisits help by drawing fresh weather samples regardless of temporal structure.
   \item \emph{The $M_p=8$ kink is structural rotational-phase aliasing.} Re-optimizing pass placement (\texttt{ext\_scheduling.json}) raises $N_{\rm eff}$ by $<0.50\%$ ($7.1125\to7.1273$ at $M_p=8$). Uniform time spacing maps to phase increments of $168^\circ$ ($M_p=4,16,64$: $15$-point grid) versus $288^\circ$ ($M_p=8,32$: $5$-point grid), giving $4,5,15,5,15$ distinct phases.
-  \item \emph{Arms A and B agree; CV4 lifts every cloudy cadence.} Matched-$M_p$ arm differences remain statistically indistinguishable, while \texttt{pupil\_cell} + \texttt{CV4} outperforms white-noise GLS ($0.012$--$0.204$) and phase-binned coadds ($-0.141$ to $+0.157$) at every cadence.
-  \item \emph{Phase-binning artifacts and overheads.} B2 goes negative ($-0.141$ at arm-B $M_p=8$) because sparse bins contain $256$--$3584$ empty pixels filled with the raster mean. Overhead $T_{\rm oh}=45$~s lowers duty cycle $\eta$ from $0.994$ to $0.905$ (no run below $t_s=429.6$~s is simulated).
+  \item \emph{Arms A and B agree at $M_p=4,8,32$; decade-grid switching at $M_p=16$.} Paired arm differences at $M_p=4,8,32$ are within noise ($p_t=0.37,0.81,0.83$). At $M_p=16$, Arm~A ($0.540\pm0.022$) exceeds Arm~B ($0.429\pm0.039$) by $+0.111\pm0.040$ ($t=2.76$, $p_t=0.040$, 5/6 seeds) because on the coarse 9-point decade grid, Arm~B's slightly longer dwell shifts all 6 seeds to $\lambda=10^5$ whereas Arm~A selects $10^4$ on 4/6 seeds. Across every cadence, \texttt{pupil\_cell} + \texttt{CV4} outperforms frozen-$\lambda$ white-noise GLS ($0.012$--$0.204$) and phase-binned coadds ($-0.141$ to $+0.157$).
+  \item \emph{Phase-binning artifacts and overheads.} B2 goes negative ($-0.141$ at arm-B $M_p=8$) because sparse bins contain $256$--$3584$ empty pixels filled with the raster mean. Overhead $T_{\rm oh}=45$~s lowers duty cycle $\eta$ across simulated runs from $0.994$ to $0.909$ (analytic Arm~B $M_p=64$ is $0.905$ at $t_s=429.6$~s).
 \end{enumerate}
 
 \begin{table}[t]
@@ -1289,7 +1299,7 @@ the fixed-dwell floor in the 90-day budget. Four controls isolate the mechanism:
 \caption{Effective number of independent looks,
 $N_{\rm eff}=M_p^2/(M_p+2\sum_{k\ge1}(M_p-k)\rho_k)$ with
 $\rho_k=e^{-k\Delta t/\tau_{\rm cloud}}$ and per-pass revisit spacing
-$\Delta t=256(t_s+45)/86{,}400$~d (Arm A; Arm B gives $N_{\rm eff}=11.64$ at $M_p=64$, $\tau=4$~d). Bottom row: planet-fixed advection-corrected $N_{\rm eff,pf}$ at $\tau=4$~d ($v_{\rm adv}=6^\circ$/d), reconciling image-plane saturation with the i.i.d.\ weather control.}
+$\Delta t=256(t_s+45)/86{,}400$~d (Arm A; analytic Arm B gives $N_{\rm eff}=11.64$ at $M_p=64$, $\tau=4$~d). Bottom row: rotation-and-advection-decorrelated image-plane look count $N_{\rm eff,pf}$ at $\tau=4$~d ($P_{\rm rot}=24$~h, $u_{\rm adv}=6^\circ$/d, $L_c=12^\circ$; Eq.~\ref{eq:neffpf}), reconciling OU cadence saturation with the i.i.d.\ weather control.}
 \label{tab:neff}
 \footnotesize
 \setlength{\tabcolsep}{4pt}
@@ -1309,7 +1319,13 @@ $N_{\rm eff,pf}$, $\tau=4$~d & 4.00 & 8.00 & 15.99 & 28.90 & 56.90\\
 }
 \end{table}
 
-At $\tau_{\rm cloud}=4$~d, image-plane $M_p=64$ delivers $N_{\rm eff}=12.1$ effective looks (a $5.3\times$ saturation; Table~\ref{tab:neff}), whereas in the planet-fixed frame including planetary rotation and zonal advection ($v_{\rm adv}=6^\circ$/d) $N_{\rm eff,pf}=15.99$ at $M_p=16$ and $56.90$ at $M_p=64$, reconciling the OU cadence curve with the i.i.d.\ weather control.
+To account for planetary rotation shifting surface longitudes beneath a fixed image-plane pixel relative to advecting clouds, we define the rotation-and-advection-decorrelated look count $N_{\rm eff,pf}$ with correlation kernel
+\begin{equation}
+\rho_k^{\rm pf}=\exp\!\left(-\frac{k\Delta t}{\tau_{\rm cloud}}\right)
+\exp\!\left[-\frac{1}{4}\left(\frac{\Delta\phi_k}{L_c}\right)^2\right],
+\label{eq:neffpf}
+\end{equation}
+where $\Delta\phi_k=\mathrm{wrap}_{[-180^\circ,180^\circ]}\!\big(k\Delta t\,(360^\circ/P_{\rm rot}-u_{\rm adv})\big)$, $P_{\rm rot}=1$~d, $u_{\rm adv}=6^\circ$/d, and $L_c=12^\circ$. At $\tau_{\rm cloud}=4$~d, the fixed-longitude OU bound saturates at $N_{\rm eff}=12.1$ ($5.3\times$ below $M_p=64$; Table~\ref{tab:neff}), whereas $N_{\rm eff,pf}$ reaches $15.99$ at $M_p=16$ and $56.90$ at $M_p=64$, reconciling the OU cadence curve with the i.i.d.\ weather control.
 
 \begin{figure*}[t]
 \centering
@@ -1361,13 +1377,13 @@ seeds $\pm$ standard error).}
 \toprule
 Mis-specification & Pearson $r$ & SSIM & contrast\\
 \midrule
-none (fiducial)          & $0.5252\pm0.0232$ & $0.2667$ & ---\\
-pole tilt $5^\circ$      & $0.5283\pm0.0213$ & --- & ---\\
-pole tilt $20^\circ$     & $0.4727\pm0.0245$ & --- & ---\\
-phase error $5^\circ$    & $0.5194\pm0.0236$ & --- & ---\\
-phase error $15^\circ$   & $0.4416\pm0.0256$ & --- & ---\\
-phase error $30^\circ$   & $0.2336\pm0.0336$ & --- & ---\\
-phase error $60^\circ$   & $-0.0758\pm0.0389$ & --- & ---\\
+none (fiducial)          & $0.5252\pm0.0232$ & $0.2667$ & $0.509$\\
+pole tilt $5^\circ$      & $0.5283\pm0.0213$ & $0.2660$ & $0.515$\\
+pole tilt $20^\circ$     & $0.4727\pm0.0245$ & $0.2111$ & $0.455$\\
+phase error $5^\circ$    & $0.5194\pm0.0236$ & $0.2584$ & $0.506$\\
+phase error $15^\circ$   & $0.4416\pm0.0256$ & $0.1820$ & $0.436$\\
+phase error $30^\circ$   & $0.2336\pm0.0336$ & $0.0415$ & $0.238$\\
+phase error $60^\circ$   & $-0.0758\pm0.0389$ & $-0.0071$ & $-0.080$\\
 \bottomrule
 \end{tabular}
 }
@@ -1394,9 +1410,9 @@ the assumed initial phase is a relabeling of $\phi$, and the minimizer follows
 it. A $\chi^2$ landscape cannot refine a quantity that leaves $\chi^2$
 invariant, so residual misalignments are not refinable in flight by that route.
 
-What \emph{is} informative is spin-pole tilt and period: under uniform rotation and Lambertian photometry, the initial rotational phase $\phi_0$ is an exact $SO(2)$ prime-meridian gauge (\texttt{src/ext/phase\_identifiability.py}, archive \texttt{ext\_phase\_identifiability.json}; Fig.~\ref{fig:phasec3b}a). Rotating both $\phi_0$ and the truth by $+30^\circ$ preserves the forward model to $2.28\times10^{-10}$, whitened $\chi^2$ to relative error $1.00\times10^{-12}$, and circular shift-invariant correlation $r_{\rm circ}$ ($0.6316\to0.6316$ clear; $0.0984$ across $\Delta\phi_0=5^\circ,10^\circ,30^\circ,90^\circ$ cloudy, recovering $-5^\circ,-10^\circ,-30^\circ,-90^\circ$ exactly), while raw coordinate-locked $r$ falls purely from relabeling ($0.0999\to-0.0134$). By contrast, pole tilt ($10^\circ$: $r_{\rm circ}=0.0666$) and period drift ($\Delta P/P=10^{-3}$: $r_{\rm circ}=0.0752$) produce genuine image distortion.
+What \emph{is} informative is spin-pole tilt and period: over the $87.47$-day campaign ($\simeq87.5$ rotations), a period error of $\Delta P/P=10^{-4}$ accumulates $0.00875$ cycles ($3.15^\circ$) of phase drift --- inside the $\sim5^\circ$ phase tolerance of Table~\ref{tab:geom} --- whereas $\Delta P/P=10^{-3}$ drifts $31.5^\circ$ and collapses fidelity. Under uniform rotation and Lambertian photometry, the initial rotational phase $\phi_0$ is an exact $SO(2)$ prime-meridian gauge (\texttt{src/ext/phase\_identifiability.py}, archive \texttt{ext\_phase\_identifiability.json}; Fig.~\ref{fig:phasec3b}a, evaluated on \texttt{pupil\_cell} at frozen $\lambda=3\times10^{-3}$ rather than \texttt{CV4}). Rotating both $\phi_0$ and the truth by $+30^\circ$ preserves the forward model to $2.28\times10^{-10}$, whitened $\chi^2$ to relative error $1.00\times10^{-12}$, and circular shift-invariant correlation $r_{\rm circ}$ ($0.6316\to0.6316$ clear; $0.0984$ across $\Delta\phi_0=5^\circ,10^\circ,30^\circ,90^\circ$ cloudy, recovering $-5^\circ,-10^\circ,-30^\circ,-90^\circ$ exactly), while raw coordinate-locked $r$ falls purely from relabeling ($0.0999\to-0.0134$). By contrast, pole tilt ($10^\circ$: $r_{\rm circ}=0.0666$) and period drift ($\Delta P/P=10^{-3}$: $r_{\rm circ}=0.0752$) produce genuine image distortion.
 
-\emph{Matched-$87.47$-day comparison and $\mathrm{SNR}_{\rm C}=43.16$ parity.} To compare TDI directly against \citet{tur26bench}-style \texttt{C3b}/\texttt{C3c} phase-registered median/Huber coadds without conflating observing budgets ($16\times1800$~s visits per phase bin equals $14.95$~yr single-craft or $341$~d for $N_{\rm sc}=16$, before overhead), Table~\ref{tab:c3b} and Fig.~\ref{fig:phasec3b}b evaluate all methods on identical $87.47$-day \texttt{pupil\_cell} photons ($N_{\rm sub}=16$, $n=10$ seeds). Because each $(x,y,\text{bin})$ cell receives only $\sim1$--$2$ visits in one pass, phase-registered coadds cannot filter weather effectively ($r=0.232/0.092/0.022$ unfiltered and $0.232/0.083/0.018$ bright-thresholded), whereas truth-blind TDI+CV4 retains $r=0.7375/0.5484/0.3952$ ($3.2\times$--$18\times$ higher). Evaluating our radiometric $\mathrm{SNR}_{\rm C}=43.16$ benchmark alongside the $0.443$-albedo fiducial scene ($\mathrm{SNR}_{\rm C}=19.1$) confirms that cloud-limited performance is radiometrically saturated: $Y_{\ell m}$ GCV agrees within $0.005$ at both $f_c=0.00$ ($0.9603$ vs.\ $0.9572$) and $f_c=0.55$ ($0.2182$ vs.\ $0.2231$), and equirectangular CV4 agrees to $0.527$ vs.\ $0.528$ at $f_c=0.55$ ($0.976$ vs.\ $0.963$ clear).
+\emph{Matched-$87.47$-day comparison and $\mathrm{SNR}_{\rm C}=43.16$ parity.} To compare TDI directly against \citet{tur26bench}-style \texttt{C3b}/\texttt{C3c} phase-registered median/Huber coadds without conflating observing budgets ($16\times1800$~s visits per phase bin equals $14.95$~yr single-craft or $341$~d for $N_{\rm sc}=16$, before overhead), Table~\ref{tab:c3b} and Fig.~\ref{fig:phasec3b}b evaluate all methods on identical $87.47$-day \texttt{pupil\_cell} photons ($N_{\rm sub}=16$, $n=10$ seeds, 13-point $\lambda$ grid). Because each $(x,y,\text{bin})$ cell receives only $\sim1$--$2$ visits in one pass, phase-registered coadds cannot filter weather effectively ($r=0.232/0.092/0.022$ unfiltered and $0.232/0.083/0.018$ bright-thresholded), whereas truth-blind TDI+CV4 retains $r=0.7375/0.5484/0.3952$ ($3.2\times$--$18\times$ higher). Evaluating our radiometric $\mathrm{SNR}_{\rm C}=43.16$ benchmark alongside the $0.443$-albedo fiducial scene ($\mathrm{SNR}_{\rm C}=19.1$) on the first four paired seeds (\texttt{seeds[:4]}, 13-point grid) confirms that cloud-limited performance is radiometrically saturated: $Y_{\ell m}$ GCV agrees within $0.005$ at both $f_c=0.00$ ($0.9603$ vs.\ $0.9572$) and $f_c=0.55$ ($0.2182$ vs.\ $0.2231$), and equirectangular CV4 agrees to $0.527$ vs.\ $0.528$ at $f_c=0.55$ ($0.976$ vs.\ $0.963$ clear).
 
 \begin{table}[t]
 \centering
@@ -1450,7 +1466,7 @@ surface--cloud coupling as a systematic rather than as noise.
 
 \subsection{Surface morphology: fragmentation is free, concentration is not}
 \label{sec:morph}
-We evaluate how reconstruction fidelity depends on the spatial arrangement of
+\emph{[Legacy \texttt{point} + frozen-$\lambda=3\times10^{-3}$ compatibility diagnostic.]} We evaluate how reconstruction fidelity depends on the spatial arrangement of
 planetary landmasses. Three truth fields are built
 from the same seed and the same quantile land fraction --- $30\%$ of the fine
 grid above the albedo threshold, giving mean albedo $0.235$--$0.237$ and
@@ -1466,7 +1482,7 @@ variance depends on the albedo pattern it modulates: $\sigma_{\rm cl}=0.4382$
 
 \begin{table}[t]
 \centering
-\caption{Surface-morphology sensitivity, 10 seeds each, paired against the
+\caption{Surface-morphology sensitivity (\emph{legacy \texttt{point} + frozen-$\lambda=3\times10^{-3}$ compatibility reference}), 10 seeds each, paired against the
 earthlike reconstruction on the same seeds. The cloud-free columns separate a
 resolution effect from a weather effect: all three morphologies are recovered to
 $r\ge0.974$ without clouds, so the cloudy spread is a weather--surface coupling,
@@ -1502,9 +1518,10 @@ $\ell\gtrsim9$ is a scale the cloudy campaign has already lost
 (Section~\ref{sec:res}), so a finer truth map is not a harder inverse problem.
 Concentrating the same land into one large mass does cost something:
 $-0.0396\pm0.0090$ ($p_t=0.0017$, though the sign is negative in $8/10$ seeds and
-the exact sign-flip $p$ is $0.109$). That is $12\%$ of the fiducial value: one
-fifth of the surface-coupling penalty of Section~\ref{sec:climrobust}, and half
-again the multi-timescale effect, so it belongs in the same tier of
+the exact sign-flip $p$ is $0.109$). That is $12\%$ of the legacy fiducial value:
+one fifth of the legacy surface-coupling penalty ($-0.198$ in \texttt{legacy\_compat.json};
+the primary \texttt{pupil\_cell} + \texttt{CV4} penalty is $-0.276$,
+Section~\ref{sec:climrobust}), and half again the multi-timescale effect, so it belongs in the same tier of
 mis-specification costs rather than in the benign one.
 The mechanism is the one Section~\ref{sec:climrobust} identifies rather than a
 loss of information: the supercontinent's $\sigma_{\rm cl}$ is $10.5\%$ larger
@@ -1528,7 +1545,7 @@ surface--cloud coupling section makes and this table tests.
 
 \subsection{Weather parameters, and the amplitude the estimator never uses}
 \label{sec:wxsens}
-Robustness to more than one weather parameter set means at least two
+\emph{[Legacy \texttt{point} + frozen-$\lambda=3\times10^{-3}$ compatibility diagnostic.]} Robustness to more than one weather parameter set means at least two
 additional spatial correlation lengths, advection rates and decorrelation
 times. Table~\ref{tab:wx}
 gives six such fields --- correlation length $8^\circ$ and $20^\circ$ (fiducial
@@ -1541,7 +1558,7 @@ variant's own $\tau$ and $\sigma_{\rm cl}$.
 
 \begin{table}[t]
 \centering
-\caption{Weather-parameter mis-specification. The true field is varied in
+\caption{Weather-parameter mis-specification (\emph{legacy \texttt{point} + frozen-$\lambda=3\times10^{-3}$ compatibility reference}). The true field is varied in
 correlation length, advection rate and decorrelation time at matched realized
 cover; $\sigma_{\rm cl}^{\rm var}$ is the cloud amplitude calibrated for that
 field (fiducial $0.4382$; for correlation $20^\circ$, $0.4886844$). Note that for the
@@ -1605,7 +1622,7 @@ through the whitening and the slot-covariance blocks, whose contribution to the
 solution is dominated by the operator's own time-domain structure, so an
 atmospheric climatology that is wrong by a factor of four is not a fidelity
 hazard, whereas surface--cloud coupling (Section~\ref{sec:climrobust}) --- which
-changes the \emph{structure}, not the amplitude --- costs $0.198$. The practical
+changes the \emph{structure}, not the amplitude --- costs $0.276$ on the primary \texttt{pupil\_cell} + \texttt{CV4} spine ($0.198$ legacy). The practical
 consequence for mission design is that the pre-flight requirement is on weather
 \emph{correlation structure}, and $\sigma_{\rm cl}$ itself can be fit in flight
 from the residuals even crudely, since $\chi^2$ does respond to it steeply even
@@ -1615,11 +1632,11 @@ though $r$ does not.
 \label{sec:lamsens}
 Earlier frozen-$\lambda=3\times10^{-3}$ sweeps could not identify a truth-blind selector: neither whitened $\chi^2$ nor Laplace marginal evidence (\texttt{ext\_evidence\_lambda.json}) produced a reliable interior optimum. We resolve this directly with a strict regularization-parity factorial (\texttt{src/ext/reg\_parity.py}, archive \texttt{ext\_reg\_parity.json}; $N_{\rm sub}=16$, $\lambda\in[10^{-3},10^{5}]$, $n=10$ paired seeds, 5 independent geographies) comparing three bases --- equirectangular graph Laplacian (\texttt{eq}), $\cos\phi$ area-weighted Laplace--Beltrami (\texttt{area}), and orthonormal real $Y_{\ell m}$ ($\ell\le20$, $p=2$) --- under identical data, operators, and selectors: frozen $\lambda=3\times10^{-3}$, exact profiled GCV (i.i.d.\ noise assumption), 4-fold pass-blocked CV (holding out four 5.47-d passes per fold with zero slot-mean leakage), and an oracle ceiling (diagnostic only).
 
-Table~\ref{tab:regparity} and Fig.~\ref{fig:regparity} reveal three decisive results:
+Table~\ref{tab:regparity} and Fig.~\ref{fig:regparity} reveal three decisive results (note that \texttt{reg\_parity.py} uses a finer 13-point log grid $\lambda\in[10^{-3},10^5]$, whereas the primary spine in Tables~\ref{tab:clouds}, \ref{tab:ablation}, and \ref{tab:sys} uses a 9-point decade grid; at $f_c=0.55$, the finer grid shifts the CV4 median from $10^4$ to $2.15\times10^4$, accounting for the $-0.0179$ difference between $0.5073$ and $0.5252$):
 \begin{enumerate}
   \item \emph{I.i.d.\ GCV fails under correlated clouds, while pass-blocked CV4 tracks the oracle ceiling.} Because synoptic weather is correlated across space and time, GCV mistakes cloud patches for signal and under-regularizes cloudy \texttt{pupil\_cell} data ($r=0.1407$--$0.2011$ at $f_c=0.55$). Holding out entire passes forces generalization across weather realizations with interior CV4 selection ($\lambda_{\rm med}=2.15\times10^{4}$ for \texttt{eq}, $607.7$ for $Y_{\ell m}$), lifting \texttt{eq} from $0.1562$ to $0.5073\pm0.0218$ and $Y_{\ell m}$ to $0.5119\pm0.0289$ (within $\sim0.05$ of the oracle ceiling $0.5638$--$0.5661$).
   \item \emph{Under matched CV4, physical \texttt{pupil\_cell} matches \texttt{point}.} At $f_c=0.55$, \texttt{pupil\_cell} reaches $r=0.5073$ (\texttt{eq}) / $0.5142$ (\texttt{area}) / $0.5119$ ($Y_{\ell m}$) vs.\ $0.5137$ / $0.5293$ / $0.5020$ for \texttt{point}: the apparent kernel penalty under frozen $\lambda=3\times10^{-3}$ ($0.3356\to0.0999$) disappears once regularization adapts to correlated cloud clutter.
-  \item \emph{Basis choice does not break the ceiling under parity.} Across all three bases at $f_c=0.55$, the oracle ceilings agree within $0.002$ ($0.5638$--$0.5661$ on \texttt{pupil\_cell}; $0.5704$--$0.5739$ on \texttt{point}), and \texttt{CV4} \texttt{pupil\_cell} $Y_{\ell m}$ matches \texttt{eq} within $\Delta r=+0.0046$. Across 5 independent continents (\texttt{pupil\_cell}, $f_c=0.55$), $Y_{\ell m}$ GCV beats \texttt{eq} GCV by $+0.0435$ on average. Thus, the principal practical advantage of $Y_{\ell m}$ is removing the $288$ polar null directions and shrinking the normal matrix to $441\times441$, not breaking the scalar cloud ceiling.
+  \item \emph{Basis choice does not break the ceiling under parity.} Across all three bases at $f_c=0.55$, the oracle ceilings agree within $0.002$ ($0.5638$--$0.5661$ on \texttt{pupil\_cell}; $0.5704$--$0.5739$ on \texttt{point}), and single-geography \texttt{CV4} \texttt{pupil\_cell} $Y_{\ell m}$ matches \texttt{eq} within $\Delta r=+0.0046$. Across 5 independent continents (\texttt{pupil\_cell}, $f_c=0.55$), $Y_{\ell m}$ GCV beats \texttt{eq} GCV by $+0.0435$ on average, whereas under \texttt{CV4}, \texttt{eq} outperforms $Y_{\ell m}$ on all 5 continents (mean $Y_{\ell m}-\mathrm{eq}=-0.0408$). Thus, the principal practical advantage of $Y_{\ell m}$ is removing the $288$ polar null directions and shrinking the normal matrix to $441\times441$, not breaking the scalar cloud ceiling.
 \end{enumerate}
 
 \begin{table}[t]
@@ -1686,9 +1703,9 @@ shot noise with a known mean. Whether that assumption is
 load-bearing cannot be settled by assertion, so it is measured: the two
 non-Gaussian terms described below --- a coherent gain ramp and a
 low-spatial-frequency streamer field --- are injected into the fiducial cloudy
-campaign ($f_c=0.558$, profiled estimator, GL-16 covariance) and the map is
+campaign ($f_c=0.558$, \texttt{pupil\_cell} + \texttt{CV4}, GL-16 covariance) and the map is
 re-solved on each of the 10 seeds, whose unperturbed score is
-$r=0.3422\pm0.0082$.
+$r=0.5252\pm0.0232$.
 
 The units convention carries the entire result, so it is stated once, explicitly.
 The data vector is the normalized planet photocentre signal, hence a fractional
@@ -1703,22 +1720,17 @@ $1+\epsilon\,(2u-1+\tfrac{1}{2}(2u-1)^{2})$ with $u=t/t_{\rm end}$, and a
 low-spatial-frequency streamer field of $\sim$8-cell transverse scale whose
 modes random-walk with correlation times of $15$--$60$~d.
 
-Table~\ref{tab:sys} is the answer. The tolerance is set near
-$\epsilon\sim10^{-6}$ of the coronal background: at $10^{-6}$ the paired loss is
-$-0.0023\pm0.0006$ (drift, $t=-3.6$, $p_t=6\times10^{-3}$),
-$-0.0015\pm0.0002$ (streamer, $t=-6.3$, $p_t=1.4\times10^{-4}$) and
-$-0.0037\pm0.0006$ (both, $t=-5.9$, $p_t=2\times10^{-4}$) --- $0.4$--$1.1\%$ of $r$,
-resolved as a real effect and negligible for every science claim in the paper.
-One decade later the field has lost $21\%$ (drift), $23\%$ (streamer) and $32\%$
-(both) of its correlation, and by $\epsilon=10^{-4}$ it has collapsed:
-$r=0.084$, $0.036$ and $0.057$, with SSIM down to
-$1.3\times10^{-3}$, $7\times10^{-4}$ and $7\times10^{-4}$, and the gain ramp
-driving the mean-albedo bias to $+1.29$ where the streamer drives it to $-0.21$.
-The two terms do not add. The joint loss at $10^{-5}$ is $-0.110$ against a
-sum-of-parts $-0.151$ ($73\%$), and at $10^{-4}$ $-0.285$ against $-0.565$
-($50\%$); a coherent ramp is not decorrelated by revisits while the streamer
-partly is, so the joint curve is sub-additive without being milder in absolute
-terms, and it is the joint curve that a budget should be taken from.
+Table~\ref{tab:sys} shows the measured \texttt{pupil\_cell} + \texttt{CV4}
+response (all values directly from \texttt{results/audit.json}). Because the
+anchored slot-mean profiler removes coherent per-slot offsets, the multiplicative
+gain ramp is completely absorbed across the entire tested range up to
+$\epsilon=10^{-4}$ ($r=0.5252$ unchanged). By contrast, the spatially
+structured low-order streamer field --- alone or jointly with the ramp ---
+degrades recovery gradually between $\epsilon=10^{-6}$ ($r=0.5247$,
+$\Delta r=-0.0005$) and $\epsilon=10^{-5}$ ($r=0.5117$, $-2.6\%$), before
+dropping sharply to $r=0.3853$ ($-26.6\%$) at $\epsilon=10^{-4}$. (On the legacy
+\texttt{point} + frozen-$\lambda=3\times10^{-3}$ compatibility reference, both
+templates collapsed to $r=0.036$--$0.084$ at $\epsilon=10^{-4}$.)
 
 \begin{table}[t]
 \centering
@@ -1735,10 +1747,11 @@ $\epsilon$ & Gain drift $r$ & Streamer $r$ & Both $r$ \\
 \hline
 $0$          & $0.5252$ & $0.5252$ & $0.5252$ \\
 $10^{-8}$    & $0.5252$ & $0.5252$ & $0.5252$ \\
+$3\times10^{-8}$ & $0.5252$ & $0.5251$ & $0.5251$ \\
 $10^{-7}$    & $0.5252$ & $0.5251$ & $0.5251$ \\
-$3\times10^{-7}$\,$(1\sigma)$ & $0.5252$ & $0.5251$ & $0.5251$ \\
-$10^{-6}$    & $0.5252$ & $0.5250$ & $0.5250$ \\
-$10^{-5}$    & $0.5252$ & $0.5247$ & $0.5247$ \\
+$3\times10^{-7}$\,$(1\sigma)$ & $0.5252$ & $0.5250$ & $0.5250$ \\
+$10^{-6}$    & $0.5252$ & $0.5247$ & $0.5247$ \\
+$10^{-5}$    & $0.5252$ & $0.5117$ & $0.5117$ \\
 $10^{-4}$    & $0.5252$ & $0.3853$ & $0.3853$ \\
 \hline
 \end{tabular}%
@@ -1750,7 +1763,7 @@ scale. The single-dwell photon fluctuation, expressed in the same coronal units,
 is $2.99\times10^{-7}$: under adaptive \texttt{CV4} on \texttt{pupil\_cell},
 slot-mean profiling absorbs the coherent gain ramp up to $\epsilon=10^{-4}$
 ($r=0.5252$), while unmodeled low-order streamer modes degrade fidelity once
-$\epsilon\gtrsim10^{-5}$ ($0.5247\to0.3853$ at $10^{-4}$). Conversely, an
+$\epsilon\gtrsim10^{-5}$ ($0.5247\to0.5117\to0.3853$ at $10^{-4}$). Conversely, an
 independent background reference observing for one dwell of the fiducial
 campaign ($t_b=t_s=1800$~s) adds
 $\sqrt{Q_{\rm cor}/(Q_{\rm exo}^{2}t_b)}=0.023170$ of noise --- equal to the photon
@@ -1795,8 +1808,7 @@ GJ~1061~d \citep{dreizler20}, Teegarden~c \citep{dreizler24}, and GJ~273~b
 \citep{feng17}, as an illustrative sixth row. $\tau$~Cet~e is \emph{not} a confirmed
 planet: the NASA Exoplanet Archive lists its 162.9~d signal as a false positive
 following \citet{figueira25}, who show the $\tau$~Ceti RV signals are consistent with
-stellar activity. We include the row strictly as an illustrative benchmark for the
-Table~\ref{tab:targets} (\texttt{src/targets.py}) lists the five nearest confirmed temperate M-dwarf planets plus $\tau$~Cet~e as an illustrative, refuted dynamics row \citep{figueira25}; it is a \emph{nominal-proxy} table rather than a propagated catalog posterior.
+stellar activity. We include the row strictly as an illustrative dynamics benchmark: Table~\ref{tab:targets} (\texttt{src/targets.py}) lists the five nearest confirmed temperate M-dwarf planets plus $\tau$~Cet~e as a refuted candidate \citep{figueira25}; it is a \emph{nominal-proxy} table rather than a propagated catalog posterior.
 
 Radii use the \citet{chenkipping17} Terran branch
 \begin{equation}
@@ -1856,11 +1868,10 @@ $0.093$~m\,s$^{-2}$, $11.38$~km/s over $4{,}080$ intra-pass hops). Clock stampin
 to $1$~s ($0.0042^\circ$ phase) is negligible compared to $\sim5^\circ$ phase
 tolerance.
 
-The cadence law saturates with revisits ($N_{\rm eff}=12.1$ in the image plane
-and $N_{\rm eff,pf}=56.9$ in the planet-fixed frame at $M_p=64$, $\tau_{\rm cloud}=4$~d),
+The cadence law saturates with revisits ($N_{\rm eff}=12.1$ fixed-longitude and $N_{\rm eff,pf}=56.9$ rotation-and-advection-decorrelated image-plane looks at $M_p=64$, $\tau_{\rm cloud}=4$~d),
 and registered revisits can be supplied either by fewer craft over multiple
 90-day campaigns or by a larger swarm. Co-focal formation flying at pitch-scale
-ring radii ($0.3$--$2.0$ pitches, $6$--$42$~m; \texttt{src/ext/swarm.py}) raises
+ring radii ($0.3$--$2.0$ pitches, $6$--$42$~m; \texttt{src/ext/swarm.py}, evaluated on the legacy \texttt{point} + frozen-$\lambda=3\times10^{-3}$ compatibility reference) raises
 mode SNR ($2.39\times$ at $N=2$, $5.48\times$ at $N=4$) without decorrelating
 the transfer function (pairwise kernel correlation $0.9963$ and $0.9934$). Using
 proper per-spacecraft profiled normal-system accumulation, $N=2$ joint inversion
@@ -1874,13 +1885,13 @@ at $\epsilon=10^{-6}$.
 Several simplifications bound this study.
 (i) \emph{Monopole PSF and solar oblateness.} We use the scalar monopole SGL response; the earlier repository $J_2$ bound contained a scale error (multiplying by $D_{\rm img}$ instead of $b=\sqrt{2r_g z}$). Following \citet{tt23ext} Eq.~(18), the exact equatorial astroid caustic is $a_2=287.4$~m at $z=650$~AU ($J_2=2.25\times10^{-7}$; $281.0$~m for $J_2=2.20\times10^{-7}$), spanning $1.4\times10^{1}$ cells ($13.7$) at $n=64$ ($93$--$286$~m across the five confirmed M-dwarf targets; $4.77\times10^5\times$ larger than the legacy estimate). Wave-optical $J_2/J_4$ kernels \citep{tt21quad,tt23ext} are not yet folded into the inversion; our geometric displacement surrogate indicates residual $J_2$ must be calibrated to the few-percent level.
 
-(ii) \emph{Coronal systematics and ephemeris.} Background is modeled as mean-subtracted Gaussian shot noise. Section~\ref{sec:sys} shows coherent low-rank drift is absorbed by slot profiling up to $\epsilon=10^{-4}$ while unmodeled streamer modes degrade fidelity above $\epsilon\sim10^{-5}$; quiet-Sun chromatic refraction at $b=1.0893\,R_\odot$ ($\epsilon_{\rm cor}=3.61\times10^{-13}$) lies five decades below this bound. Over a $90$-day campaign, radial drift along the focal line reaches $1.56$~AU ($0.24\%$ of $z$) at $30\;\mathrm{km\,s}^{-1}$ ($6.33$~AU\,yr$^{-1}$), $6.16$~AU at $25$~AU\,yr$^{-1}$, and $8.01$~AU at $32.5$~AU\,yr$^{-1}$ ($7.78$~AU over $87.47$~d, expanding $D_{\rm img}$ by $0.614\%$; \texttt{ext\_ephemeris.json}).
+(ii) \emph{Coronal systematics and ephemeris.} Background is modeled as mean-subtracted Gaussian shot noise. Section~\ref{sec:sys} shows coherent low-rank drift is absorbed by slot profiling up to $\epsilon=10^{-4}$ while unmodeled streamer modes degrade fidelity above $\epsilon\sim10^{-5}$; quiet-Sun chromatic refraction at $b=1.0893\,R_\odot$ ($\epsilon_{\rm cor}=3.61\times10^{-13}$) lies $\sim7.4$ decades below $10^{-5}$ ($\sim6.4$ decades below $10^{-6}$). Over a $90$-day campaign, radial drift along the focal line reaches $1.56$~AU ($0.24\%$ of $z$) at $30\;\mathrm{km\,s}^{-1}$ ($6.33$~AU\,yr$^{-1}$), $6.16$~AU at $25$~AU\,yr$^{-1}$, and $8.01$~AU at $32.5$~AU\,yr$^{-1}$ ($1.232\%$ of $z$; $7.78$~AU over $87.47$~d, expanding $D_{\rm img}\propto z$ by $1.197\%$; \texttt{ext\_ephemeris.json}).
 
 (iii) \emph{Cloud physics and phase locking.} Clouds are modeled as 2D single-layer screens without 3D scattering or ocean glint. On the \texttt{point} + $3\times10^{-3}$ weather-mechanism diagnostic (\texttt{ext\_cloud\_physics.json}), OU reference gives $r=0.3491\pm0.0157$ at $55.9\%$ cover, Markov $0.1940$ ($36.8\%$), Hawkes $0.0551$ ($63.8\%$), topographic coupling $0.0982$ ($56.3\%$), and strong anchoring $0.1225$ ($55.3\%$). At matched $\sim56$--$57\%$ cover, \texttt{topo\_matched} ($r=0.0965$ at $57.1\%$) and \texttt{anchor\_strong\_matched} ($r=0.1180$ at $57.3\%$) reproduce the surface-coupled collapse (\texttt{collapse\_reproduced = true}).
 
 (iv) \emph{Spatial cloud covariance and debiasing.} Treating simultaneous 16-spacecraft pixels as conditionally independent neglects the $12^\circ$ ($\approx1334$~km) cloud correlation length; direct evaluation across active on-disk slots reveals a mean slot-SE inflation of $191.9\%$ (reducing $N_{\rm eff}^{\rm track}$ from $16$ to $1.57$; companion Paper~II). Residual cover offsets ($\Delta f_c\approx0.008$--$0.010$) explain the small post-debiasing albedo bias.
 
-(v) \emph{Pointing, grid, and external validity.} Navigation is assumed known; replacing the SGL kernel with a pitch-matched Airy PSF on the same truth, the same photons and one paired seed gives paired SSIM $0.0922$ (SGL) vs.\ $0.0642$ (Airy) and drops $r$ from $0.3314$ to $0.1985$ (ratio $0.599$). Across five independent geographies on the legacy \texttt{point} baseline (\texttt{ext\_truth\_ensemble.json}), cloud-free profiled TDI gives $0.9789\pm0.0008$ and cloudy fiducial gives $0.3173\pm0.0068$; under \texttt{pupil\_cell} + \texttt{CV4} (\texttt{ext\_reg\_parity.json}), five-geography $Y_{\ell m}$ vs.\ \texttt{eq} parity holds within $\Delta r=+0.0046$. The $36\times72$ grid supports $\ell\lesssim18$ (orthonormality error $0.018$ at $\ell=20$) and leaves $144$ polar columns unsampled. Ten paired seeds set a sign-test floor of $1.95\times10^{-3}$ (40-member cloud null: $p\ge0.024$).
+(v) \emph{Pointing, grid, and external validity.} Navigation is assumed known; replacing the SGL kernel with a pitch-matched Airy PSF on the same truth, the same photons and one paired seed gives paired SSIM $0.0922$ (SGL) vs.\ $0.0642$ (Airy) and drops $r$ from $0.3314$ to $0.1985$ (ratio $0.599$). Across five independent geographies on the legacy \texttt{point} baseline (\texttt{ext\_truth\_ensemble.json}), cloud-free profiled TDI gives $0.9789\pm0.0008$ and cloudy fiducial gives $0.3173\pm0.0068$; under \texttt{pupil\_cell} (\texttt{ext\_reg\_parity.json}), single-geography \texttt{CV4} $Y_{\ell m}$ vs.\ \texttt{eq} agrees within $\Delta r=+0.0046$, while across 5 independent geographies $Y_{\ell m}$ beats \texttt{eq} by $+0.0435$ under \texttt{GCV} and \texttt{eq} beats $Y_{\ell m}$ by $+0.0408$ under \texttt{CV4}. The $36\times72$ grid supports $\ell\lesssim18$ (orthonormality error $0.018$ at $\ell=20$) and leaves $144$ polar columns unsampled. Ten paired seeds set a sign-test floor of $1.95\times10^{-3}$ (40-member cloud null: $p\ge0.024$).
 
 (vi) \emph{Regularization and evidence.} On the legacy grid, Laplace marginal evidence drops monotonically by $2.9\times10^{3}$ to the left edge (\texttt{ext\_evidence\_lambda.json}), while whitened $\chi^2$ varies by $54.7$ ($0.13\%$) between frozen $\lambda=3\times10^{-3}$ and its shallow minimum; thus no truth-blind criterion is established by $\chi^2$ or marginal evidence alone. Section~\ref{sec:lamsens} resolves this with truth-blind 4-fold pass-blocked CV4 (\texttt{ext\_reg\_parity.json}, $\lambda\in[10^{-3},10^5]$), reaching interior optima across both kernels and all three bases.
 
@@ -1895,11 +1906,11 @@ Several simplifications bound this study.
 
 3. Clouds dominate the scalar error budget ($160$--$437\times$ coronal shot noise), capping \texttt{pupil\_cell} + \texttt{CV4} scalar TDI at $r=0.5252\pm0.0232$ ($f_c=0.55$), $0.3978\pm0.0347$ ($71\%$ cover), and $0.2491\pm0.0242$ under surface--cloud phase locking.
 
-4. Pass-blocked CV4 over $\lambda\in[10^{-3},10^{5}]$ (\texttt{ext\_reg\_parity.json}) rescues correlated cloudy imaging on \emph{both} kernels (\texttt{pupil\_cell}: $0.5073$ \texttt{eq} / $0.5119$ $Y_{\ell m}$ vs.\ \texttt{point}: $0.5137$ at $f_c=0.55$) with interior regularization optima, while i.i.d.\ GCV fails.
+4. Pass-blocked CV4 over $\lambda\in[10^{-3},10^{5}]$ (\texttt{ext\_reg\_parity.json}, 13-point grid) rescues correlated cloudy imaging on \emph{both} kernels (\texttt{pupil\_cell}: $0.5073$ \texttt{eq} / $0.5119$ $Y_{\ell m}$ vs.\ \texttt{point}: $0.5137$ at $f_c=0.55$; primary 9-point decade grid gives $0.5252$) with interior regularization optima, while i.i.d.\ GCV fails.
 
-5. Under strict regularization parity, equirectangular and $Y_{\ell m}$ bases share the same $\sim0.51$ scalar CV4 ceiling ($\Delta r=+0.0046$); $Y_{\ell m}$'s practical value is eliminating the $288$ polar null directions and shrinking the normal matrix to $441\times441$.
+5. Under strict regularization parity, equirectangular and $Y_{\ell m}$ bases share the same $\sim0.51$ scalar CV4 ceiling ($\Delta r=+0.0046$ single geography); $Y_{\ell m}$'s practical value is eliminating the $288$ polar null directions and shrinking the normal matrix to $441\times441$.
 
-6. Revisit gain is an independent-looks effect saturating through image-plane $N_{\rm eff}$ ($12.1$ at $M_p=64$, $\tau_{\rm cloud}=4$~d) while reaching $N_{\rm eff,pf}=56.9$ in the planet-fixed frame, consistent across fixed-photon ($87.47$~d fiducial) and wall-clock ($90.00$~d) ledgers.
+6. Revisit gain is an independent-looks effect saturating at fixed-longitude $N_{\rm eff}=12.1$ ($M_p=64$, $\tau_{\rm cloud}=4$~d) while reaching $N_{\rm eff,pf}=56.9$ with rotation-and-advection decorrelation (Eq.~\ref{eq:neffpf}), consistent across fixed-photon ($87.47$~d fiducial) and wall-clock ($90.00$~d) ledgers.
 
 7. Under uniform rotation and Lambertian photometry, $\phi_0$ is an exact $SO(2)$ gauge ($\Delta\chi^2/\chi^2=1.00\times10^{-12}$, $r_{\rm circ}$ constant); pole tilt and period remain genuinely distorting.
 
@@ -1966,8 +1977,7 @@ signal.
 \item \textbf{Contrast} is the ratio of the retrieved land--ocean mean
 separation to the true one, with land defined by a truth albedo threshold of
 $0.15$. It equals one when the reconstruction preserves the amplitude of the
-dichotomy, and it is the metric that distinguishes ``sharper'' from ``more
-accurate'' in the large-$\lambda$ control of Section~\ref{sec:lamsens}.
+dichotomy, distinguishing ``sharper'' from ``more accurate'' under regularization sweeps.
 \end{itemize}
 
 \subsection{Detectability and its nulls}
@@ -1995,10 +2005,8 @@ $r(\ell)$ is computed by projecting the map onto orthonormal \emph{real
 spherical harmonics} sampled at the cell centers, not by taking FFT magnitudes.
 The distinction matters: on an equirectangular grid the longitude cells are not
 equal area, the map is periodic in longitude but not in latitude, and the index
-$\sqrt{k_x^2+k_y^2}$ has no reason to coincide with degree $\ell$. Band means are
-reported both unweighted and $(2\ell+1)$-weighted, because the unweighted
-version hides a gain and a loss of similar size inside one band
-(Section~\ref{sec:lamsens}).
+$\sqrt{k_x^2+k_y^2}$ has no reason to coincide with degree $\ell$. Band means
+are reported over equal-degree bands (Fig.~\ref{fig:regparity}b and Section~\ref{sec:res}).
 
 \subsection{Ensemble statistics}
 A paired comparison of two configurations over the $N=10$ seeds reports the mean
@@ -2039,13 +2047,13 @@ TDI fiducial ($f_c=0.558$, Row F) & 0.5070 & 0.5343 & 0.6304 & 0.5730 & 0.4772 &
 White GLS (B3 / Row A) & 0.0407 & 0.0593 & 0.0691 & 0.0357 & 0.0558 & 0.0272 & 0.0337 & 0.0492 & 0.0293 & 0.0771 & $0.0477\pm0.0055$ & $[0.0380,\,0.0580]$ \\
 Exact profile, white (Row D) & 0.1030 & 0.1050 & 0.1124 & 0.0906 & 0.1229 & 0.0934 & 0.0752 & 0.0944 & 0.0938 & 0.1228 & $0.1014\pm0.0047$ & $[0.0926,\,0.1101]$ \\
 Approx.\ deflate, OU (Row C) & 0.0986 & 0.1007 & 0.1095 & 0.0879 & 0.1184 & 0.0915 & 0.0749 & 0.0922 & 0.0885 & 0.1150 & $0.0977\pm0.0043$ & $[0.0898,\,0.1056]$ \\
-Static reference ($f_c=0$) & 0.4688 & 0.4509 & 0.3650 & 0.5125 & 0.3225 & 0.2838 & 0.3555 & 0.3747 & 0.5231 & 0.4172 & $0.4074\pm0.0254$ & $[0.3602,\,0.4545]$ \\
+Static reference ($f_c=0$, legacy \texttt{point}) & 0.4688 & 0.4509 & 0.3650 & 0.5125 & 0.3225 & 0.2838 & 0.3555 & 0.3747 & 0.5231 & 0.4172 & $0.4074\pm0.0254$ & $[0.3602,\,0.4545]$ \\
 Surface-coupled ($\beta_{\rm surf}=0.25$) & 0.1477 & 0.1052 & 0.2132 & 0.3081 & 0.2630 & 0.3114 & 0.3494 & 0.2588 & 0.2348 & 0.2992 & $0.2491\pm0.0242$ & $[0.2018,\,0.2916]$ \\
 \midrule
 \multicolumn{13}{l}{\textit{Key Paired Contrasts:}} \\
-Profiling gain, white ($D - A$) & $+0.0623$ & $+0.0458$ & $+0.0434$ & $+0.0550$ & $+0.0671$ & $+0.0662$ & $+0.0415$ & $+0.0452$ & $+0.0645$ & $+0.0457$ & $+0.0537\pm0.0033$ & $[+0.0476,\,+0.0598]$ \\
-OU covariance gain ($F - D$) & $+0.4040$ & $+0.4293$ & $+0.5179$ & $+0.4824$ & $+0.3544$ & $+0.4263$ & $+0.3311$ & $+0.3312$ & $+0.5069$ & $+0.4546$ & $+0.4238\pm0.0217$ & $[+0.3827,\,+0.4634]$ \\
-Exact vs.\ approx.\ OU ($F - C$) & $+0.4084$ & $+0.4336$ & $+0.5209$ & $+0.4851$ & $+0.3588$ & $+0.4282$ & $+0.3315$ & $+0.3333$ & $+0.5122$ & $+0.4624$ & $+0.4274\pm0.0220$ & $[+0.3858,\,+0.4675]$ \\
+Profiling gain, white frozen-$\lambda$ ($D - A$) & $+0.0623$ & $+0.0458$ & $+0.0434$ & $+0.0550$ & $+0.0671$ & $+0.0662$ & $+0.0415$ & $+0.0452$ & $+0.0645$ & $+0.0457$ & $+0.0537\pm0.0033$ & $[+0.0476,\,+0.0598]$ \\
+OU + CV4 vs.\ white profiled frozen-$\lambda$ ($F - D$) & $+0.4040$ & $+0.4293$ & $+0.5179$ & $+0.4824$ & $+0.3544$ & $+0.4263$ & $+0.3311$ & $+0.3312$ & $+0.5069$ & $+0.4546$ & $+0.4238\pm0.0217$ & $[+0.3827,\,+0.4634]$ \\
+Exact + CV4 vs.\ approx.\ deflate frozen-$\lambda$ ($F - C$) & $+0.4084$ & $+0.4336$ & $+0.5209$ & $+0.4851$ & $+0.3588$ & $+0.4282$ & $+0.3315$ & $+0.3333$ & $+0.5122$ & $+0.4624$ & $+0.4274\pm0.0220$ & $[+0.3858,\,+0.4675]$ \\
 \bottomrule
 \end{tabular}%
 }
@@ -2054,7 +2062,7 @@ Exact vs.\ approx.\ OU ($F - C$) & $+0.4084$ & $+0.4336$ & $+0.5209$ & $+0.4851$
 \section{Extension Modules and Their Provenance Contract}
 \label{app:ext}
 
-Seventeen targeted analyses live in \texttt{src/ext/} (Table~\ref{tab:ext}), separate from the spine archives so declared proxies remain explicit. Each module writes \texttt{results/ext\_$<$module$>$.\{npz,json\}} with \texttt{headline} (strings $\le80$ chars except \texttt{conclusion}/\texttt{status}), non-empty \texttt{caveats}, and \texttt{provenance} (tier, argv, versions, frozen constants). \texttt{tests/test\_ext\_archives.py} enforces schema, non-empty arrays, constant parity with \texttt{sglsim}, and blocks mislabeled quantities. Key structural caveats: \texttt{cloud\_physics} uses a static orographic offset (no phase locking) with coverage-dominated arm ordering ($\rho=-1$); \texttt{fisher\_bounds} flags its pseudo-inverse floor as degenerate (\texttt{crlb\_informative = false}); \texttt{disk\_kernel} now uses \citet{tt23ext} Eq.~(18) for solar $J_2$.
+Seventeen targeted analyses live in \texttt{src/ext/} (Table~\ref{tab:ext}), separate from the spine archives so declared proxies remain explicit. Each module writes \texttt{results/ext\_$<$module$>$.\{npz,json\}} with \texttt{headline} (strings $\le80$ chars except \texttt{conclusion}/\texttt{status}), non-empty \texttt{caveats}, and \texttt{provenance} (tier, argv, versions, frozen constants). \texttt{tests/test\_ext\_archives.py} enforces schema, non-empty arrays, constant parity with \texttt{sglsim}, and blocks mislabeled quantities. Key structural caveats: \texttt{cloud\_physics} includes both unmatched sensitivity-range arms and cover-matched \texttt{topo\_matched}/\texttt{anchor\_strong\_matched} arms reproducing the surface-coupled collapse (\texttt{collapse\_reproduced = true}, Sec.~\ref{sec:discussion}iii); \texttt{fisher\_bounds} flags its pseudo-inverse floor as degenerate (\texttt{crlb\_informative = false}); \texttt{disk\_kernel} now uses \citet{tt23ext} Eq.~(18) for solar $J_2$.
 
 \begin{table*}[t]
 \centering
@@ -2078,12 +2086,12 @@ Module & Question & Basis \\
 {\tt scheduling} & Pass placement and phase-aliasing invariance & resampled cadence \\
 {\tt priors} & Alternative prior comparison (TV, dictionary) & surrogate priors (Sec.~\ref{sec:priors}) \\
 {\tt observable\_roc} & Feature detectability $d'$ vs.\ nulls & matched-filter $d'$ \\
-{\tt cloud\_physics} & Topographically anchored cloud sensitivity range & static offset + OU; the arms realize different cloud covers \\
+{\tt cloud\_physics} & Cover-matched topographic/anchored cloud collapse & OU + matched-cover arms \\
 {\tt swarm} & Two-aperture joint inversion gain ($N=2$) & joint solve \\
 {\tt target\_uncertainty} & Propagated distance/flux/$D_{\rm img}$ errors & analytic propagation \\
 {\tt optical\_kernel\_study} & Quadrature, grid convergence, 4-rung kernel ladder & $N_{\rm sub}=16$, 4 kernels \\
 {\tt reg\_parity} & Basis $\times$ blind-selector parity factorial & GCV/CV4 across 3 bases \\
-{\tt phase\_identifiability} & $SO(2)$ gauge and matched 87.3~d C3b/C3c comparison & shift-invariant + coadds \\
+{\tt phase\_identifiability} & $SO(2)$ gauge and matched 87.47~d C3b/C3c comparison & shift-invariant + coadds \\
 \bottomrule
 \end{tabular}
 \end{table*}
@@ -2118,8 +2126,8 @@ Invocation & Stages & What it establishes \\
 \end{table*}
 
 Three automated gates verify the tree on every push (\texttt{.github/workflows/verify.yml}).
-The pytest suite (629 test functions, 879 collected
-checks, 857 of them in the default fast tier), numeric provenance
+The pytest suite (633 test functions, 883 collected
+checks, 861 of them in the default fast tier), numeric provenance
 (\texttt{tools/derive\_stats.py}, \texttt{tools/claims.py}, \texttt{tools/doc\_numbers.py},
 and \texttt{tools/manuscript\_outline.py}), and a scratch-tree \texttt{latexmk}
 rebuild compared by page count and flattened text (\texttt{tools/check\_pdf\_build.sh}).
