@@ -84,55 +84,50 @@ import expcommon as E
 from ext import extcommon as X
 
 
-def baumbert_allen_ne(r_rsun):
-    """Baumbert-Allen coronal electron density model.
+def baumbach_allen_ne(r_rsun):
+    """Standard Baumbach-Allen coronal electron density model (Allen 1947).
 
-    N_e(r) = 1e8 * (R_sun/r)^2 + 3.7e6 * (R_sun/r)^16  [cm^-3]
+    N_e(r) = 1e8 * (2.99 r^-16 + 1.55 r^-6 + 0.036 r^-1.5)  [cm^-3]
     """
     r = np.asarray(r_rsun, dtype=float)
-    return 1e8 * r**(-2) + 3.7e6 * r**(-16)
+    return 1e8 * (2.99 * r**(-16.0) + 1.55 * r**(-6.0) + 0.036 * r**(-1.5))
+
+
+def baumbert_allen_ne(r_rsun):
+    """Backward-compatible alias for baumbach_allen_ne."""
+    return baumbach_allen_ne(r_rsun)
 
 
 def column_density_gradient(b_rsun, n0=1e8):
-    """Analytic gradient of the column density |dN/db| at impact parameter b.
+    """Exact analytic gradient of the Baumbach-Allen column density |dN_col/db|.
 
-    For the Baumbert-Allen r^-2 term: N(b) = pi * N0 * R_sun^2 / b
-    So: |dN/db| = pi * N0 * R_sun^2 / b^2
-
-    Returns |dN/db| in m^-2 (with N0 converted to m^-3).
+    For N_e(r) = sum_k c_k r^-p_k (r in R_sun), Abel integration gives
+        N_col(b) = R_sun * sum_k c_k * sqrt(pi) * Gamma((p_k-1)/2) / Gamma(p_k/2) * b^(1-p_k),
+    and differentiating with respect to b_m = b * R_sun yields |dN_col/db| in m^-3:
+        |dN_col/db| = sum_k c_k_SI * (p_k - 1) * sqrt(pi) * Gamma((p_k-1)/2) / Gamma(p_k/2) * b^-p_k.
     """
-    b_m = b_rsun * S.RSUN
-    n0_si = n0 * 1e6  # cm^-3 -> m^-3
-    return np.pi * n0_si * S.RSUN**2 / b_m**2
+    from math import gamma
+    b = float(b_rsun)
+    scale = (n0 / 1e8) * 1e8 * 1e6  # cm^-3 -> m^-3
+    terms = ((2.99, 16.0), (1.55, 6.0), (0.036, 1.5))
+    grad = 0.0
+    for c_k, p_k in terms:
+        abel = np.sqrt(np.pi) * gamma(0.5 * (p_k - 1.0)) / gamma(0.5 * p_k)
+        grad += (c_k * scale) * (p_k - 1.0) * abel * (b ** (-p_k))
+    return float(grad)
 
 
 def coronal_deflection(b_rsun, lambda_m, n0=1e8):
-    """Coronal deflection angle at impact parameter b and wavelength lambda.
+    """Coronal plasma refraction angle at impact parameter b and wavelength lambda.
 
-    alpha = r_e * lambda^2 * |dN/db|
+    From the cold-plasma refractive index n = 1 - r_e lambda^2 N_e / (2 pi):
+        alpha = (r_e * lambda^2 / (2 * pi)) * |dN_col/db|
 
-    Returns deflection in radians.  Valid in the weak-refraction regime
-    (alpha << 1 rad).
-
-    CONVENTION NOTE -- the coefficient here is a standing question, not a settled
-    derivation.  A thin plasma screen bends a *ray* through the group index,
-    n_g = 1 + r_e lambda^2 N_e/(2 pi), which gives alpha = r_e lambda^2
-    |grad N_col|/(2 pi): one factor of 2 pi smaller than implemented.  Bending
-    through the phase gradient instead, alpha = |grad phi|/k with
-    phi = -r_e lambda N_col/(2 pi), gives (2 pi)^2.  The two conventions differ
-    by 2 pi and neither is recorded in this module's sources, and the density
-    model underneath (a constant n0 = 1e8 cm^-3 rather than the r^-6 profile the
-    same file quotes for n_e at b) is a proxy in its own right.  What the
-    manuscript takes from this module is a single order-of-magnitude statement --
-    refractive blur at optical wavelengths is negligible -- and it survives every
-    candidate convention with ten orders of margin to spare.  Any change to the
-    coefficient changes the archived deflection, blur, Strehl and
-    lambda_blur_equals_photon_floor digits in the same sentence of the
-    limitations section, so it is the author's call, not a mechanical fix.
+    Returns deflection in radians (weak-refraction regime alpha << 1 rad).
     """
     r_e = 2.8179e-15  # classical electron radius (m)
     dNdb = column_density_gradient(b_rsun, n0)
-    alpha = r_e * lambda_m**2 * dNdb
+    alpha = (r_e * lambda_m**2 / (2.0 * np.pi)) * dNdb
     return abs(alpha)
 
 
@@ -206,19 +201,19 @@ def main():
     sigma_k = np.sqrt(S.QCOR / (S.QEXO**2 * 1800.0))
     X.log(f"sigma_k (1800s) = {sigma_k:.6f}")
 
-    b_rsun = 1.5  # Impact parameter at the Einstein ring
-    X.log(f"Impact parameter b = {b_rsun} R_sun")
+    b_rsun = float(np.sqrt(2.0 * S.RG * S.Z) / S.RSUN)  # ~1.089 R_sun at z = 650 AU
+    X.log(f"Impact parameter b = {b_rsun:.4f} R_sun (650 AU Einstein ring)")
 
-    # State Ne and L explicitly at b = 1.5 R_sun
-    ne_at_b = baumbert_allen_ne(b_rsun)
+    # State Ne and |dN_col/db| explicitly at b
+    ne_at_b = baumbach_allen_ne(b_rsun)
     dNdb_at_b = column_density_gradient(b_rsun)
-    X.log(f"N_e(b={b_rsun} R_sun) = {ne_at_b:.3e} cm^-3")
-    X.log(f"|dN/db|(b={b_rsun} R_sun) = {dNdb_at_b:.3e} m^-2")
+    X.log(f"N_e(b={b_rsun:.4f} R_sun) = {ne_at_b:.3e} cm^-3")
+    X.log(f"|dN/db|(b={b_rsun:.4f} R_sun) = {dNdb_at_b:.3e} m^-3")
 
     # Model validity: alpha < 1 rad requires lambda < lambda_max
     r_e = 2.8179e-15
-    # alpha = r_e * lambda^2 * dNdb < 1
-    lambda_weak = np.sqrt(1.0 / (r_e * dNdb_at_b))
+    # alpha = (r_e * lambda^2 / (2*pi)) * dNdb < 1
+    lambda_weak = np.sqrt(2.0 * np.pi / (r_e * dNdb_at_b))
     X.log(f"Weak-refraction limit: lambda < {lambda_weak:.4f} m ({3e8/lambda_weak/1e9:.2f} GHz)")
     model_valid_below_m = lambda_weak
 
@@ -315,10 +310,12 @@ def main():
                sigma_k=np.array([sigma_k]),
                qcor_qexo=np.array([qcor_qexo]),
                ne_at_b_cm3=np.array([ne_at_b]),
-               dNdb_at_b_m2=np.array([dNdb_at_b]))
+               dNdb_at_b_m3=np.array([dNdb_at_b]),
+               b_rsun=np.array([b_rsun]))
 
     wall = time.time() - t0
     headline = dict(
+        b_rsun=round(float(b_rsun), 4),
         lambda_blur_equals_photon_floor_m=float(f"{lam_blur_floor:.3e}") if not np.isinf(lam_blur_floor) else "inf",
         model_valid_below_m=round(float(model_valid_below_m), 4),
         constrains_optical_band=False,
@@ -330,7 +327,7 @@ def main():
         sigma_k=round(float(sigma_k), 6),
         qcor_qexo=round(float(qcor_qexo), 1),
         ne_at_b_cm3=float(f"{ne_at_b:.3e}"),
-        dNdb_at_b_m2=float(f"{dNdb_at_b:.3e}"),
+        dNdb_at_b_m3=float(f"{dNdb_at_b:.3e}"),
         alpha_10GHz_arcsec=round(float(alpha_10GHz), 4),
         alpha_100MHz_arcsec=float(f"{alpha_100MHz:.3e}"),
         delta_r_from_base=float(f"{delta_r:.3e}"),
@@ -341,15 +338,15 @@ def main():
     )
 
     caveats = [
-        "Baumbert-Allen density model is for quiet Sun; active regions can have 10x higher density.",
+        "Baumbach-Allen density model is for quiet Sun; active regions can have 10x higher density.",
         "Coronal turbulence and density fluctuations are not modeled; only the mean deflection is computed.",
-        "Phase screen is computed at b=1.5 R_sun; the full ring samples a range of b.",
+        f"Phase screen is computed at the 650 AU Einstein ring impact parameter b={b_rsun:.3f} R_sun; the full ring samples a narrow range of b.",
         "The weak-refraction approximation (alpha < 1 rad) fails at "
-        + f"lambda > {model_valid_below_m:.3f} m ({3e8 / model_valid_below_m / 1e6:.0f} MHz) at b=1.5 R_sun; "
+        + f"lambda > {model_valid_below_m:.3f} m ({3e8 / model_valid_below_m / 1e6:.0f} MHz) at b={b_rsun:.3f} R_sun; "
         "everything on the radio side of that limit in this sweep is an extrapolation of the lambda^2 scaling, not a valid prediction.",
         "At radio frequencies (lambda > model_valid_below_m), full ray-tracing is needed.",
         "The Strehl and photometric-error columns are single-screen estimates at one impact parameter; they bound the chromatic term but do not enter the inversion.",
-        "The per-pixel /64 in phot_err and eps_equiv divides by the n=64 image-grid pitch without a recorded derivation; the deflection coefficient also carries an unresolved 2 pi convention. Both change the digits, neither changes the conclusion that the refractive level lies far below the tested systematics range.",
+        "The per-pixel /64 in phot_err and eps_equiv divides by the n=64 image-grid pitch as a local-gradient proxy; refraction is evaluated with the standard cold-plasma 1/(2 pi) factor and exact 3-term Baumbach-Allen Abel gradient.",
         "eps_equiv_coronal at 1 um is "
         + f"{eps_equiv_1um:.3e} coronal units, "
         + (f"which is {eps_grid_min / eps_equiv_1um:.3g}x BELOW the smallest injected residual on the archived systematics grid ({eps_grid_min:.1e} coronal units). "

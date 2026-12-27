@@ -232,8 +232,8 @@ bash tools/verify_numbers.sh          # all of the below, in one command
 
 | Tool | Question it answers | What the tree currently says |
 | --- | --- | --- |
-| `tools/derive_stats.py` | Which numbers does the paper derive from archives rather than read off them? | 1241 statistics in 8 families, in `tools/derived_stats.json` |
-| `tools/claims.py` | Can every printed number be traced to an archived value, or to arithmetic over one? | 672 ledger entries, of which 648 are harvested claims and 24 are prose arithmetic re-evaluated from archived inputs; 2060 printed numbers examined, 0 unexplained, 753 exempt for length and ratcheted |
+| `tools/derive_stats.py` | Which numbers does the paper derive from archives rather than read off them? | 1229 statistics in 8 families, in `tools/derived_stats.json` |
+| `tools/claims.py` | Can every printed number be traced to an archived value, or to arithmetic over one? | 646 ledger entries, of which 622 are harvested claims and 24 are prose arithmetic re-evaluated from archived inputs; 1919 printed numbers examined, 0 unexplained, 682 exempt for length and ratcheted |
 | `tools/manuscript_outline.py` | Is the document the shape its own abstract claims, in the order it claims? | 22 pages, 11 figures, 18 tables, 28 references, 18 numbered equations, 4 appendices, 0 findings |
 | `tools/doc_numbers.py` | Do the README, the test documentation, Appendix D and CI still state the same counts as the tree? | 33 documented claims, 59 numbers, 25 module rows, 0 findings |
 

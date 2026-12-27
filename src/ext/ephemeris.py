@@ -91,26 +91,9 @@ def spin_ephemeris_phase_requirement(delta_t_s, prot=S.PROT):
     return 2 * np.pi * delta_t_s / prot
 
 
-def z_drift_rate(z_au=650.0, v_sc_ms=30e3):
-    """Rate of z drift along the focal line.
-
-    For a spacecraft with velocity v_sc along the Sun-spacecraft line,
-    the z drift rate is:
-
-        dz/dt = v_sc
-
-    Over a 90-day campaign, the z drift is:
-        delta_z = v_sc * 90 * 86400
-
-    For v_sc = 30 km/s (typical heliocentric):
-        delta_z = 30e3 * 90 * 86400 = 2.33e11 m = 1.56 AU
-
-    That is 0.24% of z = 650 AU, so a free coasting trajectory moves the focal
-    distance by a small fraction of itself over one campaign; this module
-    reports the drift and stops there, because propagating it would require
-    re-deriving the operator at a new z, which is not in scope.
-    """
-    campaign_s = 90.0 * 86400.0
+def z_drift_rate(z_au=650.0, v_sc_ms=30e3, duration_days=90.0):
+    """Rate of z drift along the focal line over duration_days (default 90 d)."""
+    campaign_s = float(duration_days) * 86400.0
     delta_z_m = v_sc_ms * campaign_s
     delta_z_au = delta_z_m / S.AU
     return delta_z_au
@@ -190,9 +173,17 @@ def main():
     phase_err_1 = spin_ephemeris_phase_requirement(delta_t_1)
     X.log(f"Phase error for delta_t=1s: {np.rad2deg(phase_err_1):.4f} deg")
 
-    # z drift
+    # z drift: keep 30 km/s (6.33 AU/yr) baseline alongside 25 AU/yr and 32.5 AU/yr mission drifts
     dz = z_drift_rate(650.0, 30e3)
-    X.log(f"z drift over 90d at 30 km/s: {dz:.3f} AU = {100*dz/650.0:.3f}% of z")
+    au_m = 1.495978707e11
+    yr_s = 365.25 * 86400.0
+    v_25auyr = 25.0 * au_m / yr_s
+    v_32_5auyr = 32.5 * au_m / yr_s
+    dz_25 = z_drift_rate(650.0, v_25auyr)
+    dz_32_5 = z_drift_rate(650.0, v_32_5auyr)
+    dz_32_5_87_47d = z_drift_rate(650.0, v_32_5auyr, duration_days=87.466)
+    X.log(f"z drift over 90d at 30 km/s (6.33 AU/yr): {dz:.3f} AU = {100*dz/650.0:.3f}% of z")
+    X.log(f"z drift over 90d at 25 AU/yr: {dz_25:.3f} AU; at 32.5 AU/yr: {dz_32_5:.3f} AU (87.47d: {dz_32_5_87_47d:.3f} AU)")
 
     # --- Save archives ---
     X.save_npz("ephemeris",
@@ -205,6 +196,10 @@ def main():
         beta_ecl_max_diff_deg=round(float(beta_diff.max()), 3),
         z_drift_90d_au=round(dz, 3),
         z_drift_90d_frac_of_z=round(dz / 650.0, 5),
+        z_drift_90d_25auyr_au=round(dz_25, 3),
+        z_drift_90d_32_5auyr_au=round(dz_32_5, 3),
+        z_drift_87_47d_32_5auyr_au=round(dz_32_5_87_47d, 3),
+        dimg_expansion_32_5auyr_pct=round(100.0 * (np.sqrt((650.0 + dz_32_5) / 650.0) - 1.0), 3),
         phase_err_8_64s_deg=round(float(np.rad2deg(phase_err_8_64)), 4),
         phase_err_1s_deg=round(float(np.rad2deg(phase_err_1)), 4),
         top_target=table[0]["name"],

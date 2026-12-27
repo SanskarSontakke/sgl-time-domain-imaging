@@ -145,55 +145,35 @@ def _stationkeeping_tolerance(rho_offset, epsilon_budget=1e-6, n=64):
                 drho_max_epsilon=float(epsilon_budget))
 
 
-def _run_joint_inversion(operators, camp, truthF, truth_c, sigma_cl, seed):
+def _run_joint_inversion(operators, camp, truthF, truth_c, sigma_cl, seed, F_list=None):
     """Run a joint inversion with N operators (spacecraft).
-    
-    Stack the data vectors and forward matrices, then solve with the same
-    GLS profiler as the single-aperture case.
+
+    Accumulates each spacecraft's exact profiled normal system (A_i, b_i) and
+    solves the combined regularized system (sum_i A_i + lam_eff L^T L) s = sum_i b_i.
     """
-    n_ops = len(operators)
-    
-    # Simulate data for each spacecraft
-    all_y = []
-    all_sigma = []
-    all_F = []
-    
+    LtL = S.build_laplacian(NLAT, NLON)
+    ns = NLAT * NLON
+    A_joint = np.zeros((ns, ns), dtype=np.float64)
+    b_joint = np.zeros(ns, dtype=np.float64)
+
     for i, op in enumerate(operators):
-        # Each spacecraft sees the same truth but through its own kernel
-        # and with independent noise
         cloud = S.CloudModel(NLAT * 2, NLON * 2, fc=0.55, tau_days=4.0, seed=100 + seed)
         dat = S.simulate_dataset(camp, truthF, cloud, op, seed=seed + i, nsub=16)
-        all_y.append(dat["y"])
-        all_sigma.append(dat["sigma"])
-        
-        # Build forward matrix for this operator
-        F_i = S.build_F(camp, op, NLAT, NLON, nsub=16)
-        all_F.append(F_i)
-        
-        # Free memory
-        del cloud, dat
-    
-    # Stack: joint data vector is [y_1; y_2; ...; y_N]
-    y_joint = np.concatenate(all_y)
-    sigma_joint = np.concatenate(all_sigma)
-    F_joint = np.vstack(all_F)
-    
-    # Free individual matrices
-    del all_F, all_y, all_sigma
-    
-    # Solve joint inversion
-    LtL = S.build_laplacian(NLAT, NLON)
-    s_joint = S.solve_gls_profiled(
-        F_joint, y_joint, camp, sigma_joint,
-        sigma_cl, 4.0, 3e-3, LtL,
-        deflate=True, anchor=True)
-    
-    # Evaluate
+        F_i = F_list[i] if F_list is not None else S.build_F(camp, op, NLAT, NLON, nsub=16)
+        _, diag_i = S.solve_gls_profiled(
+            F_i, dat["y"], camp, dat["sigma"],
+            sigma_cl, 4.0, 0.0, LtL,
+            deflate=True, anchor=True, return_diag=True)
+        A_joint += diag_i["A"]
+        b_joint += diag_i["b"]
+        del cloud, dat, diag_i
+        if F_list is None:
+            del F_i
+
+    lam_eff = 3e-3 * np.trace(A_joint) / np.trace(LtL)
+    s_joint = np.linalg.solve(A_joint + lam_eff * LtL, b_joint)
     e_joint = S.eval_map(s_joint, truth_c)
-    
-    # Clean up
-    del F_joint, y_joint, sigma_joint, LtL
-    
+    del A_joint, b_joint, LtL
     return e_joint
 
 
@@ -314,10 +294,11 @@ def main():
         
         for N in [2]:  # Only try N=2 (N=4 would need ~4 GB)
             ops = operators[N]
+            F_list = [S.build_F(camp, op, NLAT, NLON, nsub=16) for op in ops]
             r_list, ssim_list = [], []
             for seed in seeds[:2]:  # Only 2 seeds to save time
                 try:
-                    e = _run_joint_inversion(ops, camp, truthF, truth_c, sigma_cl, seed)
+                    e = _run_joint_inversion(ops, camp, truthF, truth_c, sigma_cl, seed, F_list=F_list)
                     r_list.append(e["pearson"])
                     ssim_list.append(e["ssim"])
                     log(f"    N={N}, seed={seed}: r={e['pearson']:.4f}, ssim={e['ssim']:.4f}")

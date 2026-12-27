@@ -40,12 +40,12 @@ import expcommon as E
 from ext import extcommon as X
 
 
-LAM_GRID = np.logspace(-3, 3, 13)
+LAM_GRID = np.logspace(-3, 5, 13)
 ELL_BANDS = [(1, 3), (4, 6), (7, 10), (11, 15), (16, 20)]
 
 
 def _batch_profiled_subset_passes(F, camp, dats, sigma_cl, tau_days, pass_ids,
-                                  white=False, deflate=True, anchor=True, chunk_mb=220.0):
+                                  white=False, deflate=True, anchor=True, chunk_mb=220.0, need_A=True):
     """Exact whitened/profiled (A, B[m], Y2[m]) on a subset of passes for ALL seeds at once.
 
     Slot deflation and OU whitening are computed strictly inside `pass_ids` so
@@ -60,7 +60,7 @@ def _batch_profiled_subset_passes(F, camp, dats, sigma_cl, tau_days, pass_ids,
     st = S.raster_stack(camp)
     idx_all = st["idx"][pass_ids]
     dt_all = st["dt"][np.ix_(pass_ids, pass_ids)]
-    A0 = np.zeros((ns, ns), dtype=np.float64)
+    A0 = np.zeros((ns, ns), dtype=np.float64) if need_A else None
     b0 = np.zeros((m, ns), dtype=np.float64)
     y2_0 = np.zeros(m, dtype=np.float64)
     qvec = np.zeros(ns, dtype=np.float64)
@@ -90,10 +90,11 @@ def _batch_profiled_subset_passes(F, camp, dats, sigma_cl, tau_days, pass_ids,
             Ci = np.linalg.inv(var)
         Cf = np.matmul(Ci, Fq)
         Fq2 = Fq.reshape(cj * nsc * mp_sub, ns)
-        A0 += Fq2.T @ Cf.reshape(cj * nsc * mp_sub, ns)
+        if need_A:
+            A0 += Fq2.T @ Cf.reshape(cj * nsc * mp_sub, ns)
         y_blk = ys[:, idx_all[:, j0:j1]].transpose(0, 2, 3, 1)
         Cy = np.einsum("cnab,mcnb->mcna", Ci, y_blk)
-        b0 += np.einsum("pq,mp->mq", Fq2, Cy.reshape(m, cj * nsc * mp_sub))
+        b0 += Cy.reshape(m, cj * nsc * mp_sub) @ Fq2
         y2_0 += np.sum(y_blk * Cy, axis=(1, 2, 3))
         del Fq, Fq2
         if not deflate:
@@ -105,8 +106,9 @@ def _batch_profiled_subset_passes(F, camp, dats, sigma_cl, tau_days, pass_ids,
         Sj = np.linalg.inv(Hj)
         Gj2 = Gj.reshape(cj * mp_sub, ns)
         Sg = np.einsum("cab,mcb->mca", Sj, gj)
-        A0 -= Gj2.T @ np.matmul(Sj, Gj).reshape(cj * mp_sub, ns)
-        b0 -= np.einsum("pq,mp->mq", Gj2, Sg.reshape(m, cj * mp_sub))
+        if need_A:
+            A0 -= Gj2.T @ np.matmul(Sj, Gj).reshape(cj * mp_sub, ns)
+        b0 -= Sg.reshape(m, cj * mp_sub) @ Gj2
         y2_0 -= np.sum(gj * Sg, axis=(1, 2))
         if anchor:
             u1 = Sj.sum(axis=2).reshape(cj * mp_sub)
@@ -114,7 +116,8 @@ def _batch_profiled_subset_passes(F, camp, dats, sigma_cl, tau_days, pass_ids,
             qvec += Gj2.T @ u1
             m_tot += Sg.sum(axis=(1, 2))
     if deflate and anchor:
-        A0 = A0 + np.outer(qvec, qvec) / S_tot
+        if need_A:
+            A0 = A0 + np.outer(qvec, qvec) / S_tot
         b0 = b0 + np.outer(m_tot / S_tot, qvec)
         y2_0 = y2_0 + (m_tot * m_tot) / S_tot
     return A0, b0, y2_0
@@ -349,10 +352,18 @@ def _run_block_batched(F, camp, dats, sigma_cl, white, folds, all_p, n_obs, n_ef
             lam_gne, _, _ = spec.select_gcv(bb, y2, LAM_GRID, n_eff_obs=n_eff_defl)
             lam_cv4 = float(LAM_GRID[int(np.argmin(cv_scores[i]))])
             best_or, lam_or = -2.0, float(LAM_GRID[0])
+            nlat_t, nlon_t = truth_c.shape
+            lat_t = (np.arange(nlat_t) + 0.5) / nlat_t * 180.0 - 90.0
+            sel_t = np.abs(lat_t) <= 60.0
+            b_t = truth_c[sel_t].ravel()
+            b_t_c = b_t - b_t.mean()
+            b_t_n = float(np.linalg.norm(b_t_c))
             for lam in LAM_GRID:
                 x = spec.solve(bb, lam)
                 s = (proj @ x) if proj is not None else x
-                rc = S.eval_map(s, truth_c)["pearson"]
+                a_t = s.reshape(nlat_t, nlon_t)[sel_t].ravel()
+                a_t_c = a_t - a_t.mean()
+                rc = float(np.dot(a_t_c, b_t_c) / max(np.linalg.norm(a_t_c) * b_t_n, 1e-15))
                 if rc > best_or:
                     best_or, lam_or = rc, float(lam)
             sel_lams = dict(

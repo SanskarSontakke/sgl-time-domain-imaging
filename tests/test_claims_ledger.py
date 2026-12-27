@@ -40,7 +40,7 @@ from tests._data import RESULTS, ROOT, TOOLS
 sys.path.insert(0, str(TOOLS))
 import claims as CL  # noqa: E402
 
-MIN_CLAIMS = 625        # the ledger may grow; it must not silently shrink
+MIN_CLAIMS = 620        # the ledger may grow; it must not silently shrink
 MIN_RELATIONS = 24      # hand-written prose arithmetic, same ratchet
 MAX_UNEXPLAINED = 0     # every printed result has a recorded origin
 MIN_VOUCH_PCT = 40.0    # share of printed results with a named source

@@ -329,107 +329,185 @@ def main():
     # models below can be compared at matched weather, not just matched sigma_cl.
     cover_ou = float(np.asarray(clouds["covers"], dtype=float)[3, :len(seeds)].mean())
     # Read the archived surface-coupled collapse case directly from audit.json.
-    import json as _json
-    _au = _json.loads((X.DATA / "audit.json").read_text())
+    import json
+    _au = json.loads((X.DATA / "audit.json").read_text())
     _rc = _au["robust_clim"]
     _surf_key = next((k for k in _rc if "surf" in k.lower()), None)
     archived_surf = _rc[_surf_key] if _surf_key else None
     archived_collapse_r = (((archived_surf or {}).get("pearson") or {}).get("mean"))
 
+    only_arg = next((a.split("=", 1)[1] for a in sys.argv[1:] if a.startswith("--only=")), None)
+    only_set = set(only_arg.split(",")) if only_arg else None
+    def _want(tag): return only_set is None or tag in only_set
+
     # ------------------------------------------------------------------
     # (a) Markov cloud model
     # ------------------------------------------------------------------
-    log("Running Markov cloud model...")
-    r_markov = []
-    c_markov = []
-    for seed in seeds:
-        cloud = MarkovCloudModel(NLATF, NLONF, fc=0.55, tau_days=4.0, seed=100 + seed)
-        try:
-            e = _run_reconstruction_with_cloud(cloud, camp, truthF, truth_c, sgl,
-                                                sigma_cl, seed)
-            r_markov.append(e["pearson"])
-            c_markov.append(e["cover"])
-        except Exception as ex:
-            log(f"  Markov seed={seed}: failed ({ex})")
-    r_markov = np.array(r_markov) if r_markov else np.array([])
-    c_markov = np.array(c_markov) if c_markov else np.array([])
-    log(f"  Markov: r = {r_markov.mean():.4f} +/- "
-        f"{r_markov.std(ddof=1)/np.sqrt(len(r_markov)):.4f}, "
-        f"final-frame cover = {c_markov.mean():.4f} (fiducial {cover_ou:.4f})")
+    ck_m = E.CACHE / f"cp_markov_n{len(seeds)}.json"
+    if ck_m.exists():
+        _dm = json.loads(ck_m.read_text(encoding="utf-8"))
+        r_markov, c_markov = np.array(_dm["r"]), np.array(_dm["c"])
+        log(f"Loaded cached Markov: r = {r_markov.mean():.4f}")
+    elif _want("markov"):
+        log("Running Markov cloud model...")
+        r_markov, c_markov = [], []
+        for seed in seeds:
+            cloud = MarkovCloudModel(NLATF, NLONF, fc=0.55, tau_days=4.0, seed=100 + seed)
+            try:
+                e = _run_reconstruction_with_cloud(cloud, camp, truthF, truth_c, sgl,
+                                                    sigma_cl, seed)
+                r_markov.append(e["pearson"]); c_markov.append(e["cover"])
+            except Exception as ex:
+                log(f"  Markov seed={seed}: failed ({ex})")
+        r_markov, c_markov = np.array(r_markov), np.array(c_markov)
+        ck_m.write_text(json.dumps({"r": r_markov.tolist(), "c": c_markov.tolist()}), encoding="utf-8")
+        log(f"  Markov: r = {r_markov.mean():.4f} +/- "
+            f"{r_markov.std(ddof=1)/np.sqrt(len(r_markov)):.4f}, "
+            f"final-frame cover = {c_markov.mean():.4f} (fiducial {cover_ou:.4f})")
+    else:
+        r_markov, c_markov = np.array([]), np.array([])
 
     # ------------------------------------------------------------------
     # (b) Hawkes cloud model
     # ------------------------------------------------------------------
-    log("Running Hawkes cloud model...")
-    r_hawkes = []
-    c_hawkes = []
-    for seed in seeds:
-        cloud = HawkesCloudModel(NLATF, NLONF, fc=0.55, tau_days=4.0, seed=100 + seed)
-        try:
-            e = _run_reconstruction_with_cloud(cloud, camp, truthF, truth_c, sgl,
-                                                sigma_cl, seed)
-            r_hawkes.append(e["pearson"])
-            c_hawkes.append(e["cover"])
-        except Exception as ex:
-            log(f"  Hawkes seed={seed}: failed ({ex})")
-    r_hawkes = np.array(r_hawkes) if r_hawkes else np.array([])
-    c_hawkes = np.array(c_hawkes) if c_hawkes else np.array([])
-    if len(r_hawkes) > 1:
-        log(f"  Hawkes: r = {r_hawkes.mean():.4f} +/- "
-            f"{r_hawkes.std(ddof=1)/np.sqrt(len(r_hawkes)):.4f}, "
-            f"final-frame cover = {c_hawkes.mean():.4f}")
+    ck_h = E.CACHE / f"cp_hawkes_n{len(seeds)}.json"
+    if ck_h.exists():
+        _dh = json.loads(ck_h.read_text(encoding="utf-8"))
+        r_hawkes, c_hawkes = np.array(_dh["r"]), np.array(_dh["c"])
+        log(f"Loaded cached Hawkes: r = {r_hawkes.mean():.4f}")
+    elif _want("hawkes"):
+        log("Running Hawkes cloud model...")
+        r_hawkes, c_hawkes = [], []
+        for seed in seeds:
+            cloud = HawkesCloudModel(NLATF, NLONF, fc=0.55, tau_days=4.0, seed=100 + seed)
+            try:
+                e = _run_reconstruction_with_cloud(cloud, camp, truthF, truth_c, sgl,
+                                                    sigma_cl, seed)
+                r_hawkes.append(e["pearson"]); c_hawkes.append(e["cover"])
+            except Exception as ex:
+                log(f"  Hawkes seed={seed}: failed ({ex})")
+        r_hawkes, c_hawkes = np.array(r_hawkes), np.array(c_hawkes)
+        ck_h.write_text(json.dumps({"r": r_hawkes.tolist(), "c": c_hawkes.tolist()}), encoding="utf-8")
+        if len(r_hawkes) > 1:
+            log(f"  Hawkes: r = {r_hawkes.mean():.4f} +/- "
+                f"{r_hawkes.std(ddof=1)/np.sqrt(len(r_hawkes)):.4f}, "
+                f"final-frame cover = {c_hawkes.mean():.4f}")
+        else:
+            log(f"  Hawkes: r = {r_hawkes.mean():.4f}")
     else:
-        log(f"  Hawkes: r = {r_hawkes.mean():.4f}")
+        r_hawkes, c_hawkes = np.array([]), np.array([])
 
     # ------------------------------------------------------------------
     # (c) Topographically anchored cloud model
     # ------------------------------------------------------------------
-    log("Running topographically anchored cloud model...")
-    # Coarsen truth map for orographic proxy
     truth_c_full = truthF  # fine grid
-    r_topo = []
-    c_topo = []
-    for seed in seeds:
-        cloud = TopoAnchoredCloudModel(NLATF, NLONF, fc=0.55, tau_days=4.0,
-                                        seed=100 + seed, anchor_strength=0.5,
-                                        truth_map=truth_c_full)
-        try:
-            e = _run_reconstruction_with_cloud(cloud, camp, truthF, truth_c, sgl,
-                                                sigma_cl, seed)
-            r_topo.append(e["pearson"])
-            c_topo.append(e["cover"])
-        except Exception as ex:
-            log(f"  Topo seed={seed}: failed ({ex})")
-    r_topo = np.array(r_topo) if r_topo else np.array([])
-    c_topo = np.array(c_topo) if c_topo else np.array([])
-    log(f"  Topo: r = {r_topo.mean():.4f} +/- "
-        f"{r_topo.std(ddof=1)/np.sqrt(len(r_topo)):.4f}, "
-        f"final-frame cover = {c_topo.mean():.4f}")
+    ck_t = E.CACHE / f"cp_topo_n{len(seeds)}.json"
+    if ck_t.exists():
+        _dt = json.loads(ck_t.read_text(encoding="utf-8"))
+        r_topo, c_topo = np.array(_dt["r"]), np.array(_dt["c"])
+        log(f"Loaded cached Topo: r = {r_topo.mean():.4f}")
+    elif _want("topo"):
+        log("Running topographically anchored cloud model...")
+        r_topo, c_topo = [], []
+        for seed in seeds:
+            cloud = TopoAnchoredCloudModel(NLATF, NLONF, fc=0.55, tau_days=4.0,
+                                            seed=100 + seed, anchor_strength=0.5,
+                                            truth_map=truth_c_full)
+            try:
+                e = _run_reconstruction_with_cloud(cloud, camp, truthF, truth_c, sgl,
+                                                    sigma_cl, seed)
+                r_topo.append(e["pearson"]); c_topo.append(e["cover"])
+            except Exception as ex:
+                log(f"  Topo seed={seed}: failed ({ex})")
+        r_topo, c_topo = np.array(r_topo), np.array(c_topo)
+        ck_t.write_text(json.dumps({"r": r_topo.tolist(), "c": c_topo.tolist()}), encoding="utf-8")
+        log(f"  Topo: r = {r_topo.mean():.4f} +/- "
+            f"{r_topo.std(ddof=1)/np.sqrt(len(r_topo)):.4f}, "
+            f"final-frame cover = {c_topo.mean():.4f}")
+    else:
+        r_topo, c_topo = np.array([]), np.array([])
 
     # ------------------------------------------------------------------
     # (d) Same anchored model with the offset doubled.
     # ------------------------------------------------------------------
-    # Static orographic offset x2: strengthens the static spatial offset added
-    # to the decorrelating OU field, testing orographic bias without locking
-    # temporal weather evolution to planetary rotation.
-    log("Running strong-anchor arm (static orographic offset x2)...")
-    r_anchor = []
-    c_anchor = []
-    for seed in seeds:
-        cloud = TopoAnchoredCloudModel(NLATF, NLONF, fc=0.55, tau_days=4.0,
-                                        seed=100 + seed, anchor_strength=1.0,
-                                        truth_map=truth_c_full)
-        try:
-            e = _run_reconstruction_with_cloud(cloud, camp, truthF, truth_c, sgl,
-                                                sigma_cl, seed)
-            r_anchor.append(e["pearson"])
-            c_anchor.append(e["cover"])
-        except Exception as ex:
-            log(f"  strong-anchor seed={seed}: failed ({ex})")
-    r_anchor = np.array(r_anchor) if r_anchor else np.array([])
-    c_anchor = np.array(c_anchor) if c_anchor else np.array([])
-    log(f"  strong-anchor: r = {np.mean(r_anchor):.4f}, "
-        f"final-frame cover = {np.mean(c_anchor):.4f}")
+    ck_a = E.CACHE / f"cp_anchor_n{len(seeds)}.json"
+    if ck_a.exists():
+        _da = json.loads(ck_a.read_text(encoding="utf-8"))
+        r_anchor, c_anchor = np.array(_da["r"]), np.array(_da["c"])
+        log(f"Loaded cached strong-anchor: r = {r_anchor.mean():.4f}")
+    elif _want("anchor"):
+        log("Running strong-anchor arm (static orographic offset x2)...")
+        r_anchor, c_anchor = [], []
+        for seed in seeds:
+            cloud = TopoAnchoredCloudModel(NLATF, NLONF, fc=0.55, tau_days=4.0,
+                                            seed=100 + seed, anchor_strength=1.0,
+                                            truth_map=truth_c_full)
+            try:
+                e = _run_reconstruction_with_cloud(cloud, camp, truthF, truth_c, sgl,
+                                                    sigma_cl, seed)
+                r_anchor.append(e["pearson"]); c_anchor.append(e["cover"])
+            except Exception as ex:
+                log(f"  strong-anchor seed={seed}: failed ({ex})")
+        r_anchor, c_anchor = np.array(r_anchor), np.array(c_anchor)
+        ck_a.write_text(json.dumps({"r": r_anchor.tolist(), "c": c_anchor.tolist()}), encoding="utf-8")
+        log(f"  strong-anchor: r = {np.mean(r_anchor):.4f}, "
+            f"final-frame cover = {np.mean(c_anchor):.4f}")
+    else:
+        r_anchor, c_anchor = np.array([]), np.array([])
+
+    # ------------------------------------------------------------------
+    # (e) Matched-cover (fc ~ 0.558) comparison to isolate cloud-physics
+    #     structure from realized cloud-cover fraction.
+    # ------------------------------------------------------------------
+    ck_mc = E.CACHE / f"cp_matched_n{len(seeds)}.json"
+    if ck_mc.exists():
+        matched_cover_arms = json.loads(ck_mc.read_text(encoding="utf-8"))
+        log("Loaded cached matched_cover_arms.")
+    elif _want("matched"):
+        log("Running matched-cover (0.558) comparison arms...")
+        matched_cover_arms = {}
+        for label, strength in (("topo_matched", 0.5), ("anchor_strong_matched", 1.0)):
+            r_mc, c_mc = [], []
+            for seed in seeds:
+                cm = TopoAnchoredCloudModel(NLATF, NLONF, fc=0.55, tau_days=4.0,
+                                            seed=100 + seed, anchor_strength=strength,
+                                            truth_map=truth_c_full)
+                # Calibrate threshold q against steady-state g + 0.3*orographic
+                g_ss = cm.g + 0.3 * cm.orographic
+                lo, hi = -4.0, 4.0
+                for _ in range(50):
+                    q = 0.5 * (lo + hi)
+                    cov = float(np.mean(np.clip((g_ss - q) / cm.w, 0.0, 1.0) > 0.5))
+                    if cov > cover_ou:
+                        lo = q
+                    else:
+                        hi = q
+                cm.q = 0.5 * (lo + hi)
+                dat = S.simulate_dataset(camp, truthF, cm, sgl, seed=seed, nsub=16)
+                LtL = S.build_laplacian(NLAT, NLON)
+                s_hat = S.solve_gls_profiled(
+                    E.get_F(camp, sgl), dat["y"], camp, dat["sigma"],
+                    sigma_cl, 4.0, 3e-3, LtL, deflate=True, anchor=True)
+                ev = S.eval_map(s_hat, truth_c)
+                r_mc.append(ev["pearson"])
+                c_mc.append(float(np.mean(cm.opacity() > 0.5)))
+            r_mc_arr = np.array(r_mc)
+            matched_cover_arms[label] = dict(
+                r_mean=float(r_mc_arr.mean()),
+                r_se=float(r_mc_arr.std(ddof=1) / np.sqrt(len(r_mc_arr))) if len(r_mc_arr) > 1 else 0.0,
+                cover_mean=round(float(np.mean(c_mc)), 4),
+                delta_r_vs_ou=float((r_mc_arr - r_ou[:len(r_mc_arr)]).mean()),
+            )
+            log(f"  {label}: r = {matched_cover_arms[label]['r_mean']:.4f}, "
+                f"cover = {matched_cover_arms[label]['cover_mean']:.4f}, "
+                f"delta_r = {matched_cover_arms[label]['delta_r_vs_ou']:+.4f}")
+        ck_mc.write_text(json.dumps(matched_cover_arms), encoding="utf-8")
+    else:
+        matched_cover_arms = {}
+
+    if only_set is not None:
+        log(f"Partial checkpoint run complete for {sorted(only_set)}.")
+        return
 
     wall = time.time() - t0
 
@@ -558,6 +636,7 @@ def main():
             r_se=r_ou_se,
             cover_mean=cover_ou,
         ),
+        matched_cover_arms=matched_cover_arms,
         # The paper's collapse case, quoted from the archive rather than
         # re-derived: the models above cannot reach it.
         archived_collapse_reference=dict(

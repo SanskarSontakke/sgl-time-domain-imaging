@@ -20,17 +20,17 @@ Spherical Harmonic Bases, Surface Glint, Spin Dynamics, and Multispectral Unmixi
 \maketitle
 
 \begin{abstract}
-Companion Paper~I established that time-variable synoptic clouds ($f_c = 0.55$, $\tau_{\rm cloud} = 4\,$d) impose a scalar Pearson fidelity ceiling near $r \approx 0.34$ under equirectangular time-domain inversion with the point-kernel compatibility operator (\texttt{point}) and frozen regularization $\lambda = 3\times10^{-3}$, and drop to $r = 0.1053 \pm 0.0030$ under the physically integrated circular-pupil + source-cell kernel (\texttt{pupil\_cell}, $N_{\rm sub}=16$, $n=10$ seeds).
+Companion Paper~I established that time-variable synoptic clouds ($f_c = 0.55$, $\tau_{\rm cloud} = 4\,$d) impose a scalar Pearson fidelity ceiling near $r \approx 0.34$ under equirectangular time-domain inversion with the point-kernel compatibility operator (\texttt{point}) and frozen regularization $\lambda = 3\times10^{-3}$, dropping to $r = 0.0999 \pm 0.0044$ under the physically integrated circular-pupil + source-cell kernel (\texttt{pupil\_cell}, $N_{\rm sub}=16$, $n=10$ seeds) before adaptive regularization.
 Here we systematically test four physical and algorithmic extensions on the same 10-seed ensemble using \texttt{pupil\_cell} as primary operator:
-(1)~\emph{Basis, regularization, and spatial cloud covariance.} Transforming to orthonormal spherical harmonics ($Y_{\ell m}$, $\ell_{\max} = 20$) eliminates all $288$ polar null directions of the $36 \times 72$ equirectangular grid. Under truth-blind 4-fold pass-blocked cross-validation (\texttt{CV4}), equirectangular and $Y_{\ell m}$ reach $r = 0.5584 \pm 0.0165$ and $0.5097 \pm 0.0264$ (matching \texttt{point} CV4 at $0.5629 \pm 0.0167$), whereas i.i.d.\ GCV severely under-regularizes cloudy data ($r = 0.1607$ and $0.2097$). Spatial cloud correlation ($12^\circ$) inflates simultaneous 16-spacecraft slot errors by $191.9\%$ ($N_{\rm eff}^{\rm track} = 1.57$), while bounded box-QP inversion ($s \in [0, 1]$) collapses dispersed albedo artifacts ($\mathrm{SD} = 1.539 \to 0.371$).
+(1)~\emph{Basis, regularization, and spatial cloud covariance.} Transforming to orthonormal spherical harmonics ($Y_{\ell m}$, $\ell_{\max} = 20$) eliminates all $288$ polar null directions of the $36 \times 72$ equirectangular grid. Extending $\lambda\in[10^{-3},10^{5}]$ under truth-blind 4-fold pass-blocked cross-validation (\texttt{CV4}), equirectangular and $Y_{\ell m}$ reach parity at $r = 0.5073 \pm 0.0218$ and $0.5119 \pm 0.0289$ (matching \texttt{point} CV4 at $0.5137$), whereas i.i.d.\ GCV severely under-regularizes cloudy data ($r = 0.1562$ and $0.2011$). Spatial cloud correlation ($12^\circ$) inflates simultaneous 16-spacecraft slot errors by $191.9\%$ ($N_{\rm eff}^{\rm track} = 1.57$), while bounded box-QP inversion ($s \in [0, 1]$) collapses dispersed albedo artifacts ($\mathrm{SD} = 0.7039 \to 0.3239$).
 (2)~\emph{Topography, orographic clouds, and strictly blind ocean-glint phase checks.} Orographic cloud coupling lifts $r$ by $+0.0145 \pm 0.0001$ ($p_t = 5.4 \times 10^{-15}$). A strictly blind Cox--Munk glint solver (zero oracle masks) produces zero false phase lock on Lambertian-ocean ($\alpha = 0.048 \pm 0.034$) and land-only desert ($\alpha = 0.047 \pm 0.047$) controls, though at $f_c = 0.55$ under \texttt{pupil\_cell} blurring the glint excess ($\le 0.052$) lies near the noise floor ($3/10$ exact $\phi_0 = 0^\circ$ hits).
 (3)~\emph{3D spin dynamics and M-dwarf campaigns.} Modeling seasonal obliquity ($\varepsilon = 45^\circ$) and prograde/retrograde kinematics extends mapping to high latitudes, while multi-epoch coadding lifts dayside $Y_{\ell m}$ correlation on tidally locked M-dwarf targets from $0.393 \to 0.648$ (Proxima Cen~b) and $0.415 \to 0.631$ (Ross~128~b). Continuous-scan Lissajous trajectories reduce local $\Delta v$ by $27.2\times$ ($11.38 \to 0.42\,\mathrm{km\,s}^{-1}$; total $\Delta v$ including orbital tracking by $2.76\times$ and $4.26\times$).
 (4)~\emph{Multispectral two-stream reflectance and NASA DSCOVR/EPIC validation.} Joint 4-band ($0.55$--$0.94\,\mu\mathrm{m}$) asymmetric IRLS with per-band noise variance and matched total mission photons beats single-band GLS across $f_c = 0.25$--$0.70$ ($+0.095$ to $+0.123$, all $p_t \le 3.8\times 10^{-3}$), reaches $r = 0.3570$ ($\mathrm{AUC}_{\rm veg} = 0.912$) under a parametric substellar cloud deck, yields zero false vegetation detections on barren-Earth controls ($\mathrm{frac}(\mathrm{NDVI}>0.25)=0.000$), and is validated on 13 NASA DSCOVR/EPIC real-Earth frames.
 \end{abstract}
 
 \section{Introduction}
-In Paper~I \citep{sontakke26a}, we formulated the rotating, cloud-covered Solar Gravitational Lens (SGL) imaging problem \citep{tt20psf,tt21multipole,tt23ext,tur26exp} as a profiled generalized least-squares (GLS) time-domain inverse problem over a multi-pass $16$-spacecraft constellation ($N_{\rm samp} = 23{,}040$, $T_{\rm obs} = 87.3\,$d).
-Paper~I revealed a sharp physical limit: while fast cadence ($M_p \ge 16$ passes) beats static-cloud inversion \citep{toth25clouds}, time-variable synoptic clouds at $f_c = 0.55$ impose a scalar fidelity ceiling around $r \approx 0.34$ under the point-kernel compatibility operator (\texttt{point}, matching \citealt{tur26bench}) with frozen regularization $\lambda = 3\times 10^{-3}$, and $r = 0.1053 \pm 0.0030$ under the physically integrated circular-pupil + source-cell kernel (\texttt{pupil\_cell}, $N_{\rm sub}=16$).
+In Paper~I \citep{sontakke26a}, we formulated the rotating, cloud-covered Solar Gravitational Lens (SGL) imaging problem \citep{tt20psf,tt21multipole,tt23ext,tur26exp} as a profiled generalized least-squares (GLS) time-domain inverse problem over a multi-pass $16$-spacecraft constellation ($N_{\rm samp} = 23{,}040$, $T_{\rm obs} = 87.47\,$d).
+Paper~I revealed a sharp physical limit: while fast cadence ($M_p \ge 16$ passes) beats static-cloud inversion \citep{toth25clouds}, time-variable synoptic clouds at $f_c = 0.55$ impose a scalar fidelity ceiling around $r \approx 0.34$ under the point-kernel compatibility operator (\texttt{point}, matching \citealt{tur26bench}) with frozen regularization $\lambda = 3\times 10^{-3}$, and $r = 0.0999 \pm 0.0044$ under the physically integrated circular-pupil + source-cell kernel (\texttt{pupil\_cell}, $N_{\rm sub}=16$) before adaptive regularization ($0.5252 \pm 0.0232$ under \texttt{CV4}).
 Paper~I also identified key limitations of the minimal scalar stop-and-dwell formulation: (i)~the $36 \times 72$ equirectangular grid harbors $288$ polar null directions; (ii)~simultaneous 16-spacecraft slots experience $12^\circ$ cloud spatial correlation \citep{cov26}; (iii)~the scalar Lambertian model omits DEM topography, Cox--Munk ocean glint, seasonal obliquity, and M-dwarf spin-orbit resonances; and (iv)~single-band photometry cannot separate bright clouds from continental vegetation.
 
 This companion paper tests all four extensions across the full 10-seed ensemble ($n=10$, seeds $11$--$20$, plus 3-geography checks) using \texttt{pupil\_cell} ($N_{\rm sub}=16$) as the primary forward operator, alongside honest falsification controls and real-Earth NASA DSCOVR/EPIC validation. All archives, figures, and manuscript numbers regenerate from \texttt{src/paper2/} and pass \texttt{tools/verify\_paper2.py}.
@@ -43,13 +43,13 @@ This companion paper tests all four extensions across the full 10-seed ensemble 
 \includegraphics[width=\columnwidth]{figures/fig_basis_upgrade.pdf}
 \caption{Basis and regularization upgrade on the 10-seed cloudy ensemble ($f_c = 0.55$, \texttt{pupil\_cell}, $N_{\rm sub}=16$).
 Left: Pearson reconstruction $r$ across equirectangular (frozen, GCV, CV4), spherical harmonics $Y_{\ell m}$ (frozen, GCV, CV4), and bounded box-QP ($s \in [0, 1]$).
-Right: Physical dispersion ($\mathrm{SD}(\hat{s})$, true map $\mathrm{SD} = 0.191$) showing how box-QP eliminates unphysical equirectangular dispersion ($1.539 \to 0.371$).}
+Right: Physical dispersion ($\mathrm{SD}(\hat{s})$, true map $\mathrm{SD} = 0.191$) showing how box-QP eliminates unphysical equirectangular dispersion ($0.704 \to 0.324$).}
 \label{fig:basis}
 \end{figure}
 
 \begin{table}[t]
 \centering
-\caption{Basis, regularization, and prior comparison ($n = 10$ seeds, $f_c = 0.55$, \texttt{pupil\_cell}, $N_{\rm sub}=16$ unless noted).}
+\caption{Basis, regularization, and prior comparison ($n = 10$ seeds, $f_c = 0.55$, \texttt{pupil\_cell}, $N_{\rm sub}=16$, $\lambda\in[10^{-3},10^5]$ unless noted).}
 \label{tab:basis}
 \footnotesize
 \setlength{\tabcolsep}{3.5pt}
@@ -57,16 +57,16 @@ Right: Physical dispersion ($\mathrm{SD}(\hat{s})$, true map $\mathrm{SD} = 0.19
 \toprule
 Method / Basis & Pearson $r$ ($\text{mean} \pm \text{SE}$) & $\mathrm{SD}(\hat{s})$ \\
 \midrule
-Cloud-free $Y_{\ell m}$ (\texttt{point} / \texttt{pupil\_cell}) & $0.9552$ / $0.9558$ & --- \\
-Equirectangular GLS ($\lambda = 3\times 10^{-3}$) & $0.1053 \pm 0.0030$ & $1.5386$ \\
-Equirectangular + i.i.d.\ GCV & $0.1607 \pm 0.0058$ & --- \\
-Equirectangular + area-weighted GCV & $0.1467 \pm 0.0037$ & --- \\
-Equirectangular + pass-blocked \texttt{CV4} & $0.5584 \pm 0.0165$ & $0.067$ \\
-$Y_{\ell m}$ ($\ell_{\max}=20$, frozen $\lambda=1$) & $0.2168 \pm 0.0097$ & --- \\
-$Y_{\ell m}$ + i.i.d.\ GCV & $0.2097 \pm 0.0106$ & --- \\
-$Y_{\ell m}$ + pass-blocked \texttt{CV4} & $0.5097 \pm 0.0264$ & --- \\
-Bounded Box-QP ($s \in [0, 1]$) & $0.1818 \pm 0.0052$ & $0.3706$ \\
-\texttt{point} + $Y_{\ell m}$ GCV (compat.) & $0.4276 \pm 0.0139$ & --- \\
+Cloud-free $Y_{\ell m}$ (\texttt{point} / \texttt{pupil\_cell}) & $0.9552$ / $0.9563$ & --- \\
+Equirectangular GLS ($\lambda = 3\times 10^{-3}$) & $0.0999 \pm 0.0044$ & $0.7039$ \\
+Equirectangular + i.i.d.\ GCV & $0.1562 \pm 0.0066$ & --- \\
+Equirectangular + area-weighted GCV & $0.1407 \pm 0.0059$ & --- \\
+Equirectangular + pass-blocked \texttt{CV4} & $0.5073 \pm 0.0218$ & --- \\
+$Y_{\ell m}$ ($\ell_{\max}=20$, frozen $\lambda=1$) & $0.2082 \pm 0.0124$ & --- \\
+$Y_{\ell m}$ + i.i.d.\ GCV & $0.2011 \pm 0.0133$ & --- \\
+$Y_{\ell m}$ + pass-blocked \texttt{CV4} & $0.5119 \pm 0.0289$ & --- \\
+Bounded Box-QP ($s \in [0, 1]$) & $0.1768 \pm 0.0075$ & $0.3239$ \\
+\texttt{point} + $Y_{\ell m}$ GCV (compat.) & $0.4247 \pm 0.0185$ & --- \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -74,10 +74,10 @@ Bounded Box-QP ($s \in [0, 1]$) & $0.1818 \pm 0.0052$ & $0.3706$ \\
 \subsection{Spherical Harmonic Inversion and Pass-Blocked CV4}
 On the $36 \times 72$ equirectangular grid ($2{,}592$ cells), the $16$-spacecraft forward operator leaves $288$ exact polar null directions ($\mathrm{nullity} = 288$). Projecting onto orthonormal real spherical harmonics $Y_{\ell m}$ up to $\ell_{\max} = 20$ ($441$ modes) eliminates all polar null directions ($\mathrm{nullity} = 0$, $\kappa(F_Y^T C^{-1} F_Y) = 5.24 \times 10^5$) and shrinks the normal matrix by $34\times$.
 
-Crucially, as summarized in Table~\ref{tab:basis} and Figure~\ref{fig:basis}, truth-blind regularization selection reveals why frozen-$\lambda$ solves underperform on \texttt{pupil\_cell}: because synoptic clouds are correlated across space and time, i.i.d.\ GCV mistakes cloud patches for signal and hugs the lower grid edge ($\lambda_{\rm med} = 0.1$ equirectangular, $0.001$ $Y_{\ell m}$), yielding $r = 0.1607 \pm 0.0058$ and $0.2097 \pm 0.0106$. Holding out entire passes via 4-fold pass-blocked cross-validation (\texttt{CV4}) forces generalization across weather realizations ($\lambda_{\rm med} = 1000.0$), lifting equirectangular to $r = 0.5584 \pm 0.0165$ and $Y_{\ell m}$ to $0.5097 \pm 0.0264$. Across three independent continents (\texttt{geo\_7}, \texttt{geo\_31}, \texttt{geo\_32}, $n=4$), $Y_{\ell m}$ GCV outperforms equirectangular GCV on every geography ($+0.0427$ to $+0.0573$).
+Crucially, as summarized in Table~\ref{tab:basis} and Figure~\ref{fig:basis}, truth-blind regularization selection reveals why frozen-$\lambda$ solves underperform on \texttt{pupil\_cell}: because synoptic clouds are correlated across space and time, i.i.d.\ GCV mistakes cloud patches for signal and hugs the lower grid edge ($\lambda_{\rm med} = 0.1$ equirectangular, $0.001$ $Y_{\ell m}$), yielding $r = 0.1562 \pm 0.0066$ and $0.2011 \pm 0.0133$. Extending $\lambda\in[10^{-3},10^5]$ and holding out entire passes via 4-fold pass-blocked cross-validation (\texttt{CV4}) achieves interior optima ($\lambda_{\rm med} = 2.15\times 10^4$ equirectangular, $607.7$ $Y_{\ell m}$), lifting equirectangular to $r = 0.5073 \pm 0.0218$ and $Y_{\ell m}$ to $0.5119 \pm 0.0289$. Across three independent continents (\texttt{geo\_7}, \texttt{geo\_31}, \texttt{geo\_32}, $n=4$), $Y_{\ell m}$ GCV outperforms equirectangular GCV on every geography ($+0.034$ to $+0.055$).
 
 \subsection{Bounded Albedo Box-QP and Spatial Cloud Covariance}
-Unconstrained equirectangular GLS produces severe albedo overshoot ($\mathrm{SD}(\hat{s}) = 1.5386$ vs.\ truth $\mathrm{SD} = 0.1914$). Enforcing physical bounds $s \in [0, 1]$ via box-constrained quadratic programming (Box-QP) cuts map dispersion by $4.2\times$ to $\mathrm{SD} = 0.3706 \pm 0.0008$ and raises $r$ to $0.1818 \pm 0.0052$.
+Unconstrained equirectangular GLS produces severe albedo overshoot ($\mathrm{SD}(\hat{s}) = 0.7039$ vs.\ truth $\mathrm{SD} = 0.1914$). Enforcing physical bounds $s \in [0, 1]$ via box-constrained quadratic programming (Box-QP) cuts map dispersion by $2.2\times$ to $\mathrm{SD} = 0.3239$ and raises $r$ to $0.1768 \pm 0.0075$.
 Direct evaluation of the $12^\circ$ cloud correlation kernel across simultaneous 16-spacecraft slots reveals a mean slot-SE inflation of $191.9\%$ (range $37.4\%$--$231.6\%$), reducing effective simultaneous samples per track from $16$ to $N_{\rm eff}^{\rm track} = 1.57$.
 
 \section{Topography, Orographic Coupling, and Blind Ocean Glint}
