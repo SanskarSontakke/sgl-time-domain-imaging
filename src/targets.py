@@ -381,7 +381,7 @@ if __name__ == "__main__":
     ax.grid(alpha=0.3, lw=0.4)
     ax.set_xticklabels(["14h", "16h", "18h", "20h", "22h", "0h", "2h", "4h", "6h",
                         "8h", "10h"], fontsize=7)
-    fig.savefig(PAPER / "figures" / "fig_targets.pdf", bbox_inches="tight", pad_inches=0.05)
+    fig.savefig(PAPER / "figures" / "fig_targets.pdf", bbox_inches="tight", pad_inches=0.10)
 
     # ------------------------------------------------------------------ table ----
     # The table is emitted from the same rows as results/targets.json, so every

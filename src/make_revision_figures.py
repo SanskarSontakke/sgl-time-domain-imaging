@@ -223,9 +223,9 @@ def make_fig_phase_c3b():
     axes[1].grid(axis="y", alpha=0.25, lw=0.5)
     axes[1].legend(frameon=False, fontsize=6.0)
 
-    fig.tight_layout(pad=0.9)
-    fig.subplots_adjust(bottom=0.18)
-    fig.savefig(FIGS / "fig_phase_c3b.pdf", bbox_inches="tight", pad_inches=0.06)
+    fig.tight_layout(pad=1.0)
+    fig.subplots_adjust(left=0.10, bottom=0.20, wspace=0.26)
+    fig.savefig(FIGS / "fig_phase_c3b.pdf", bbox_inches="tight", pad_inches=0.10)
     plt.close(fig)
 
 
