@@ -19,7 +19,7 @@ def _extract_table_body(tex: str, label: str) -> str:
 
 
 def test_table7_matches_cadence_archives():
-    """Table 7 r_white and r_B2 columns must match cadence_{photons,wallclock}.npz."""
+    """Table 7 schedule and mean±SE columns must match cadence_{photons,wallclock}.npz."""
     tex = PAPER.read_text(encoding="utf-8")
     body = _extract_table_body(tex, "tab:cadence_ablation")
     arms = {
@@ -27,20 +27,33 @@ def test_table7_matches_cadence_archives():
         "B": np.load(RESULTS / "cadence_wallclock.npz"),
     }
     rows = re.findall(
-        r"^\s*([AB])\s*&\s*(\d+)\s*&\s*[\d.]+\s*&\s*[\d.]+\s*&\s*(?:\\bfseries\s*)?[\d.]+\s*&"
-        r"\s*\$(-?[\d.]+)\\pm[\d.]+\$\s*&\s*\$(-?[\d.]+)\\pm[\d.]+\$\s*&"
-        r"\s*\$(-?[\d.]+)\\pm[\d.]+\$\s*&\s*\$(-?[\d.]+)\\pm[\d.]+\$",
+        r"^\s*([AB])\s*&\s*(\d+)\s*&\s*([\d.]+)\s*&\s*([\d.]+)\s*&\s*(?:\\bfseries\s*)?([\d.]+)\s*&"
+        r"\s*\$(-?[\d.]+)\\pm([\d.]+)\$\s*&\s*\$(-?[\d.]+)\\pm([\d.]+)\$\s*&"
+        r"\s*\$(-?[\d.]+)\\pm([\d.]+)\$\s*&\s*\$(-?[\d.]+)\\pm([\d.]+)\$",
         body,
         re.M,
     )
     assert len(rows) == 9, f"expected 9 rows in Table 7, found {len(rows)}"
-    for arm, mp_s, r_tdi, r_white, r_b2, r_b1 in rows:
+    tol = 0.0006
+    for row in rows:
+        arm, mp_s, ts_s, eta_s, wall_s = row[:5]
+        vals = [float(v) for v in row[5:]]
         d = arms[arm]
         idx = int(np.where(d["mp"] == int(mp_s))[0][0])
-        assert abs(float(r_tdi) - float(d["r_profiled"][idx].mean())) < 0.002, (arm, mp_s, "tdi")
-        assert abs(float(r_white) - float(d["r_white"][idx].mean())) < 0.002, (arm, mp_s, "white")
-        assert abs(float(r_b2) - float(d["r_b2"][idx].mean())) < 0.002, (arm, mp_s, "b2")
-        assert abs(float(r_b1) - float(d["r_b1"][idx].mean())) < 0.002, (arm, mp_s, "b1")
+        assert abs(float(ts_s) - float(d["ts"][idx])) <= 0.1, (arm, mp_s, "ts")
+        assert abs(float(eta_s) - float(d["duty"][idx])) <= 0.001, (arm, mp_s, "duty")
+        assert abs(float(wall_s) - float(d["wall"][idx])) <= 0.01, (arm, mp_s, "wall")
+        for col_idx, key in enumerate(("r_profiled", "r_white", "r_b2", "r_b1")):
+            arr = d[key][idx]
+            mean_tex, se_tex = vals[2 * col_idx], vals[2 * col_idx + 1]
+            mean_ref = float(arr.mean())
+            se_ref = float(arr.std(ddof=1) / np.sqrt(len(arr)))
+            assert abs(mean_tex - mean_ref) <= tol, (
+                f"{arm} Mp={mp_s} {key} mean: tex={mean_tex} vs ref={mean_ref:.6f}"
+            )
+            assert abs(se_tex - se_ref) <= tol, (
+                f"{arm} Mp={mp_s} {key} se: tex={se_tex} vs ref={se_ref:.6f}"
+            )
 
 
 def test_table6_and_table9_have_no_blank_cells():

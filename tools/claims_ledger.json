@@ -478,7 +478,7 @@
   {
    "id": "cadence-photons-r-b2-4-mean",
    "kind": "value",
-   "quote": "$0.157\\pm0.013$",
+   "quote": "$0.157\\pm0.016$",
    "shown": "0.157",
    "src": "cadence_photons.npz",
    "key": "r_b2[4]{mean}",
@@ -632,7 +632,7 @@
   {
    "id": "cadence-wallclock-r-b2-3-mean",
    "kind": "value",
-   "quote": "$-0.107\\pm0.025$",
+   "quote": "$-0.107\\pm0.032$",
    "shown": "-0.107",
    "src": "cadence_wallclock.npz",
    "key": "r_b2[3]{mean}",
@@ -1244,6 +1244,17 @@
    "digits": 4,
    "scale": 1,
    "note": "harvested; also matches cadence_wallclock.npz::r_b2coarse[3]{se}@4, cadence_controls_wallclock.npz::r_iid[2]{se}@4"
+  },
+  {
+   "id": "clouds-pearson-mat-1-2-max",
+   "kind": "value",
+   "quote": "t\\simeq0.697$~m\\,s$^{-1}$);",
+   "shown": "0.697",
+   "src": "clouds.npz",
+   "key": "pearson_mat[1,2]{max}",
+   "digits": 3,
+   "scale": 1,
+   "note": "harvested; also matches parts/clouds_f2_s2.npz::deflate_pearson@3, parts/robdebias_s1.npz::rms_dfc-0.07_dac+0.07@3"
   },
   {
    "id": "clouds-pearson-mat-2-0-mean",
@@ -3613,7 +3624,7 @@
   {
    "id": "latband-cloud-b-off3-0",
    "kind": "value",
-   "quote": "$-0.034\\pm0.004$",
+   "quote": "$-0.034\\pm0.008$",
    "shown": "-0.034",
    "src": "latband.npz",
    "key": "cloud_b_off3[0]",
@@ -3976,7 +3987,7 @@
   {
    "id": "ledger-duty-1",
    "kind": "value",
-   "quote": "012$ & $0.022\\pm0.020$\\\\ A & 8 & 3600 & 0.988 & 86.40 & $0.406\\pm0.047$ & $0.032\\pm0.",
+   "quote": "012$ & $0.022\\pm0.025$\\\\ A & 8 & 3600 & 0.988 & 86.40 & $0.406\\pm0.047$ & $0.032\\pm0.",
    "shown": "0.988",
    "src": "ledger.npz",
    "key": "duty[1]",
@@ -3998,7 +4009,7 @@
   {
    "id": "ledger-duty-2--1",
    "kind": "value",
-   "quote": "11$ & $0.010\\pm0.019$\\\\ A & 16 & 1800 & 0.976 & 87.47 & $0.540\\pm0.022$ & $0.048\\pm0.",
+   "quote": "12$ & $0.010\\pm0.012$\\\\ A & 16 & 1800 & 0.976 & 87.47 & $0.540\\pm0.022$ & $0.048\\pm0.",
    "shown": "0.976",
    "src": "ledger.npz",
    "key": "duty[2]",
@@ -4009,7 +4020,7 @@
   {
    "id": "ledger-duty-4",
    "kind": "value",
-   "quote": "004$ & $0.005\\pm0.003$\\\\ A & 64 & 450 & 0.909 & \\bfseries 93.87 & $0.519\\pm0.031$ & $",
+   "quote": "008$ & $0.005\\pm0.003$\\\\ A & 64 & 450 & 0.909 & \\bfseries 93.87 & $0.519\\pm0.031$ & $",
    "shown": "0.909",
    "src": "ledger.npz",
    "key": "duty[4]",
@@ -4020,7 +4031,7 @@
   {
    "id": "ledger-duty-8",
    "kind": "value",
-   "quote": "4$ & $0.043\\pm0.014$\\\\ B & 32 & 904.2 & 0.953 & 90.00 & $0.500\\pm0.031$ & $0.119\\pm0.",
+   "quote": "4$ & $0.043\\pm0.016$\\\\ B & 32 & 904.2 & 0.953 & 90.00 & $0.500\\pm0.031$ & $0.119\\pm0.",
    "shown": "0.953",
    "src": "ledger.npz",
    "key": "duty[8]",
@@ -4856,7 +4867,7 @@
   {
    "id": "parts-clouds-f4-s1-b1-contrast",
    "kind": "value",
-   "quote": "1.394$~m\\,s$^{-1}$",
+   "quote": "of $\\Delta v\\ge 2\\Delta/\\Delta t \\simeq 1.394$~m\\,s$^{-1}$ per hop (start and stop ar",
    "shown": "1.394",
    "src": "parts/clouds_f4_s1.npz",
    "key": "b1_contrast",
@@ -5439,7 +5450,7 @@
   {
    "id": "parts-res-s8-r-cl-19",
    "kind": "value",
-   "quote": "$0.412\\pm0.024$",
+   "quote": "$0.412\\pm0.025$",
    "shown": "0.412",
    "src": "parts/res_s8.npz",
    "key": "r_cl[19]",
@@ -5582,7 +5593,7 @@
   {
    "id": "parts-robgeom-tilt20-s1-pearson",
    "kind": "value",
-   "quote": "019$\\\\ A & 16 & 1800 & 0.976 & 87.47 & $0.540\\pm0.022$ & $0.048\\pm0.005$ & $0.100\\pm0",
+   "quote": "012$\\\\ A & 16 & 1800 & 0.976 & 87.47 & $0.540\\pm0.022$ & $0.048\\pm0.007$ & $0.100\\pm0",
    "shown": "0.540",
    "src": "parts/robgeom_tilt20_s1.npz",
    "key": "pearson",
@@ -5842,6 +5853,17 @@
    "digits": 4,
    "scale": 1,
    "note": "harvested; also matches ext_priors.npz::tdi_pearson{se}@4, cadence_photons.npz::r_b2[4]{se}@4"
+  },
+  {
+   "id": "parts-sigcl-s2-bias-0--1",
+   "kind": "value",
+   "quote": "$0.157\\pm0.016$",
+   "shown": "0.016",
+   "src": "parts/sigcl_s2.npz",
+   "key": "bias[0]",
+   "digits": 3,
+   "scale": 1,
+   "note": "harvested; also matches parts/sigcl_s2.npz::bias[1]@3, parts/sigcl_s2.npz::bias[2]@3"
   },
   {
    "id": "parts-sigcl-s3-bias-4",
@@ -6429,7 +6451,7 @@
   {
    "id": "quadrature-gl3-0-min",
    "kind": "value",
-   "quote": "$-0.108\\pm0.017$\\\\",
+   "quote": "$-0.108\\pm0.026$\\\\",
    "shown": "-0.108",
    "src": "quadrature.npz",
    "key": "gl3[0]{min}",

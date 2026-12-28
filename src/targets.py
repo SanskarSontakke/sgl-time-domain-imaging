@@ -375,11 +375,13 @@ if __name__ == "__main__":
     ax.plot([], [], "*", color="#d55e00", label="SGL focal direction (650 AU)")
     ax.plot([], [], "s", color="#029e73", mfc="none", label="solar-type candidate (refuted)")
     ax.plot([], [], "^", color="#cc79a7", mfc="none", label="refuted target focal direction")
-    ax.legend(loc="lower right", fontsize=6.0, frameon=False)
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.02), ncol=3, fontsize=6.5,
+              frameon=False, borderpad=0.2, labelspacing=0.35, columnspacing=1.2,
+              handletextpad=0.4)
     ax.grid(alpha=0.3, lw=0.4)
     ax.set_xticklabels(["14h", "16h", "18h", "20h", "22h", "0h", "2h", "4h", "6h",
                         "8h", "10h"], fontsize=7)
-    fig.savefig(PAPER / "figures" / "fig_targets.pdf")
+    fig.savefig(PAPER / "figures" / "fig_targets.pdf", bbox_inches="tight", pad_inches=0.05)
 
     # ------------------------------------------------------------------ table ----
     # The table is emitted from the same rows as results/targets.json, so every

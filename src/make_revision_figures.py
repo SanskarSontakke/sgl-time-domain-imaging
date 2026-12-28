@@ -152,7 +152,7 @@ def make_fig_reg_parity():
     ):
         rm = [sw[f"fc_{f:.2f}"][bname]["cv4_profiled"]["r_mean"] for f in fcs]
         rs = [sw[f"fc_{f:.2f}"][bname]["cv4_profiled"]["r_se"] for f in fcs]
-        axes[0].errorbar(fcs, rm, yerr=rs, fmt="-o", ls=ls, color=col, capsize=3, lw=1.3, ms=4, label=lab)
+        axes[0].errorbar(fcs, rm, yerr=rs, marker="o", ls=ls, color=col, capsize=3, lw=1.3, ms=4, label=lab)
     gcv_eq = [sw[f"fc_{f:.2f}"]["equirect_graph"]["gcv_profiled"]["r_mean"] for f in fcs]
     axes[0].plot(fcs, gcv_eq, ":x", color=C_ORANGE, lw=1.2, ms=5, label="Equirect. graph (i.i.d. GCV)")
     axes[0].set_xlabel(r"Cloud fraction $f_c$")
@@ -175,14 +175,15 @@ def make_fig_reg_parity():
         axes[1].plot(xb, vals, "-o", color=col, lw=1.3, ms=4, label=lab)
     axes[1].axhline(0.0, ls=":", color="#333333", lw=0.7)
     axes[1].set_xticks(xb)
-    axes[1].set_xticklabels([rf"$\ell\in[{bk}]$" for bk in bands], fontsize=6.6)
+    axes[1].set_xticklabels([rf"$\ell\in[{bk}]$" for bk in bands], fontsize=6.4)
+    axes[1].set_xlim(-0.35, len(bands) - 0.65)
     axes[1].set_ylabel(r"Band correlation $r(\ell)$")
     axes[1].set_title(r"(b) Spectral Recovery by Degree ($f_c=0.55$, CV4)")
     axes[1].grid(alpha=0.25, lw=0.5)
     axes[1].legend(frameon=False, fontsize=6.2)
 
-    fig.tight_layout()
-    fig.savefig(FIGS / "fig_reg_parity.pdf")
+    fig.tight_layout(pad=0.8)
+    fig.savefig(FIGS / "fig_reg_parity.pdf", bbox_inches="tight", pad_inches=0.06)
     plt.close(fig)
 
 
@@ -222,8 +223,9 @@ def make_fig_phase_c3b():
     axes[1].grid(axis="y", alpha=0.25, lw=0.5)
     axes[1].legend(frameon=False, fontsize=6.0)
 
-    fig.tight_layout()
-    fig.savefig(FIGS / "fig_phase_c3b.pdf")
+    fig.tight_layout(pad=0.9)
+    fig.subplots_adjust(bottom=0.18)
+    fig.savefig(FIGS / "fig_phase_c3b.pdf", bbox_inches="tight", pad_inches=0.06)
     plt.close(fig)
 
 
