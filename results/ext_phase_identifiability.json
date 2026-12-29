@@ -939,5 +939,91 @@
       }
     }
   },
-  "wall_clock_s": 512.8
+  "wall_clock_s": 512.8,
+  "operator_only_phase_shift": {
+    "arm": "operator_only_shift_fixed_truth",
+    "dphi_applied_deg": 30.0,
+    "n_seeds": 10,
+    "r_raw_mean": 0.2336,
+    "r_raw_se": 0.0336,
+    "r_circ_mean": 0.5302,
+    "r_circ_se": 0.023,
+    "recovered_dphi_deg_median": -30.0,
+    "lam_cv4_median": 10000.0
+  },
+  "between_period_chi2": [
+    {
+      "param": "0",
+      "chi2_mean": 3606.12,
+      "chi2_se": 40.62,
+      "delta_chi2_vs_zero_mean": 0.0,
+      "delta_chi2_vs_zero_se": 0.0
+    },
+    {
+      "param": "0.0001",
+      "chi2_mean": 3603.79,
+      "chi2_se": 40.65,
+      "delta_chi2_vs_zero_mean": -2.34,
+      "delta_chi2_vs_zero_se": 0.95
+    },
+    {
+      "param": "0.0005",
+      "chi2_mean": 3602.9,
+      "chi2_se": 40.7,
+      "delta_chi2_vs_zero_mean": -3.22,
+      "delta_chi2_vs_zero_se": 4.32
+    },
+    {
+      "param": "0.001",
+      "chi2_mean": 3619.74,
+      "chi2_se": 40.11,
+      "delta_chi2_vs_zero_mean": 13.61,
+      "delta_chi2_vs_zero_se": 7.18
+    },
+    {
+      "param": "0.003",
+      "chi2_mean": 3732.62,
+      "chi2_se": 33.48,
+      "delta_chi2_vs_zero_mean": 126.5,
+      "delta_chi2_vs_zero_se": 20.6
+    }
+  ],
+  "between_tilt_chi2": [
+    {
+      "param": "0",
+      "chi2_mean": 3606.12,
+      "chi2_se": 40.62,
+      "delta_chi2_vs_zero_mean": 0.0,
+      "delta_chi2_vs_zero_se": 0.0
+    },
+    {
+      "param": "2",
+      "chi2_mean": 3606.39,
+      "chi2_se": 40.76,
+      "delta_chi2_vs_zero_mean": 0.27,
+      "delta_chi2_vs_zero_se": 0.27
+    },
+    {
+      "param": "5",
+      "chi2_mean": 3607.56,
+      "chi2_se": 40.95,
+      "delta_chi2_vs_zero_mean": 1.43,
+      "delta_chi2_vs_zero_se": 0.66
+    },
+    {
+      "param": "10",
+      "chi2_mean": 3611.25,
+      "chi2_se": 41.2,
+      "delta_chi2_vs_zero_mean": 5.13,
+      "delta_chi2_vs_zero_se": 1.28
+    },
+    {
+      "param": "20",
+      "chi2_mean": 3626.33,
+      "chi2_se": 41.24,
+      "delta_chi2_vs_zero_mean": 20.21,
+      "delta_chi2_vs_zero_se": 2.48
+    }
+  ],
+  "b8_wall_time_s": 410.3
 }

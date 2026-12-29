@@ -14,7 +14,7 @@ core-hours across four parallel streams).
 
 ## Paper
 
-📄 [`paper/main.pdf`](paper/main.pdf) — 22 pages, 11 figures, 18 tables, 30 references.
+📄 [`paper/main.pdf`](paper/main.pdf) — 23 pages, 11 figures, 18 tables, 30 references.
 
 **Headline results (every value below is in `results/audit.json`)**
 
@@ -233,8 +233,8 @@ bash tools/verify_numbers.sh          # all of the below, in one command
 | Tool | Question it answers | What the tree currently says |
 | --- | --- | --- |
 | `tools/derive_stats.py` | Which numbers does the paper derive from archives rather than read off them? | 1229 statistics in 8 families, in `tools/derived_stats.json` |
-| `tools/claims.py` | Can every printed number be traced to an archived value, or to arithmetic over one? | 809 ledger entries, of which 772 are harvested claims and 37 are prose arithmetic re-evaluated from archived inputs; 2342 printed numbers examined, 0 unexplained, 739 exempt for length and ratcheted |
-| `tools/manuscript_outline.py` | Is the document the shape its own abstract claims, in the order it claims? | 22 pages, 11 figures, 18 tables, 30 references, 19 numbered equations, 4 appendices, 0 findings |
+| `tools/claims.py` | Can every printed number be traced to an archived value, or to arithmetic over one? | 847 ledger entries, of which 810 are harvested claims and 37 are prose arithmetic re-evaluated from archived inputs; 2441 printed numbers examined, 0 unexplained, 768 exempt for length and ratcheted |
+| `tools/manuscript_outline.py` | Is the document the shape its own abstract claims, in the order it claims? | 23 pages, 11 figures, 18 tables, 30 references, 19 numbered equations, 4 appendices, 0 findings |
 | `tools/doc_numbers.py` | Do the README, the test documentation, Appendix D and CI still state the same counts as the tree? | 33 documented claims, 59 numbers, 26 module rows, 0 findings |
 
 `tools/claims.py --check` is the strict one: a decimal printed in the manuscript

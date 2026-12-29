@@ -187,5 +187,21 @@
     ],
     "fast": true,
     "wall_time_s": 481.4
+  },
+  "spatial_cov_summary": {
+    "corr_deg": 12.0,
+    "n_active_slots": 236,
+    "n_sc_nominal": 16,
+    "n_sc_on_disk_mean": 13.678,
+    "mean_variance_ratio": 8.7182,
+    "se_ratio_unified": 2.9527,
+    "se_inflation_pct_unified": 195.3,
+    "n_eff_track_unified": 1.569,
+    "se_inflation_pct_per_slot_mean": 191.9,
+    "n_eff_track_per_slot_mean": 1.566,
+    "n_eff_track_from_per_slot_se_mean": 1.878,
+    "identity": "N_track_eff = N_sc_on_disk_mean / (1 + se_inflation_pct_unified/100)^2",
+    "identity_rel_err": 1.4152852009960535e-16,
+    "note": "Per-slot mean SE inflation and per-slot mean N_eff^track differ from each other under N_sc / (SE_infl/SE_naive)^2 by Jensen's inequality; the unified pair uses mean_variance_ratio so the identity holds exactly."
   }
 }

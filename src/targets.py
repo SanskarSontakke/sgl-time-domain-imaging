@@ -247,9 +247,23 @@ if __name__ == "__main__":
             sb = np.sin(D) * np.cos(EPS) - np.cos(D) * np.sin(EPS) * np.sin(A)
             return float(np.rad2deg(np.arcsin(sb)))
 
+        # Kepler III consistency check: P^2 = 4*pi^2*a^3 / (G*M*)
+        G_SI = 6.67430e-11
+        M_SUN_KG = 1.98847e30
+        P_kep_s = 2.0 * np.pi * np.sqrt(a_m ** 3 / (G_SI * m_star * M_SUN_KG))
+        P_kep_d = float(P_kep_s / 86400.0)
+        kepler_rel_err = float((P_kep_d - P) / P)
+        kepler_ok = abs(kepler_rel_err) <= 0.005
+        trk_from_Mstar = tracking(ecc, P_kep_s, a_m, ratio)
+
         rows.append(dict(
             name=nm, host=host, spt=spt, d_pc=dpc, ra_h=ra, dec_d=dec,
-            msini=msini, P_d=P, a_au=a_au, S=inst, ecc=ecc, note=note,
+            msini=msini, P_d=P, P_kep_d=round(P_kep_d, 2),
+            kepler_rel_err=round(kepler_rel_err, 5),
+            kepler_within_0p5pct=bool(kepler_ok),
+            dv_derivation="P,a" if kepler_ok else "P,a (M*,a>0.5%)",
+            dv90_face_on_from_mstar_kms=round(trk_from_Mstar["face_on"]["dv_kms"], 2),
+            a_au=a_au, S=inst, ecc=ecc, note=note,
             m_star_msun=m_star, disc_cite=disc,
             above_ck_transition=bool(above),
             # Stored at full precision so rounding occurs once at display time
@@ -416,13 +430,13 @@ if __name__ == "__main__":
         r"\scriptsize",
         r"\setlength{\tabcolsep}{1.8pt}",
         r"\resizebox{\textwidth}{!}{%",
-        r"\begin{tabular}{lccccccccccccc}",
+        r"\begin{tabular}{lcccccccccccccc}",
         r"\toprule",
-        r"Planet & Discovery / Param. & Host (SpT) & $z_0$ & $M_\star$ & $a$ & $M\sin i^{d}$ &",
-        r"$R_p$\,$\pm$\,disp.$^{a,d}$ & $S$ & $P$ & $D_{\rm img}$ &",
+        r"Planet & Discovery / Param. & Host (SpT) & $z_0$ & $M_\star$ & $a$ & $e$ & $M\sin i^{d}$ &",
+        r"$R_p$\,$\pm$\,disp.$^{a,d}$ & $S$ & $P^{f}$ & $D_{\rm img}$ &",
         r"$\mathrm{SNR_C}$\,[range]$^{b}$ & $\beta_{\rm ecl}^{c}$ &",
-        r"$\Delta v_{90}$ (face)$^{b}$ \\",
-        r"& Reference & & (pc) & ($M_\odot$) & (au) & ($M_\oplus$) & ($R_\oplus$) &",
+        r"$\Delta v_{90}$ (face)$^{b,f}$ \\",
+        r"& Reference & & (pc) & ($M_\odot$) & (au) & & ($M_\oplus$) & ($R_\oplus$) &",
         r"($S_\oplus$) & (d) & (km) & (1800\,s) & (deg) &",
         r"($\mathrm{km\,s^{-1}}$, edge) \\",
         r"\midrule",
@@ -431,6 +445,8 @@ if __name__ == "__main__":
         nm = r["name"].replace(" (Luyten b)", "").replace(" (alt.)", "")
         nm = nm.replace("tau Cet", r"$\tau$ Cet")
         flag = "\\textsuperscript{a}" if r["above_ck_transition"] else ""
+        if not r["kepler_within_0p5pct"]:
+            flag += "\\textsuperscript{f}"
         if r["name"].startswith("tau Cet"):
             # the 162.9 d signal is a refuted detection (Figueira+ 25), so the row
             # is an illustrative dynamics case, not a candidate target
@@ -439,11 +455,11 @@ if __name__ == "__main__":
         snrlo, snrhi = r["SNRC_rule_bounded"]
         cite_str = (r"\citet{anglada16}; \citet{faria22}" if r["disc_cite"] == "anglada16"
                     else f"\\citet{{{r['disc_cite']}}}")
-        lines.append("%s%s & %s & %s (%s) & %.2f & %.3f & %.4f & %.2f & "
+        lines.append("%s%s & %s & %s (%s) & %.2f & %.3f & %.4f & %.2f & %.2f & "
                      "%.2f\\,$\\pm$\\,%.2f & %.2f & %.2f & %.1f & "
                      "%.0f\\,[%.0f--%.0f] & %+.1f & %.2f (%.2f)\\\\" % (
                          nm, flag, cite_str, host, r["spt"], r["d_pc"],
-                         r["m_star_msun"], r["a_au"], r["msini"],
+                         r["m_star_msun"], r["a_au"], r["ecc"], r["msini"],
                          r["Rp_nominal_R"], r["Rp_terr_1sigma_R"], r["S"], r["P_d"],
                          r["Dimg_km"], r["SNRC_nominal"], snrlo, snrhi,
                          r["foc_ecl_lat"], r["dv90_face_on_kms"],
@@ -476,6 +492,11 @@ if __name__ == "__main__":
               r"$\tau$~Ceti RV signals to stellar activity; it is therefore not a "
               r"confirmed target and its radius, $S$, SNR and $\Delta v$ inherit the "
               r"assumed $M\sin i = 3.93\,M_\oplus$ of a refuted ephemeris.",
+              r"\textbf{$^{f}$}\,Kepler consistency check $P^2=4\pi^2 a^3/(GM_\star)$: "
+              r"all rows match within $0.3\%$ except GJ~1061~d ($M_\star=0.120\,M_\odot$, "
+              r"$a=0.0540$~au implies $P=13.23$~d vs.\ listed $13.03$~d, $+1.54\%$; "
+              r"$\Delta v_{90}$ is derived from $(P,a)$ giving $1.68\,\mathrm{km\,s^{-1}}$ "
+              r"vs.\ $1.63\,\mathrm{km\,s^{-1}}$ from $(M_\star,a)$).",
               r"}", r"\end{table*}", ""]
     (PAPER / "targets_table.tex").write_text("\n".join(lines))
     print("wrote results/targets.json, paper/figures/fig_targets.pdf, paper/targets_table.tex")

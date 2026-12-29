@@ -652,8 +652,6 @@ EXTERNAL: dict[str, str] = {
     "20,000": "the bootstrap resample count, declared in "
               "tools/derived_stats.json::method.nboot and implemented by "
               "src/expcommon.py::paired_stats",
-    "1e-12": "the tolerance continuous integration re-runs the fast tier at, "
-             "set in .github/workflows/verify.yml",
     # solar-physics literature values
     "4.225": "solar flux dilution at 650 AU: (650 AU / 1 AU)^2 = 4.225e5, "
              "the square of the fiducial distance, printed in scientific "
@@ -664,9 +662,6 @@ EXTERNAL: dict[str, str] = {
              "(src/expcommon.py::truth with the frozen truth seed 7); the "
              "earthlike field is the fiducial baseline, so its per-pixel "
              "statistics are not duplicated into a parts archive",
-    # companion Paper II spatial cloud covariance archive
-    "191.9": "mean slot-SE inflation (%) from spatial cloud covariance "
-             "archived in results/paper2/basis_and_priors.json",
     # 10-seed polar-cap bias decomposition from results/parts/clouds_f{0..4}_s*.npz
     "-0.3145": "10-seed mean |lat|>80 deg polar-cap bias lower bound across cloudy "
                "results/parts/clouds_f{1..4}_s*.npz maps",
@@ -674,6 +669,9 @@ EXTERNAL: dict[str, str] = {
                "results/parts/clouds_f{1..4}_s*.npz maps",
     "0.1175": "10-seed mean |lat|>85 deg (2 unsampled rows, 144 cols) polar-cap bias "
               "at fc=0 from results/parts/clouds_f0_s*.npz",
+    "-0.00146": "unrounded 10-seed mean of (r_F_fix - r_D_profiled_anchor) in "
+                "results/component_ablation.npz (paired t=-2.24, p_t=0.052)",
+    "19,600": "square sail area 140 m x 140 m = 19,600 m^2 in Section 6.2",
     "-0.3166": "10-seed mean |lat|>85 deg (2 unsampled rows, 144 cols) polar-cap bias "
                "lower bound across cloudy results/parts/clouds_f{1..4}_s*.npz maps",
     "-0.3312": "10-seed mean |lat|>85 deg (2 unsampled rows, 144 cols) polar-cap bias "

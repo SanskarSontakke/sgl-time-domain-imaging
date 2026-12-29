@@ -5507,6 +5507,161 @@
    ]
   }
  },
+ "b2_variants.json": {
+  "by_fc": {
+   "fc_0.00": {
+    "none": {
+     "bias_post_debias_mean": 0.0402,
+     "bias_post_debias_se": 0.0001,
+     "bias_pre_debias_mean": 0.0402,
+     "contrast_mean": 0.7062,
+     "r_mean": 0.6589,
+     "r_se": 0.0005,
+     "ssim_mean": 0.4783
+    },
+    "photometric": {
+     "bias_post_debias_mean": 0.0179,
+     "bias_post_debias_se": 0.0001,
+     "bias_pre_debias_mean": 0.0179,
+     "contrast_mean": 0.7034,
+     "r_mean": 0.6599,
+     "r_se": 0.0005,
+     "ssim_mean": 0.4815
+    },
+    "slot_demean": {
+     "bias_post_debias_mean": -0.214,
+     "bias_post_debias_se": 0.0001,
+     "bias_pre_debias_mean": -0.214,
+     "contrast_mean": 0.2062,
+     "r_mean": 0.7669,
+     "r_se": 0.0006,
+     "ssim_mean": 0.0275
+    }
+   },
+   "fc_0.25": {
+    "none": {
+     "bias_post_debias_mean": 0.1615,
+     "bias_post_debias_se": 0.0067,
+     "bias_pre_debias_mean": 0.2244,
+     "contrast_mean": 0.6517,
+     "r_mean": 0.2698,
+     "r_se": 0.01,
+     "ssim_mean": 0.1386
+    },
+    "photometric": {
+     "bias_post_debias_mean": 0.1219,
+     "bias_post_debias_se": 0.0058,
+     "bias_pre_debias_mean": 0.1947,
+     "contrast_mean": 0.6489,
+     "r_mean": 0.2694,
+     "r_se": 0.0097,
+     "ssim_mean": 0.1409
+    },
+    "slot_demean": {
+     "bias_post_debias_mean": -0.2055,
+     "bias_post_debias_se": 0.0003,
+     "bias_pre_debias_mean": -0.2055,
+     "contrast_mean": 0.1643,
+     "r_mean": 0.4691,
+     "r_se": 0.0085,
+     "ssim_mean": 0.0504
+    }
+   },
+   "fc_0.40": {
+    "none": {
+     "bias_post_debias_mean": 0.3392,
+     "bias_post_debias_se": 0.0093,
+     "bias_pre_debias_mean": 0.3687,
+     "contrast_mean": 0.5945,
+     "r_mean": 0.1628,
+     "r_se": 0.0123,
+     "ssim_mean": 0.0682
+    },
+    "photometric": {
+     "bias_post_debias_mean": 0.2789,
+     "bias_post_debias_se": 0.0078,
+     "bias_pre_debias_mean": 0.3325,
+     "contrast_mean": 0.5915,
+     "r_mean": 0.1625,
+     "r_se": 0.0121,
+     "ssim_mean": 0.0698
+    },
+    "slot_demean": {
+     "bias_post_debias_mean": -0.1985,
+     "bias_post_debias_se": 0.0003,
+     "bias_pre_debias_mean": -0.1985,
+     "contrast_mean": 0.1326,
+     "r_mean": 0.3461,
+     "r_se": 0.0065,
+     "ssim_mean": 0.0582
+    }
+   },
+   "fc_0.55": {
+    "none": {
+     "bias_post_debias_mean": 0.6307,
+     "bias_post_debias_se": 0.0118,
+     "bias_pre_debias_mean": 0.5109,
+     "contrast_mean": 0.5277,
+     "r_mean": 0.0964,
+     "r_se": 0.0126,
+     "ssim_mean": 0.0317
+    },
+    "photometric": {
+     "bias_post_debias_mean": 0.5366,
+     "bias_post_debias_se": 0.009,
+     "bias_pre_debias_mean": 0.4686,
+     "contrast_mean": 0.5241,
+     "r_mean": 0.0961,
+     "r_se": 0.0125,
+     "ssim_mean": 0.0328
+    },
+    "slot_demean": {
+     "bias_post_debias_mean": -0.1916,
+     "bias_post_debias_se": 0.0003,
+     "bias_pre_debias_mean": -0.1916,
+     "contrast_mean": 0.1005,
+     "r_mean": 0.2518,
+     "r_se": 0.0075,
+     "ssim_mean": 0.0592
+    }
+   },
+   "fc_0.70": {
+    "none": {
+     "bias_post_debias_mean": 1.185,
+     "bias_post_debias_se": 0.0142,
+     "bias_pre_debias_mean": 0.6446,
+     "contrast_mean": 0.3951,
+     "r_mean": 0.0419,
+     "r_se": 0.0103,
+     "ssim_mean": 0.0115
+    },
+    "photometric": {
+     "bias_post_debias_mean": 1.0272,
+     "bias_post_debias_se": 0.0111,
+     "bias_pre_debias_mean": 0.5972,
+     "contrast_mean": 0.3897,
+     "r_mean": 0.0416,
+     "r_se": 0.0102,
+     "ssim_mean": 0.0121
+    },
+    "slot_demean": {
+     "bias_post_debias_mean": -0.1851,
+     "bias_post_debias_se": 0.0003,
+     "bias_pre_debias_mean": -0.1851,
+     "contrast_mean": 0.0689,
+     "r_mean": 0.1733,
+     "r_se": 0.0097,
+     "ssim_mean": 0.0562
+    }
+   }
+  },
+  "kernel": "pupil_cell",
+  "kw": 0.003,
+  "n_seeds": 10,
+  "nbins": 16,
+  "note": "Original B2 ('none') exhibits +1.185 post-debias bias at fc=0.70 due to 1/(1-fc) amplification of pre-debias positive offset. 'photometric' normalizes kernel DC gain and fills unobserved pixels with the on-disk baseline; 'slot_demean' removes each slot's active mean before binning.",
+  "wall_time_s": 4.5
+ },
  "cadence_controls_photons.npz": {
   "cover_cf": {
    "dtype": "float64",
@@ -7219,6 +7374,22 @@
    "tier": "fast",
    "wall_time_s": 481.4
   },
+  "spatial_cov_summary": {
+   "corr_deg": 12.0,
+   "identity": "N_track_eff = N_sc_on_disk_mean / (1 + se_inflation_pct_unified/100)^2",
+   "identity_rel_err": 1.4152852009960535e-16,
+   "mean_variance_ratio": 8.7182,
+   "n_active_slots": 236,
+   "n_eff_track_from_per_slot_se_mean": 1.878,
+   "n_eff_track_per_slot_mean": 1.566,
+   "n_eff_track_unified": 1.569,
+   "n_sc_nominal": 16,
+   "n_sc_on_disk_mean": 13.678,
+   "note": "Per-slot mean SE inflation and per-slot mean N_eff^track differ from each other under N_sc / (SE_infl/SE_naive)^2 by Jensen's inequality; the unified pair uses mean_variance_ratio so the identity holds exactly.",
+   "se_inflation_pct_per_slot_mean": 191.9,
+   "se_inflation_pct_unified": 195.3,
+   "se_ratio_unified": 2.9527
+  },
   "strong_anchor_arm": {
    "collapse_reproduced": true,
    "cover_per_seed": [
@@ -7980,6 +8151,30 @@
    "The spin-ephemeris phase requirement is derived from the timing error, not from a full navigation analysis.",
    "feasibility_score here is SNR x access_window_fraction / (1 + impulsive plane-change dv in km/s), with plane-change dv from the image-plane transverse velocity, NOT the 1.34-5.81 km/s 90-day transfer budget the manuscript's mission-rule score uses. The two proxies order the table differently (Ross 128 b first here, GJ 273 b first there) because they price different quantities; neither is a trajectory optimisation and no single ranking should be quoted as the target list."
   ],
+  "drift_branch": {
+   "delta_r_mean": -0.0038,
+   "delta_r_se": 0.0006,
+   "drift_contrast_mean": 0.5034,
+   "drift_r_mean": 0.5214,
+   "drift_r_se": 0.0234,
+   "drift_ssim_mean": 0.2681,
+   "dz_au": 7.78,
+   "edge_displacement_pitches": 0.383,
+   "frozen_z_contrast_mean": 0.5069,
+   "frozen_z_r_mean": 0.5252,
+   "frozen_z_r_se": 0.0232,
+   "frozen_z_ssim_mean": 0.2667,
+   "lam_drift_median": 10000.0,
+   "lam_frozen_median": 10000.0,
+   "max_abs_dy": 0.054762073723514826,
+   "n_seeds": 10,
+   "note": "10-seed paired radial-drift mismatch (32.5 AU/yr over 87.47 d, 7.78 AU, 1.197% linear scale expansion, 0.383 pitch edge displacement). Data generated with time-dependent z(t), D_img(t), Delta_img(t) and inverted with the frozen-z fiducial pupil_cell + CV4 operator.",
+   "rms_dy_mean": 0.0074974558539027914,
+   "scale_expansion_pct": 1.197,
+   "wall_time_s": 356.1,
+   "window_days": 87.456,
+   "z0_au": 650.0
+  },
   "headline": {
    "beta_ecl_max_diff_deg": 0.032,
    "dimg_expansion_32_5auyr_pct": 1.197,
@@ -10642,6 +10837,81 @@
   }
  },
  "ext_phase_identifiability.json": {
+  "b8_wall_time_s": 410.3,
+  "between_period_chi2": [
+   {
+    "chi2_mean": 3606.12,
+    "chi2_se": 40.62,
+    "delta_chi2_vs_zero_mean": 0.0,
+    "delta_chi2_vs_zero_se": 0.0,
+    "param": "0"
+   },
+   {
+    "chi2_mean": 3603.79,
+    "chi2_se": 40.65,
+    "delta_chi2_vs_zero_mean": -2.34,
+    "delta_chi2_vs_zero_se": 0.95,
+    "param": "0.0001"
+   },
+   {
+    "chi2_mean": 3602.9,
+    "chi2_se": 40.7,
+    "delta_chi2_vs_zero_mean": -3.22,
+    "delta_chi2_vs_zero_se": 4.32,
+    "param": "0.0005"
+   },
+   {
+    "chi2_mean": 3619.74,
+    "chi2_se": 40.11,
+    "delta_chi2_vs_zero_mean": 13.61,
+    "delta_chi2_vs_zero_se": 7.18,
+    "param": "0.001"
+   },
+   {
+    "chi2_mean": 3732.62,
+    "chi2_se": 33.48,
+    "delta_chi2_vs_zero_mean": 126.5,
+    "delta_chi2_vs_zero_se": 20.6,
+    "param": "0.003"
+   }
+  ],
+  "between_tilt_chi2": [
+   {
+    "chi2_mean": 3606.12,
+    "chi2_se": 40.62,
+    "delta_chi2_vs_zero_mean": 0.0,
+    "delta_chi2_vs_zero_se": 0.0,
+    "param": "0"
+   },
+   {
+    "chi2_mean": 3606.39,
+    "chi2_se": 40.76,
+    "delta_chi2_vs_zero_mean": 0.27,
+    "delta_chi2_vs_zero_se": 0.27,
+    "param": "2"
+   },
+   {
+    "chi2_mean": 3607.56,
+    "chi2_se": 40.95,
+    "delta_chi2_vs_zero_mean": 1.43,
+    "delta_chi2_vs_zero_se": 0.66,
+    "param": "5"
+   },
+   {
+    "chi2_mean": 3611.25,
+    "chi2_se": 41.2,
+    "delta_chi2_vs_zero_mean": 5.13,
+    "delta_chi2_vs_zero_se": 1.28,
+    "param": "10"
+   },
+   {
+    "chi2_mean": 3626.33,
+    "chi2_se": 41.24,
+    "delta_chi2_vs_zero_mean": 20.21,
+    "delta_chi2_vs_zero_se": 2.48,
+    "param": "20"
+   }
+  ],
   "caveats": [
    "SO(2) rotational-phase invariance holds exactly for uniform rotation, Lambertian photometry, and continuous sampling; non-Lambertian glint or eccentric/oblique geometry breaks it.",
    "Oracle C3b/C3c baselines use the TRUE disk cloud fraction per visit (unavailable on a real mission) and are shown strictly as diagnostic upper bounds.",
@@ -11279,6 +11549,17 @@
      "ssim_mean": 0.05165273782500923
     }
    }
+  },
+  "operator_only_phase_shift": {
+   "arm": "operator_only_shift_fixed_truth",
+   "dphi_applied_deg": 30.0,
+   "lam_cv4_median": 10000.0,
+   "n_seeds": 10,
+   "r_circ_mean": 0.5302,
+   "r_circ_se": 0.023,
+   "r_raw_mean": 0.2336,
+   "r_raw_se": 0.0336,
+   "recovered_dphi_deg_median": -30.0
   },
   "period_sweep": [
    {
@@ -11986,6 +12267,51 @@
    "4-fold pass-blocked CV ignores weak OU cloud correlations across fold boundaries (tau=4 d vs ~5.5 d pass duration); each fold is deflated independently to prevent slot-mean leakage.",
    "Cloud-fraction sweep uses n=10 seeds on TRUTH_SEED=7; multi-geography sweep uses 5 independent continents; tier=full."
   ],
+  "cov_parity_eq15": {
+   "mp_16": {
+    "delta_r_mean": -0.0146,
+    "delta_r_se": 0.0042,
+    "fold_cloud_abs_corr_max": 0.3671,
+    "fold_cloud_abs_corr_mean": 0.1308,
+    "fold_cloud_abs_corr_median": 0.105,
+    "fold_cloud_abs_corr_p95": 0.314,
+    "lam_eq15_median": 10000.0,
+    "lam_ou_median": 10000.0,
+    "mp": 16,
+    "n_seeds": 10,
+    "neff_eq15_pf": 15.99,
+    "neff_ou": 9.83,
+    "r_eq15_mean": 0.5105,
+    "r_eq15_se": 0.0222,
+    "r_ou_mean": 0.5252,
+    "r_ou_se": 0.0232,
+    "tau_eq15_eff_days": 0.6828,
+    "tau_ou_days": 4.0,
+    "ts_s": 1800.0
+   },
+   "mp_64": {
+    "delta_r_mean": -0.0256,
+    "delta_r_se": 0.0503,
+    "fold_cloud_abs_corr_max": 0.4637,
+    "fold_cloud_abs_corr_mean": 0.2078,
+    "fold_cloud_abs_corr_median": 0.1754,
+    "fold_cloud_abs_corr_p95": 0.4155,
+    "lam_eq15_median": 10000.0,
+    "lam_ou_median": 10000.0,
+    "mp": 64,
+    "n_seeds": 6,
+    "neff_eq15_pf": 56.9,
+    "neff_ou": 12.11,
+    "r_eq15_mean": 0.4933,
+    "r_eq15_se": 0.038,
+    "r_ou_mean": 0.5189,
+    "r_ou_se": 0.0313,
+    "tau_eq15_eff_days": 0.5203,
+    "tau_ou_days": 4.0,
+    "ts_s": 450.0
+   },
+   "wall_time_s": 495.7
+  },
   "ell_bands": [
    [
     1,
@@ -19667,80 +19993,80 @@
   "comparison_table": [
    {
     "d_img_match": true,
-    "d_img_median_km": 31.77088923003968,
+    "d_img_median_km": 31.747041303241506,
     "d_img_nominal_km": 31.8,
-    "d_img_rederived_km": 31.7587866966492,
+    "d_img_rederived_km": 31.76639818660981,
     "name": "Proxima Cen b",
     "snr_c_68ci": [
-     439.0522145945533,
-     890.8890248123405
+     439.1378045235183,
+     891.0205195525798
     ],
-    "snr_c_median": 664.6535685531801,
+    "snr_c_median": 665.7506651928584,
     "snr_c_nominal": 665.8
    },
    {
     "d_img_match": true,
-    "d_img_median_km": 13.063096652753318,
+    "d_img_median_km": 13.05729545581115,
     "d_img_nominal_km": 13.1,
-    "d_img_rederived_km": 13.063344715427421,
+    "d_img_rederived_km": 13.065816129811012,
     "name": "Ross 128 b",
     "snr_c_68ci": [
-     384.1964574874567,
-     779.336520261269
+     383.90563764367664,
+     777.700794929736
     ],
-    "snr_c_median": 580.5643219110059,
+    "snr_c_median": 579.0530338496679,
     "snr_c_nominal": 581.4
    },
    {
     "d_img_match": true,
-    "d_img_median_km": 12.685055262017507,
+    "d_img_median_km": 12.676567484795076,
     "d_img_nominal_km": 12.7,
-    "d_img_rederived_km": 12.680699059594055,
+    "d_img_rederived_km": 12.685937497860376,
     "name": "GJ 1061 d",
     "snr_c_68ci": [
-     185.61428573397183,
-     377.87110955311425
+     185.16813872192006,
+     377.5635414809235
     ],
-    "snr_c_median": 281.2679348470407,
+    "snr_c_median": 281.3019080609377,
     "snr_c_nominal": 282.3
    },
    {
     "d_img_match": true,
-    "d_img_median_km": 10.900036895275976,
+    "d_img_median_km": 10.88913018069496,
     "d_img_nominal_km": 10.9,
-    "d_img_rederived_km": 10.900514865820023,
+    "d_img_rederived_km": 10.898836991241579,
     "name": "Teegarden c",
     "snr_c_68ci": [
-     85.93986127562405,
-     174.1865549925061
+     85.70173869739473,
+     173.97483402151585
     ],
-    "snr_c_median": 130.01049322089443,
+    "snr_c_median": 129.6360433232024,
     "snr_c_nominal": 130.0
    },
    {
     "d_img_match": true,
-    "d_img_median_km": 14.347288714113635,
+    "d_img_median_km": 14.337217319621743,
     "d_img_nominal_km": 14.4,
-    "d_img_rederived_km": 14.349672770343862,
+    "d_img_rederived_km": 14.350072641160919,
     "name": "GJ 273 b (Luyten b)",
     "snr_c_68ci": [
-     318.64345913398273,
-     670.0604260575699
+     317.8347907245338,
+     670.3622040306003
     ],
-    "snr_c_median": 485.94091278961207,
+    "snr_c_median": 485.0855982387194,
     "snr_c_nominal": 490.5
    },
    {
     "d_img_match": true,
-    "d_img_median_km": 16.467101503932597,
+    "d_img_median_km": 16.459676468476797,
     "d_img_nominal_km": 16.5,
-    "d_img_rederived_km": 16.49389697351983,
+    "d_img_rederived_km": 16.489916534718372,
     "name": "tau Cet e (alt.)",
     "snr_c_68ci": [
-     590.7139194947691,
-     1240.8907031922822
+     590.5677291544516,
+     1238.367168489729
     ],
-    "snr_c_median": 895.8323824041574,
+    "snr_c_median": 895.5274718445887,
     "snr_c_nominal": 909.2
    }
   ],
@@ -19751,6 +20077,38 @@
    "matches_archive": true,
    "numeric": 1.097818817603255,
    "numeric_err": 3.019806626980426e-14
+  },
+  "draw_spec": {
+   "albedo": {
+    "distribution": "Uniform",
+    "high": 0.45,
+    "low": 0.15,
+    "ref": 0.3
+   },
+   "d_img_distance_fixed_at_nominal": true,
+   "distance": {
+    "clip_factor": [
+     0.5,
+     2.0
+    ],
+    "distribution": "Normal_relative_clipped",
+    "sigma_frac": 0.05
+   },
+   "msini": {
+    "clip_min_M_earth": 0.1,
+    "distribution": "Normal_relative_clipped",
+    "passed_to_chen_kipping": true,
+    "sigma_frac": 0.1
+   },
+   "n_draws": 50000,
+   "radius_branch": {
+    "above_transition_rule": "1.01 * (msini_draws)^0.279 * exp(Normal(0, 0.146)) [rocky extrapolation]",
+    "neptunian_dispersion": 0.146,
+    "terran_dispersion": 0.0403,
+    "terran_rule": "1.01 * (msini_draws)^0.279 * exp(Normal(0, 0.0403))",
+    "transition_M_earth": 2.04
+   },
+   "seed_mc": 20260915
   },
   "headline": {
    "feasibility_ranking": [
@@ -19770,8 +20128,10 @@
     "Teegarden c"
    ],
    "nominal_snr_winner": "Proxima Cen b",
-   "p_proxima_beats_gj273_snr": 0.73902,
-   "p_top_two_snr_ordered": 0.6219,
+   "p_proxima_beats_gj273_snr": 0.73936,
+   "p_proxima_beats_ross128_full": 0.61844,
+   "p_proxima_beats_ross128_no_albedo": 0.9155,
+   "p_top_two_snr_ordered": 0.61844,
    "posterior_snr_ranking": [
     "Proxima Cen b",
     "Ross 128 b",
@@ -19785,7 +20145,7 @@
    "snr_ranking_changed_by_priors": false,
    "winner_feasibility": "GJ 273 b (Luyten b)",
    "winner_reachability": 0.4773269689737471,
-   "winner_snr_c_median": 485.94091278961207
+   "winner_snr_c_median": 485.0855982387194
   },
   "not_established": {
    "catalogue_covariance_matrices": "Not available in the repository; parameters treated as independent",
@@ -19820,182 +20180,182 @@
     "truth_seed": 7,
     "ts": 1800.0
    },
-   "generated_utc": "2026-10-31T16:25:12Z",
+   "generated_utc": "2026-12-29T15:16:24Z",
    "module": "target_uncertainty",
    "n_draws": 50000,
    "numpy": "2.5.3",
-   "python": "3.12.10",
+   "python": "3.12.16",
    "seed_mc": 20260915,
    "tier": "full",
-   "wall_time_s": 0.2
+   "wall_time_s": 0.3
   },
   "targets": [
    {
     "above_transition": false,
     "beta_ecl_deg": 44.8,
     "d_img_68ci_km": [
-     30.50541980150204,
-     33.060984018476816
+     30.22490732872834,
+     33.32337510311108
     ],
     "d_img_nominal_km": 31.8,
-    "d_img_posterior_median_km": 31.77088923003968,
+    "d_img_posterior_median_km": 31.747041303241506,
     "d_img_rederivation_match": true,
-    "d_img_rederived_km": 31.7587866966492,
+    "d_img_rederived_km": 31.76639818660981,
     "dv90_edge_on_kms": 3.7,
     "dv90_face_on_kms": 5.81,
-    "feasibility_index": 115.49149757657342,
+    "feasibility_index": 115.68213122378077,
     "is_refuted": false,
     "msini": 1.07,
     "n_draws": 50000,
     "name": "Proxima Cen b",
     "reachability_score": 0.1737619461337967,
     "snr_c_68ci": [
-     439.0522145945533,
-     890.8890248123405
+     439.1378045235183,
+     891.0205195525798
     ],
     "snr_c_bounded_range": [
      283.0,
      1148.5
     ],
-    "snr_c_fractional_width": 0.6798079956169452,
+    "snr_c_fractional_width": 0.6787566857303216,
     "snr_c_nominal": 665.8,
-    "snr_c_posterior_median": 664.6535685531801
+    "snr_c_posterior_median": 665.7506651928584
    },
    {
     "above_transition": false,
     "beta_ecl_deg": 0.5,
     "d_img_68ci_km": [
-     12.554516471159985,
-     13.599318414299377
+     12.42626362283841,
+     13.701608499745136
     ],
     "d_img_nominal_km": 13.1,
-    "d_img_posterior_median_km": 13.063096652753318,
+    "d_img_posterior_median_km": 13.05729545581115,
     "d_img_rederivation_match": true,
-    "d_img_rederived_km": 13.063344715427421,
+    "d_img_rederived_km": 13.065816129811012,
     "dv90_edge_on_kms": 1.87,
     "dv90_face_on_kms": 2.94,
-    "feasibility_index": 170.50347192687394,
+    "feasibility_index": 170.0596281496822,
     "is_refuted": false,
     "msini": 1.35,
     "n_draws": 50000,
     "name": "Ross 128 b",
     "reachability_score": 0.29368575624082227,
     "snr_c_68ci": [
-     384.1964574874567,
-     779.336520261269
+     383.90563764367664,
+     777.700794929736
     ],
     "snr_c_bounded_range": [
      247.1,
      1002.9
     ],
-    "snr_c_fractional_width": 0.6806137543436279,
+    "snr_c_fractional_width": 0.6800675141411924,
     "snr_c_nominal": 581.4,
-    "snr_c_posterior_median": 580.5643219110059
+    "snr_c_posterior_median": 579.0530338496679
    },
    {
     "above_transition": false,
     "beta_ecl_deg": 60.8,
     "d_img_68ci_km": [
-     12.190703622736518,
-     13.20552218014107
+     12.064785871585975,
+     13.30132176931488
     ],
     "d_img_nominal_km": 12.7,
-    "d_img_posterior_median_km": 12.685055262017507,
+    "d_img_posterior_median_km": 12.676567484795076,
     "d_img_rederivation_match": true,
-    "d_img_rederived_km": 12.680699059594055,
+    "d_img_rederived_km": 12.685937497860376,
     "dv90_edge_on_kms": 1.07,
     "dv90_face_on_kms": 1.68,
-    "feasibility_index": 118.4286041461224,
+    "feasibility_index": 118.44290865723693,
     "is_refuted": false,
     "msini": 1.64,
     "n_draws": 50000,
     "name": "GJ 1061 d",
     "reachability_score": 0.42105263157894735,
     "snr_c_68ci": [
-     185.61428573397183,
-     377.87110955311425
+     185.16813872192006,
+     377.5635414809235
     ],
     "snr_c_bounded_range": [
      120.0,
      486.9
     ],
-    "snr_c_fractional_width": 0.6835362300494567,
+    "snr_c_fractional_width": 0.6839463126475677,
     "snr_c_nominal": 282.3,
-    "snr_c_posterior_median": 281.2679348470407
+    "snr_c_posterior_median": 281.3019080609377
    },
    {
     "above_transition": false,
     "beta_ecl_deg": -0.3,
     "d_img_68ci_km": [
-     10.471816971756963,
-     11.34622067143877
+     10.360104120571416,
+     11.427565436326935
     ],
     "d_img_nominal_km": 10.9,
-    "d_img_posterior_median_km": 10.900036895275976,
+    "d_img_posterior_median_km": 10.88913018069496,
     "d_img_rederivation_match": true,
-    "d_img_rederived_km": 10.900514865820023,
+    "d_img_rederived_km": 10.898836991241579,
     "dv90_edge_on_kms": 1.1,
     "dv90_face_on_kms": 1.72,
-    "feasibility_index": 53.9462627472591,
+    "feasibility_index": 53.79088934572713,
     "is_refuted": false,
     "msini": 1.11,
     "n_draws": 50000,
     "name": "Teegarden c",
     "reachability_score": 0.41493775933609955,
     "snr_c_68ci": [
-     85.93986127562405,
-     174.1865549925061
+     85.70173869739473,
+     173.97483402151585
     ],
     "snr_c_bounded_range": [
      55.3,
      224.3
     ],
-    "snr_c_fractional_width": 0.6787659328924046,
+    "snr_c_fractional_width": 0.6809301877876884,
     "snr_c_nominal": 130.0,
-    "snr_c_posterior_median": 130.01049322089443
+    "snr_c_posterior_median": 129.6360433232024
    },
    {
     "above_transition": true,
     "beta_ecl_deg": 16.5,
     "d_img_68ci_km": [
-     12.416674233522214,
-     16.599672335016162
+     12.358211391027494,
+     16.633857269330967
     ],
     "d_img_nominal_km": 14.4,
-    "d_img_posterior_median_km": 14.347288714113635,
+    "d_img_posterior_median_km": 14.337217319621743,
     "d_img_rederivation_match": true,
-    "d_img_rederived_km": 14.349672770343862,
+    "d_img_rederived_km": 14.350072641160919,
     "dv90_edge_on_kms": 0.85,
     "dv90_face_on_kms": 1.34,
-    "feasibility_index": 231.9527030022015,
+    "feasibility_index": 231.54443830010476,
     "is_refuted": false,
     "msini": 2.89,
     "n_draws": 50000,
     "name": "GJ 273 b (Luyten b)",
     "reachability_score": 0.4773269689737471,
     "snr_c_68ci": [
-     318.64345913398273,
-     670.0604260575699
+     317.8347907245338,
+     670.3622040306003
     ],
     "snr_c_bounded_range": [
      208.5,
      846.1
     ],
-    "snr_c_fractional_width": 0.7231681006364101,
+    "snr_c_fractional_width": 0.7267323841112706,
     "snr_c_nominal": 490.5,
-    "snr_c_posterior_median": 485.94091278961207
+    "snr_c_posterior_median": 485.0855982387194
    },
    {
     "above_transition": true,
     "beta_ecl_deg": 24.8,
     "d_img_68ci_km": [
-     14.233158167801298,
-     19.05532461107375
+     14.21396373052508,
+     19.08506478706481
     ],
     "d_img_nominal_km": 16.5,
-    "d_img_posterior_median_km": 16.467101503932597,
+    "d_img_posterior_median_km": 16.459676468476797,
     "d_img_rederivation_match": true,
-    "d_img_rederived_km": 16.49389697351983,
+    "d_img_rederived_km": 16.489916534718372,
     "dv90_edge_on_kms": 0.07,
     "dv90_face_on_kms": 0.11,
     "is_refuted": true,
@@ -20004,24 +20364,24 @@
     "name": "tau Cet e (alt.)",
     "reachability_score": 0.9174311926605504,
     "snr_c_68ci": [
-     590.7139194947691,
-     1240.8907031922822
+     590.5677291544516,
+     1238.367168489729
     ],
     "snr_c_bounded_range": [
      386.4,
      1568.4
     ],
-    "snr_c_fractional_width": 0.7257795057068878,
+    "snr_c_fractional_width": 0.723371934085901,
     "snr_c_nominal": 909.2,
-    "snr_c_posterior_median": 895.8323824041574
+    "snr_c_posterior_median": 895.5274718445887
    }
   ]
  },
  "ext_target_uncertainty.npz": {
   "d_img_median_km": {
    "dtype": "float64",
-   "max_abs": 31.77088923003968,
-   "sha": "f0ce1afc5218fe0f253feea8545fd38db4ed348ebf3587fa9851ef397e45335a",
+   "max_abs": 31.747041303241506,
+   "sha": "052dbcfb177c111f1652696f94c0928b4b66df67469bf6ccd26968b9b1e25dc8",
    "shape": [
     6
    ]
@@ -20036,8 +20396,8 @@
   },
   "d_img_rederived_km": {
    "dtype": "float64",
-   "max_abs": 31.7587866966492,
-   "sha": "ca80b99f52ebd30dba9c04e717165a59d1074ebaa1ce82f1e52d6c11510b20a0",
+   "max_abs": 31.76639818660981,
+   "sha": "bc5c7e0a0f86bad724be2cd3a8bc1c5461ec77a11fcc1c93939df7be20acf223",
    "shape": [
     6
    ]
@@ -20068,7 +20428,7 @@
   "p_snr_win": {
    "dtype": "float64",
    "max_abs": 1.0,
-   "sha": "4cee074d37ee9671639f36824302384791d10c94f70ab93c484c5b45d9450600",
+   "sha": "98db5cb920790315672d7992d487e60541eb9a67da67e35944438dc48e79aaf5",
    "shape": [
     6,
     6
@@ -20084,24 +20444,24 @@
   },
   "snr_c_hi": {
    "dtype": "float64",
-   "max_abs": 1240.8907031922822,
-   "sha": "e0440879c40dd471e94d2a59de3944e4c7e63a9834707633331e39a9a1e44578",
+   "max_abs": 1238.367168489729,
+   "sha": "20c9b49417171e613613570c79f01dde2a429e3b299d1e4a2639c56a20655805",
    "shape": [
     6
    ]
   },
   "snr_c_lo": {
    "dtype": "float64",
-   "max_abs": 590.7139194947691,
-   "sha": "2f3f2102b77c92ebbb6b4babfcd4af6b70cfa6869aae6a9e4af5ebda87291bfd",
+   "max_abs": 590.5677291544516,
+   "sha": "d5e14b1967011c0c9e4ffd4f3cf58023e80c1bb4d6f3e88d2349d2e95290e068",
    "shape": [
     6
    ]
   },
   "snr_c_median": {
    "dtype": "float64",
-   "max_abs": 895.8323824041574,
-   "sha": "5764edc84dd9c1825a30c585a7345dd40c3fddc2070176084308c3546b3888e3",
+   "max_abs": 895.5274718445887,
+   "sha": "6e7631be1b20e00f6ceca7b95641d67972e97170ed639bde0ca041b607256829",
    "shape": [
     6
    ]
@@ -118388,6 +118748,7 @@
    {
     "Dimg_km": 31.8,
     "P_d": 11.19,
+    "P_kep_d": 11.19,
     "Qexo": 1240000.0,
     "Rp_deincl_mean": 1.1299263029380688,
     "Rp_deincl_median": 1.071392005692652,
@@ -118413,18 +118774,22 @@
      3.68,
      3.72
     ],
+    "dv90_face_on_from_mstar_kms": 5.81,
     "dv90_face_on_kms": 5.81,
     "dv90_face_on_range_kms": [
      5.81,
      5.82
     ],
     "dv90_face_on_ref_kms": 5.78,
+    "dv_derivation": "P,a",
     "ecc": 0.11,
     "edge_on_over_face": 0.6366,
     "foc_dec_d": 62.683,
     "foc_ecl_lat": 44.8,
     "foc_ra_h": 2.495,
     "host": "Proxima Centauri",
+    "kepler_rel_err": 0.00031,
+    "kepler_within_0p5pct": true,
     "m_star_msun": 0.122,
     "msini": 1.07,
     "name": "Proxima Cen b",
@@ -118438,6 +118803,7 @@
    {
     "Dimg_km": 13.1,
     "P_d": 9.87,
+    "P_kep_d": 9.84,
     "Qexo": 1080000.0,
     "Rp_deincl_mean": 1.2056331086392151,
     "Rp_deincl_median": 1.1431769231636641,
@@ -118463,18 +118829,22 @@
      1.86,
      1.9
     ],
+    "dv90_face_on_from_mstar_kms": 2.96,
     "dv90_face_on_kms": 2.94,
     "dv90_face_on_range_kms": [
      2.94,
      2.95
     ],
     "dv90_face_on_ref_kms": 2.92,
+    "dv_derivation": "P,a",
     "ecc": 0.12,
     "edge_on_over_face": 0.6366,
     "foc_dec_d": -0.8,
     "foc_ecl_lat": 0.5,
     "foc_ra_h": 23.795,
     "host": "Ross 128",
+    "kepler_rel_err": -0.00266,
+    "kepler_within_0p5pct": true,
     "m_star_msun": 0.168,
     "msini": 1.35,
     "name": "Ross 128 b",
@@ -118488,6 +118858,7 @@
    {
     "Dimg_km": 12.7,
     "P_d": 13.03,
+    "P_kep_d": 13.23,
     "Qexo": 524000.0,
     "Rp_deincl_mean": 1.2728976306418933,
     "Rp_deincl_median": 1.2069568979753105,
@@ -118513,18 +118884,22 @@
      1.06,
      1.08
     ],
+    "dv90_face_on_from_mstar_kms": 1.63,
     "dv90_face_on_kms": 1.68,
     "dv90_face_on_range_kms": [
      1.68,
      1.68
     ],
     "dv90_face_on_ref_kms": 1.68,
+    "dv_derivation": "P,a (M*,a>0.5%)",
     "ecc": 0.06,
     "edge_on_over_face": 0.6366,
     "foc_dec_d": 44.517,
     "foc_ecl_lat": 60.8,
     "foc_ra_h": 15.6,
     "host": "GJ 1061",
+    "kepler_rel_err": 0.01542,
+    "kepler_within_0p5pct": false,
     "m_star_msun": 0.12,
     "msini": 1.64,
     "name": "GJ 1061 d",
@@ -118538,6 +118913,7 @@
    {
     "Dimg_km": 10.9,
     "P_d": 11.41,
+    "P_kep_d": 11.42,
     "Qexo": 241000.0,
     "Rp_deincl_mean": 1.1415558279318359,
     "Rp_deincl_median": 1.0824190789415238,
@@ -118563,18 +118939,22 @@
      1.09,
      1.11
     ],
+    "dv90_face_on_from_mstar_kms": 1.72,
     "dv90_face_on_kms": 1.72,
     "dv90_face_on_range_kms": [
      1.72,
      1.72
     ],
     "dv90_face_on_ref_kms": 1.72,
+    "dv_derivation": "P,a",
     "ecc": 0.04,
     "edge_on_over_face": 0.6366,
     "foc_dec_d": -16.883,
     "foc_ecl_lat": -0.3,
     "foc_ra_h": 14.883,
     "host": "Teegarden's Star",
+    "kepler_rel_err": 0.0005,
+    "kepler_within_0p5pct": true,
     "m_star_msun": 0.089,
     "msini": 1.11,
     "name": "Teegarden c",
@@ -118588,6 +118968,7 @@
    {
     "Dimg_km": 14.4,
     "P_d": 18.65,
+    "P_kep_d": 18.65,
     "Qexo": 910000.0,
     "Rp_deincl_mean": 1.4908794982902591,
     "Rp_deincl_median": 1.4136465110740981,
@@ -118613,18 +118994,22 @@
      0.83,
      0.87
     ],
+    "dv90_face_on_from_mstar_kms": 1.34,
     "dv90_face_on_kms": 1.34,
     "dv90_face_on_range_kms": [
      1.33,
      1.35
     ],
     "dv90_face_on_ref_kms": 1.34,
+    "dv_derivation": "P,a",
     "ecc": 0.1,
     "edge_on_over_face": 0.6366,
     "foc_dec_d": -5.233,
     "foc_ecl_lat": 16.5,
     "foc_ra_h": 19.457,
     "host": "GJ 273",
+    "kepler_rel_err": -2e-05,
+    "kepler_within_0p5pct": true,
     "m_star_msun": 0.29,
     "msini": 2.89,
     "name": "GJ 273 b (Luyten b)",
@@ -118638,6 +119023,7 @@
    {
     "Dimg_km": 16.5,
     "P_d": 162.9,
+    "P_kep_d": 162.89,
     "Qexo": 1690000.0,
     "Rp_deincl_mean": 1.6243797471479757,
     "Rp_deincl_median": 1.5402309608848719,
@@ -118663,18 +119049,22 @@
      0.06,
      0.08
     ],
+    "dv90_face_on_from_mstar_kms": 0.11,
     "dv90_face_on_kms": 0.11,
     "dv90_face_on_range_kms": [
      0.09,
      0.13
     ],
     "dv90_face_on_ref_kms": 0.11,
+    "dv_derivation": "P,a",
     "ecc": 0.18,
     "edge_on_over_face": 0.6366,
     "foc_dec_d": 15.933,
     "foc_ecl_lat": 24.8,
     "foc_ra_h": 13.735,
     "host": "tau Ceti",
+    "kepler_rel_err": -8e-05,
+    "kepler_within_0p5pct": true,
     "m_star_msun": 0.783,
     "msini": 3.93,
     "name": "tau Cet e (alt.)",

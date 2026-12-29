@@ -30,3 +30,21 @@ Because pdfTeX embeds a creation date and file ID, building directly inside `pap
 ## Paper II Open Earth Satellite Data
 
 Paper II includes an open Earth validation check using 13 public-domain NASA DSCOVR/EPIC vernal-equinox (`2026-03-20`) full-disk frames fetched by `src/paper2/fetch_epic_earth.py` and stored compactly in `results/paper2/earth_epic_20260320.{npz,json}` with per-frame SHA-256 prefixes.
+
+## Paper I Audit Repair Changelog
+
+No validated spine number was changed; `results/legacy_compat.json` remains frozen.
+
+| Item | Archive Key | Old -> New |
+| --- | --- | --- |
+| A1 | `ext_cloud_physics.json:spatial_cov_summary` | Per-slot means `191.9%` / `1.57` (Jensen mismatch; `191.9%` implies `1.88` at `N_sc=16`) -> unified `195.3%` / `1.569` on `N_sc_on_disk_mean=13.678` (identity exact to `1.42e-16`) |
+| A2 | `ext_target_uncertainty.json:{draw_spec,headline}` | Scalar `msini` bug, single `P(Prox>Ross128)=0.622` -> `msini_draws` passed to Chen & Kipping; `draw_spec` exposed; `no_albedo=0.916`, `full=0.618` |
+| A3 | `targets.json:targets[*].{P_kep_d,kepler_within_0p5pct,dv90_face_on_from_mstar_kms}` | No eccentricity or Kepler check -> `e` column added, Table 15 regenerated; GJ 1061 d flagged (`13.23 d` vs `13.03 d`, `+1.54%`; `dv 1.63` vs `1.68 km/s`) |
+| A4 | `paper/main.tex` §6.2 | `2.3–4.9 g/m²` on `140×140 m` (`100 kg`) -> explicit `sigma_tot=(m_payload+m_sail)/A`; `5.10 g/m²` payload alone on `19,600 m²`, `~158×158 m` for `4.9 g/m²` with `22 kg` sail |
+| A5 | `src/expcommon.py` | `48 distinct sample phases` -> `7.6875 deg`, `46.83 slots/turn` at `1845 s` slot (`48` only in zero-overhead `1800 s` limit) |
+| B6 | `ext_ephemeris.json:drift_branch` | Absent -> 10-seed `z(t)` drift (`7.78 AU`, `1.197%`, `0.383 px` edge): `r = 0.5252 -> 0.5214` (`Δr = -0.0038 ± 0.0006`) |
+| B7 | `ext_reg_parity.json:cov_parity_eq15` | Absent -> `Mp=16` (`n=10`): `OU=0.5252 vs Eq15=0.5105` (`Δr=-0.0146±0.0042`, `τ_eff=0.683 d`, `|fold corr|=0.1308`); `Mp=64` (`n=6`): `0.5189 vs 0.4933` (`Δr=-0.0256±0.0503`, `τ_eff=0.520 d`, `|fold corr|=0.2078`) |
+| B8 | `ext_phase_identifiability.json:{operator_only_phase_shift,between_period_chi2,between_tilt_chi2}` | Absent -> `+30°` op-only `r_raw=0.2336`, `r_circ=0.5302`; between-period `Δχ²=+13.61` (`1e-3`), `+126.50` (`3e-3`); between-tilt `Δχ²=+5.13` (`10°`), `+20.21` (`20°`) |
+| B9 | `results/b2_variants.json` | Single B2 row -> added `photo-norm` (`bias +1.027` at `f_c=0.70`) and `slot-demean` (`bias -0.185`, `r=0.1733` at `f_c=0.70`) in Table 4 |
+| C10–C20 | `paper/main.tex` | Restricted `0.002` oracle ceiling to `pupil_cell` (`point=0.0045`); pooled SE `0.0335` in §5.13; exact `F_fix-D` `-0.00146±0.00065` (`p_t=0.052`); `163 km` Rayleigh aperture; `~10^3 eps_mach`; `2023a`/`2023b` disambiguation; `16`-craft track spacing; `0.532` (6 seeds) vs `0.4928` (10 seeds); `SO(2)` longitude-registration phrasing; honest `10^-12` / `5-of-709` CI wording in Table 18 |
+

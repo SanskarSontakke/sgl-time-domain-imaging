@@ -1,7 +1,7 @@
 {
   "headline": {
     "winner_feasibility": "GJ 273 b (Luyten b)",
-    "winner_snr_c_median": 485.94091278961207,
+    "winner_snr_c_median": 485.0855982387194,
     "winner_reachability": 0.4773269689737471,
     "nominal_snr_winner": "Proxima Cen b",
     "snr_ranking_changed_by_priors": false,
@@ -27,90 +27,124 @@
       "Proxima Cen b",
       "Teegarden c"
     ],
-    "p_top_two_snr_ordered": 0.6219,
-    "p_proxima_beats_gj273_snr": 0.73902,
+    "p_top_two_snr_ordered": 0.61844,
+    "p_proxima_beats_gj273_snr": 0.73936,
+    "p_proxima_beats_ross128_full": 0.61844,
+    "p_proxima_beats_ross128_no_albedo": 0.9155,
     "refuted_targets_excluded": [
       "tau Cet e (alt.)"
     ],
     "n_draws": 50000
   },
+  "draw_spec": {
+    "albedo": {
+      "distribution": "Uniform",
+      "low": 0.15,
+      "high": 0.45,
+      "ref": 0.3
+    },
+    "distance": {
+      "distribution": "Normal_relative_clipped",
+      "sigma_frac": 0.05,
+      "clip_factor": [
+        0.5,
+        2.0
+      ]
+    },
+    "msini": {
+      "distribution": "Normal_relative_clipped",
+      "sigma_frac": 0.1,
+      "clip_min_M_earth": 0.1,
+      "passed_to_chen_kipping": true
+    },
+    "radius_branch": {
+      "terran_rule": "1.01 * (msini_draws)^0.279 * exp(Normal(0, 0.0403))",
+      "above_transition_rule": "1.01 * (msini_draws)^0.279 * exp(Normal(0, 0.146)) [rocky extrapolation]",
+      "transition_M_earth": 2.04,
+      "terran_dispersion": 0.0403,
+      "neptunian_dispersion": 0.146
+    },
+    "d_img_distance_fixed_at_nominal": true,
+    "seed_mc": 20260915,
+    "n_draws": 50000
+  },
   "comparison_table": [
     {
       "name": "Proxima Cen b",
-      "snr_c_median": 664.6535685531801,
+      "snr_c_median": 665.7506651928584,
       "snr_c_nominal": 665.8,
       "snr_c_68ci": [
-        439.0522145945533,
-        890.8890248123405
+        439.1378045235183,
+        891.0205195525798
       ],
-      "d_img_median_km": 31.77088923003968,
+      "d_img_median_km": 31.747041303241506,
       "d_img_nominal_km": 31.8,
-      "d_img_rederived_km": 31.7587866966492,
+      "d_img_rederived_km": 31.76639818660981,
       "d_img_match": true
     },
     {
       "name": "Ross 128 b",
-      "snr_c_median": 580.5643219110059,
+      "snr_c_median": 579.0530338496679,
       "snr_c_nominal": 581.4,
       "snr_c_68ci": [
-        384.1964574874567,
-        779.336520261269
+        383.90563764367664,
+        777.700794929736
       ],
-      "d_img_median_km": 13.063096652753318,
+      "d_img_median_km": 13.05729545581115,
       "d_img_nominal_km": 13.1,
-      "d_img_rederived_km": 13.063344715427421,
+      "d_img_rederived_km": 13.065816129811012,
       "d_img_match": true
     },
     {
       "name": "GJ 1061 d",
-      "snr_c_median": 281.2679348470407,
+      "snr_c_median": 281.3019080609377,
       "snr_c_nominal": 282.3,
       "snr_c_68ci": [
-        185.61428573397183,
-        377.87110955311425
+        185.16813872192006,
+        377.5635414809235
       ],
-      "d_img_median_km": 12.685055262017507,
+      "d_img_median_km": 12.676567484795076,
       "d_img_nominal_km": 12.7,
-      "d_img_rederived_km": 12.680699059594055,
+      "d_img_rederived_km": 12.685937497860376,
       "d_img_match": true
     },
     {
       "name": "Teegarden c",
-      "snr_c_median": 130.01049322089443,
+      "snr_c_median": 129.6360433232024,
       "snr_c_nominal": 130.0,
       "snr_c_68ci": [
-        85.93986127562405,
-        174.1865549925061
+        85.70173869739473,
+        173.97483402151585
       ],
-      "d_img_median_km": 10.900036895275976,
+      "d_img_median_km": 10.88913018069496,
       "d_img_nominal_km": 10.9,
-      "d_img_rederived_km": 10.900514865820023,
+      "d_img_rederived_km": 10.898836991241579,
       "d_img_match": true
     },
     {
       "name": "GJ 273 b (Luyten b)",
-      "snr_c_median": 485.94091278961207,
+      "snr_c_median": 485.0855982387194,
       "snr_c_nominal": 490.5,
       "snr_c_68ci": [
-        318.64345913398273,
-        670.0604260575699
+        317.8347907245338,
+        670.3622040306003
       ],
-      "d_img_median_km": 14.347288714113635,
+      "d_img_median_km": 14.337217319621743,
       "d_img_nominal_km": 14.4,
-      "d_img_rederived_km": 14.349672770343862,
+      "d_img_rederived_km": 14.350072641160919,
       "d_img_match": true
     },
     {
       "name": "tau Cet e (alt.)",
-      "snr_c_median": 895.8323824041574,
+      "snr_c_median": 895.5274718445887,
       "snr_c_nominal": 909.2,
       "snr_c_68ci": [
-        590.7139194947691,
-        1240.8907031922822
+        590.5677291544516,
+        1238.367168489729
       ],
-      "d_img_median_km": 16.467101503932597,
+      "d_img_median_km": 16.459676468476797,
       "d_img_nominal_km": 16.5,
-      "d_img_rederived_km": 16.49389697351983,
+      "d_img_rederived_km": 16.489916534718372,
       "d_img_match": true
     }
   ],
@@ -120,179 +154,179 @@
       "msini": 1.07,
       "above_transition": false,
       "is_refuted": false,
-      "snr_c_posterior_median": 664.6535685531801,
+      "snr_c_posterior_median": 665.7506651928584,
       "snr_c_68ci": [
-        439.0522145945533,
-        890.8890248123405
+        439.1378045235183,
+        891.0205195525798
       ],
       "snr_c_nominal": 665.8,
       "snr_c_bounded_range": [
         283.0,
         1148.5
       ],
-      "snr_c_fractional_width": 0.6798079956169452,
-      "d_img_posterior_median_km": 31.77088923003968,
+      "snr_c_fractional_width": 0.6787566857303216,
+      "d_img_posterior_median_km": 31.747041303241506,
       "d_img_68ci_km": [
-        30.50541980150204,
-        33.060984018476816
+        30.22490732872834,
+        33.32337510311108
       ],
       "d_img_nominal_km": 31.8,
-      "d_img_rederived_km": 31.7587866966492,
+      "d_img_rederived_km": 31.76639818660981,
       "d_img_rederivation_match": true,
       "reachability_score": 0.1737619461337967,
       "beta_ecl_deg": 44.8,
       "dv90_face_on_kms": 5.81,
       "dv90_edge_on_kms": 3.7,
       "n_draws": 50000,
-      "feasibility_index": 115.49149757657342
+      "feasibility_index": 115.68213122378077
     },
     {
       "name": "Ross 128 b",
       "msini": 1.35,
       "above_transition": false,
       "is_refuted": false,
-      "snr_c_posterior_median": 580.5643219110059,
+      "snr_c_posterior_median": 579.0530338496679,
       "snr_c_68ci": [
-        384.1964574874567,
-        779.336520261269
+        383.90563764367664,
+        777.700794929736
       ],
       "snr_c_nominal": 581.4,
       "snr_c_bounded_range": [
         247.1,
         1002.9
       ],
-      "snr_c_fractional_width": 0.6806137543436279,
-      "d_img_posterior_median_km": 13.063096652753318,
+      "snr_c_fractional_width": 0.6800675141411924,
+      "d_img_posterior_median_km": 13.05729545581115,
       "d_img_68ci_km": [
-        12.554516471159985,
-        13.599318414299377
+        12.42626362283841,
+        13.701608499745136
       ],
       "d_img_nominal_km": 13.1,
-      "d_img_rederived_km": 13.063344715427421,
+      "d_img_rederived_km": 13.065816129811012,
       "d_img_rederivation_match": true,
       "reachability_score": 0.29368575624082227,
       "beta_ecl_deg": 0.5,
       "dv90_face_on_kms": 2.94,
       "dv90_edge_on_kms": 1.87,
       "n_draws": 50000,
-      "feasibility_index": 170.50347192687394
+      "feasibility_index": 170.0596281496822
     },
     {
       "name": "GJ 1061 d",
       "msini": 1.64,
       "above_transition": false,
       "is_refuted": false,
-      "snr_c_posterior_median": 281.2679348470407,
+      "snr_c_posterior_median": 281.3019080609377,
       "snr_c_68ci": [
-        185.61428573397183,
-        377.87110955311425
+        185.16813872192006,
+        377.5635414809235
       ],
       "snr_c_nominal": 282.3,
       "snr_c_bounded_range": [
         120.0,
         486.9
       ],
-      "snr_c_fractional_width": 0.6835362300494567,
-      "d_img_posterior_median_km": 12.685055262017507,
+      "snr_c_fractional_width": 0.6839463126475677,
+      "d_img_posterior_median_km": 12.676567484795076,
       "d_img_68ci_km": [
-        12.190703622736518,
-        13.20552218014107
+        12.064785871585975,
+        13.30132176931488
       ],
       "d_img_nominal_km": 12.7,
-      "d_img_rederived_km": 12.680699059594055,
+      "d_img_rederived_km": 12.685937497860376,
       "d_img_rederivation_match": true,
       "reachability_score": 0.42105263157894735,
       "beta_ecl_deg": 60.8,
       "dv90_face_on_kms": 1.68,
       "dv90_edge_on_kms": 1.07,
       "n_draws": 50000,
-      "feasibility_index": 118.4286041461224
+      "feasibility_index": 118.44290865723693
     },
     {
       "name": "Teegarden c",
       "msini": 1.11,
       "above_transition": false,
       "is_refuted": false,
-      "snr_c_posterior_median": 130.01049322089443,
+      "snr_c_posterior_median": 129.6360433232024,
       "snr_c_68ci": [
-        85.93986127562405,
-        174.1865549925061
+        85.70173869739473,
+        173.97483402151585
       ],
       "snr_c_nominal": 130.0,
       "snr_c_bounded_range": [
         55.3,
         224.3
       ],
-      "snr_c_fractional_width": 0.6787659328924046,
-      "d_img_posterior_median_km": 10.900036895275976,
+      "snr_c_fractional_width": 0.6809301877876884,
+      "d_img_posterior_median_km": 10.88913018069496,
       "d_img_68ci_km": [
-        10.471816971756963,
-        11.34622067143877
+        10.360104120571416,
+        11.427565436326935
       ],
       "d_img_nominal_km": 10.9,
-      "d_img_rederived_km": 10.900514865820023,
+      "d_img_rederived_km": 10.898836991241579,
       "d_img_rederivation_match": true,
       "reachability_score": 0.41493775933609955,
       "beta_ecl_deg": -0.3,
       "dv90_face_on_kms": 1.72,
       "dv90_edge_on_kms": 1.1,
       "n_draws": 50000,
-      "feasibility_index": 53.9462627472591
+      "feasibility_index": 53.79088934572713
     },
     {
       "name": "GJ 273 b (Luyten b)",
       "msini": 2.89,
       "above_transition": true,
       "is_refuted": false,
-      "snr_c_posterior_median": 485.94091278961207,
+      "snr_c_posterior_median": 485.0855982387194,
       "snr_c_68ci": [
-        318.64345913398273,
-        670.0604260575699
+        317.8347907245338,
+        670.3622040306003
       ],
       "snr_c_nominal": 490.5,
       "snr_c_bounded_range": [
         208.5,
         846.1
       ],
-      "snr_c_fractional_width": 0.7231681006364101,
-      "d_img_posterior_median_km": 14.347288714113635,
+      "snr_c_fractional_width": 0.7267323841112706,
+      "d_img_posterior_median_km": 14.337217319621743,
       "d_img_68ci_km": [
-        12.416674233522214,
-        16.599672335016162
+        12.358211391027494,
+        16.633857269330967
       ],
       "d_img_nominal_km": 14.4,
-      "d_img_rederived_km": 14.349672770343862,
+      "d_img_rederived_km": 14.350072641160919,
       "d_img_rederivation_match": true,
       "reachability_score": 0.4773269689737471,
       "beta_ecl_deg": 16.5,
       "dv90_face_on_kms": 1.34,
       "dv90_edge_on_kms": 0.85,
       "n_draws": 50000,
-      "feasibility_index": 231.9527030022015
+      "feasibility_index": 231.54443830010476
     },
     {
       "name": "tau Cet e (alt.)",
       "msini": 3.93,
       "above_transition": true,
       "is_refuted": true,
-      "snr_c_posterior_median": 895.8323824041574,
+      "snr_c_posterior_median": 895.5274718445887,
       "snr_c_68ci": [
-        590.7139194947691,
-        1240.8907031922822
+        590.5677291544516,
+        1238.367168489729
       ],
       "snr_c_nominal": 909.2,
       "snr_c_bounded_range": [
         386.4,
         1568.4
       ],
-      "snr_c_fractional_width": 0.7257795057068878,
-      "d_img_posterior_median_km": 16.467101503932597,
+      "snr_c_fractional_width": 0.723371934085901,
+      "d_img_posterior_median_km": 16.459676468476797,
       "d_img_68ci_km": [
-        14.233158167801298,
-        19.05532461107375
+        14.21396373052508,
+        19.08506478706481
       ],
       "d_img_nominal_km": 16.5,
-      "d_img_rederived_km": 16.49389697351983,
+      "d_img_rederived_km": 16.489916534718372,
       "d_img_rederivation_match": true,
       "reachability_score": 0.9174311926605504,
       "beta_ecl_deg": 24.8,
@@ -341,9 +375,9 @@
     "module": "target_uncertainty",
     "tier": "full",
     "argv": [],
-    "generated_utc": "2026-10-31T16:25:12Z",
+    "generated_utc": "2026-12-29T15:16:24Z",
     "numpy": "2.5.3",
-    "python": "3.12.10",
+    "python": "3.12.16",
     "fiducial": {
       "nlat": 36,
       "nlon": 72,
@@ -371,6 +405,6 @@
     "n_draws": 50000,
     "seed_mc": 20260915,
     "fast": false,
-    "wall_time_s": 0.2
+    "wall_time_s": 0.3
   }
 }

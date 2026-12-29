@@ -124,5 +124,29 @@
       "rank": 6
     }
   ],
-  "wall_clock_s": 0.0
+  "wall_clock_s": 0.0,
+  "drift_branch": {
+    "dz_au": 7.78,
+    "z0_au": 650.0,
+    "window_days": 87.456,
+    "scale_expansion_pct": 1.197,
+    "edge_displacement_pitches": 0.383,
+    "n_seeds": 10,
+    "rms_dy_mean": 0.0074974558539027914,
+    "max_abs_dy": 0.054762073723514826,
+    "frozen_z_r_mean": 0.5252,
+    "frozen_z_r_se": 0.0232,
+    "drift_r_mean": 0.5214,
+    "drift_r_se": 0.0234,
+    "delta_r_mean": -0.0038,
+    "delta_r_se": 0.0006,
+    "frozen_z_ssim_mean": 0.2667,
+    "drift_ssim_mean": 0.2681,
+    "frozen_z_contrast_mean": 0.5069,
+    "drift_contrast_mean": 0.5034,
+    "lam_frozen_median": 10000.0,
+    "lam_drift_median": 10000.0,
+    "wall_time_s": 356.1,
+    "note": "10-seed paired radial-drift mismatch (32.5 AU/yr over 87.47 d, 7.78 AU, 1.197% linear scale expansion, 0.383 pitch edge displacement). Data generated with time-dependent z(t), D_img(t), Delta_img(t) and inverted with the frozen-z fiducial pupil_cell + CV4 operator."
+  }
 }

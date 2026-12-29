@@ -128,3 +128,111 @@ def test_table13_and_legacy_compat_offset_documented():
     assert "255-slot" in lc["reg_parity_fc55_pt_frozen_87p33d"]["note"]
     assert "87.33" in tex and "0.3422" in tex and "0.3356" in tex
 
+
+def test_spatial_cov_neff_se_identity():
+    """A1: N_track_eff must satisfy N_sc_on_disk_mean / (1 + se_infl/100)^2 identically."""
+    cp = json.loads((RESULTS / "ext_cloud_physics.json").read_text(encoding="utf-8"))
+    sc = cp["spatial_cov_summary"]
+    lhs = sc["n_eff_track_unified"]
+    rhs = sc["n_sc_on_disk_mean"] / (1.0 + sc["se_inflation_pct_unified"] / 100.0) ** 2
+    assert abs(lhs - rhs) / lhs < 1e-2, f"identity failed: {lhs} vs {rhs}"
+    assert sc["identity_rel_err"] < 1e-12
+    assert abs(sc["n_eff_track_from_per_slot_se_mean"] - 1.878) < 0.01
+
+
+def test_target_uncertainty_draw_spec_and_dual_probabilities():
+    """A2: ext_target_uncertainty.json must expose draw_spec and both P(Prox>Ross128) models."""
+    tu = json.loads((RESULTS / "ext_target_uncertainty.json").read_text(encoding="utf-8"))
+    assert tu["draw_spec"]["msini"]["passed_to_chen_kipping"] is True
+    assert tu["draw_spec"]["albedo"]["distribution"] == "Uniform"
+    h = tu["headline"]
+    assert 0.85 < h["p_proxima_beats_ross128_no_albedo"] < 0.99
+    assert 0.55 < h["p_proxima_beats_ross128_full"] < 0.70
+    assert h["p_proxima_beats_ross128_no_albedo"] > h["p_proxima_beats_ross128_full"]
+
+
+def test_targets_kepler_consistency_flags_gj1061d():
+    """A3: Kepler III check P^2 = 4 pi^2 a^3 / (G M*) passes within 0.5% except GJ 1061 d."""
+    G_SI = 6.67430e-11
+    M_SUN_KG = 1.98847e30
+    AU_M = 1.495978707e11
+    tg = json.loads((RESULTS / "targets.json").read_text(encoding="utf-8"))["targets"]
+    flagged = []
+    for t in tg:
+        a_m = t["a_au"] * AU_M
+        p_kep_d = 2.0 * np.pi * np.sqrt(a_m ** 3 / (G_SI * t["m_star_msun"] * M_SUN_KG)) / 86400.0
+        rel = abs(p_kep_d - t["P_d"]) / t["P_d"]
+        assert abs(t["P_kep_d"] - p_kep_d) < 0.02
+        if rel > 0.005:
+            assert t["kepler_within_0p5pct"] is False
+            flagged.append(t["name"])
+        else:
+            assert t["kepler_within_0p5pct"] is True
+    assert flagged == ["GJ 1061 d"], f"unexpected Kepler-flagged targets: {flagged}"
+
+
+def test_sail_sigma_tot_exceeds_payload_areal_density():
+    """A4: 100 kg on 140x140 m (19600 m^2) is 5.10 g/m^2 payload alone; §6.2 must reflect this."""
+    sigma_payload_gm2 = (100.0 * 1e3) / (140.0 * 140.0)
+    assert sigma_payload_gm2 > 5.0
+    tex = PAPER.read_text(encoding="utf-8")
+    sec62 = tex.split(r"\label{sec:sail}")[1].split(r"\section{Discussion")[0]
+    assert "5.10" in sec62
+    assert r"m_{\rm payload}+m_{\rm sail}" in sec62
+
+
+def test_ffix_minus_d_pvalue_reproducible_from_archive():
+    """C13: p_t=0.052 for F_fix - D must reproduce from stored 10-seed component_ablation.npz."""
+    from scipy import stats
+    ab = np.load(RESULTS / "component_ablation.npz")
+    diff = ab["r_F_fix"] - ab["r_D_profiled_anchor"]
+    t_stat, p_val = stats.ttest_rel(ab["r_F_fix"], ab["r_D_profiled_anchor"])
+    assert abs(float(p_val) - 0.052) < 0.002, f"unexpected p_t={p_val}"
+    assert abs(float(t_stat) - (-2.24)) < 0.05
+    assert abs(float(diff.mean()) - (-0.00146)) < 1e-4
+
+
+def test_b2_variants_archive_and_table4():
+    """B9: results/b2_variants.json must reproduce B2 fc=0.70 bias and populate Table 4."""
+    d = json.loads((RESULTS / "b2_variants.json").read_text(encoding="utf-8"))["by_fc"]
+    assert abs(d["fc_0.70"]["none"]["bias_post_debias_mean"] - 1.185) < 0.005
+    assert abs(d["fc_0.70"]["slot_demean"]["bias_post_debias_mean"]) < 0.25
+    assert d["fc_0.70"]["slot_demean"]["r_mean"] > d["fc_0.70"]["none"]["r_mean"]
+    tex = PAPER.read_text(encoding="utf-8")
+    assert "B2 (photo-norm)" in tex and "B2 (slot-demean)" in tex
+
+
+def test_b6_drift_branch_archive():
+    """B6: ext_ephemeris.json:drift_branch must record 10-seed z(t) drift impact."""
+    db = json.loads((RESULTS / "ext_ephemeris.json").read_text(encoding="utf-8"))["drift_branch"]
+    assert db["n_seeds"] == 10
+    assert abs(db["scale_expansion_pct"] - 1.197) < 0.005
+    assert abs(db["edge_displacement_pitches"] - 0.383) < 0.005
+    assert abs(db["frozen_z_r_mean"] - 0.5252) < 0.001
+    assert abs(db["drift_r_mean"] - db["frozen_z_r_mean"] - db["delta_r_mean"]) < 0.001
+
+
+def test_b7_cov_parity_eq15_archive():
+    """B7: ext_reg_parity.json:cov_parity_eq15 must store Mp=16/64 parity and fold corr."""
+    cp = json.loads((RESULTS / "ext_reg_parity.json").read_text(encoding="utf-8"))["cov_parity_eq15"]
+    for key, n_exp in (("mp_16", 10), ("mp_64", 6)):
+        blk = cp[key]
+        assert blk["n_seeds"] == n_exp
+        assert 0.0 < blk["tau_eq15_eff_days"] < blk["tau_ou_days"]
+        assert 0.0 <= blk["fold_cloud_abs_corr_mean"] < 0.5
+
+
+def test_b8_phase_shift_and_between_chi2_archive():
+    """B8: ext_phase_identifiability.json must carry operator-only shift and unreferenced chi2."""
+    pi = json.loads((RESULTS / "ext_phase_identifiability.json").read_text(encoding="utf-8"))
+    op = pi["operator_only_phase_shift"]
+    assert op["dphi_applied_deg"] == 30.0
+    assert abs(op["r_raw_mean"] - 0.2336) < 0.002
+    assert abs(op["r_circ_mean"] - 0.5302) < 0.002
+    bp = pi["between_period_chi2"]
+    bt = pi["between_tilt_chi2"]
+    assert len(bp) == 5 and bp[-1]["delta_chi2_vs_zero_mean"] > 50.0
+    assert len(bt) == 5 and bt[-1]["delta_chi2_vs_zero_mean"] > 10.0
+
+
+

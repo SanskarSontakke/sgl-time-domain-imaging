@@ -105,7 +105,7 @@
   },
   "eq:nuisance": {
    "number": "8",
-   "page": 6
+   "page": 7
   },
   "eq:profilea": {
    "number": "10",
@@ -189,7 +189,7 @@
   },
   "sec:climrobust": {
    "number": "5.13",
-   "page": 14
+   "page": 15
   },
   "sec:clouds": {
    "number": "5.2",
@@ -229,7 +229,7 @@
   },
   "sec:mission": {
    "number": "6",
-   "page": 17
+   "page": 18
   },
   "sec:model": {
    "number": "2",
@@ -301,7 +301,7 @@
   },
   "sec:targets": {
    "number": "6.1",
-   "page": 17
+   "page": 18
   },
   "sec:tdi": {
    "number": "4.1",
@@ -369,11 +369,11 @@
   },
   "tab:regparity": {
    "number": "13",
-   "page": 16
+   "page": 17
   },
   "tab:repro": {
    "number": "18",
-   "page": 22
+   "page": 23
   },
   "tab:sys": {
    "number": "14",
@@ -385,7 +385,7 @@
   },
   "tab:wx": {
    "number": "12",
-   "page": 15
+   "page": 16
   }
  },
  "log": {
@@ -393,12 +393,12 @@
   "missing_figures": 0,
   "multiply_defined": 0,
   "overfull": 0,
-  "pages": 22,
+  "pages": 23,
   "pdf": "main.pdf",
   "rerun_warnings": 0,
   "undefined_citations": 0,
   "undefined_references": 0,
-  "underfull": 107
+  "underfull": 115
  },
  "source": "/home/antigravity/SanskarSontakke/sgl-time-domain-imaging/paper/main.tex"
 }

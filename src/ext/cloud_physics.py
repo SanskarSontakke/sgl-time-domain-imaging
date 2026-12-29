@@ -577,6 +577,62 @@ def main():
     if len(r_hawkes) < len(seeds):
         caveats.append(f"Hawkes model failed for {len(seeds) - len(r_hawkes)} seeds")
 
+    # ------------------------------------------------------------------
+    # Spatial cloud covariance summary across active on-disk raster slots
+    # (reconciles per-slot mean inflation vs. mean N_eff^track by Jensen)
+    # ------------------------------------------------------------------
+    _infl_pct, _neff_slot, _rat_v, _n_pix = [], [], [], []
+    _on_disk = sgl.geo["mask"].ravel()
+    for _pix in camp.bin_pix:
+        _pd = _pix[_on_disk[_pix]]
+        if _pd.size < 2:
+            continue
+        _C_sp = S.spatial_track_cov(sgl.geo, _pd, sigma_cl, corr_deg=12.0)
+        _ones = np.ones(_pd.size)
+        _v_indep = float(np.sum(np.diag(_C_sp)))
+        _v_full = float(_ones @ _C_sp @ _ones)
+        _rv = _v_full / max(_v_indep, 1e-12)
+        _rat_v.append(_rv)
+        _n_pix.append(float(_pd.size))
+        _infl_pct.append((np.sqrt(_rv) - 1.0) * 100.0)
+        _neff_slot.append(float(_pd.size / max(_rv, 1.0)))
+    _rv_mean = float(np.mean(_rat_v))
+    _n_sc_mean = float(np.mean(_n_pix))
+    _se_infl_unified = float((np.sqrt(_rv_mean) - 1.0) * 100.0)
+    _neff_unified = float(_n_sc_mean / _rv_mean)
+    _se_infl_mean = float(np.mean(_infl_pct))
+    _neff_slot_mean = float(np.mean(_neff_slot))
+    _neff_from_se_mean = float(camp.nsc / (1.0 + _se_infl_mean / 100.0) ** 2)
+    spatial_cov_summary = dict(
+        corr_deg=12.0,
+        n_active_slots=len(_rat_v),
+        n_sc_nominal=int(camp.nsc),
+        n_sc_on_disk_mean=round(_n_sc_mean, 4),
+        mean_variance_ratio=round(_rv_mean, 4),
+        se_ratio_unified=round(float(np.sqrt(_rv_mean)), 4),
+        se_inflation_pct_unified=round(_se_infl_unified, 1),
+        n_eff_track_unified=round(_neff_unified, 3),
+        se_inflation_pct_per_slot_mean=round(_se_infl_mean, 1),
+        n_eff_track_per_slot_mean=round(_neff_slot_mean, 3),
+        n_eff_track_from_per_slot_se_mean=round(_neff_from_se_mean, 3),
+        identity="N_track_eff = N_sc_on_disk_mean / (1 + se_inflation_pct_unified/100)^2",
+        identity_rel_err=float(
+            abs(_neff_unified - _n_sc_mean / (1.0 + _se_infl_unified / 100.0) ** 2)
+            / _neff_unified
+        ),
+        note=(
+            "Per-slot mean SE inflation and per-slot mean N_eff^track differ from "
+            "each other under N_sc / (SE_infl/SE_naive)^2 by Jensen's inequality; "
+            "the unified pair uses mean_variance_ratio so the identity holds exactly."
+        ),
+    )
+    log(
+        f"Spatial cov summary: SE_infl_unified={_se_infl_unified:.1f}% "
+        f"-> N_track_eff={_neff_unified:.3f} (N_sc_on_disk_mean={_n_sc_mean:.2f}); "
+        f"per-slot mean SE_infl={_se_infl_mean:.1f}% (implies {_neff_from_se_mean:.2f} at N_sc=16), "
+        f"per-slot mean N_eff={_neff_slot_mean:.2f}"
+    )
+
     out = dict(
         headline=dict(
             status=("weather_model_sensitivity_range;_archived_collapse_not_reached"
@@ -601,6 +657,7 @@ def main():
             delta_r_anchor_strong_vs_ou=paired_anchor.get("delta_r", None),
             archived_collapse_r=archived_collapse_r,
         ),
+        spatial_cov_summary=spatial_cov_summary,
         markov=dict(
             r_per_seed=r_markov.tolist(),
             r_mean=(float(r_markov.mean()) if len(r_markov) else None),

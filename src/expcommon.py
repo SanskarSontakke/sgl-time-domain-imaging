@@ -43,10 +43,12 @@ TAU_DAYS = 4.0
 LAM_GLS = 3e-3
 KW_B2 = 3e-3
 # Phase-bin count for the coadd baselines (B2, and B1 = the nbins=1 limit).
-# A pass has Prot/(ts/nbin) = 48 distinct sample PHASES (raster slot spacing is
-# ts = 1800 s = 1/48 of the rotation period), so a bin coarser than 48 averages
-# over rotation: with nbins=8 the smear is 45 deg of longitude and the recovered
-# map degenerates (r ~ 0.06 on ideal cloud-free data, versus 0.94 at nbins=16).
+# With the canonical 1845 s slot (1800 s dwell + 45 s overhead), each slot
+# advances by 7.6875 deg (46.83 slots per 86400 s rotation); 48 phases/turn
+# holds only in the zero-overhead idealization (1800 s dwell, 7.5 deg/slot).
+# A bin coarser than this averages over rotation: with nbins=8 the smear is
+# 45 deg of longitude and the recovered map degenerates (r ~ 0.06 on ideal
+# cloud-free data, versus 0.94 at nbins=16).
 # nbins=16 is the best-tuned compromise between smear and per-bin sample count
 # (3 phases x mp=16 revisits per bin); it is fixed here so every table quotes the
 # SAME, properly binned competitor.

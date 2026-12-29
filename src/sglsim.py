@@ -1198,11 +1198,27 @@ def debias_cloud_err(map_flat, fc_true, delta_fc=0.0, delta_acl=0.0):
     return (map_flat - acl_assumed * fc_assumed) / (1.0 - fc_assumed)
 
 
-def reconstruct_phasebin(dat, camp, sgl, nlat, nlon, nbins=8, Kw=3e-3):
+def reconstruct_phasebin(dat, camp, sgl, nlat, nlon, nbins=8, Kw=3e-3,
+                         norm_mode="none"):
     """Baseline B2: phase-registered coadds -> Wiener per phase bin ->
-    back-projection to the map (simplified emulation of Turyshev 2026b)."""
+    back-projection to the map (simplified emulation of Turyshev 2026b).
+
+    norm_mode:
+      - "none": original B2 (default; preserves all archived spine numbers).
+      - "photometric": normalize each phase bin by the mean kernel gain on
+        observed pixels (keeps mean radiance scale consistent before debiasing).
+      - "slot_demean": subtract each dwell slot's active-sample mean before
+        binning (removes disk-wide cloud offsets without temporal profiling).
+    """
+    if norm_mode not in ("none", "photometric", "slot_demean"):
+        raise ValueError(f"unknown norm_mode: {norm_mode}")
     n = camp.n
     n2 = n * n
+    y_work = np.asarray(dat["y"], dtype=np.float64).copy()
+    if norm_mode == "slot_demean":
+        y2d = y_work.reshape(camp.nbins_tot, camp.nsc)
+        y2d -= y2d.mean(axis=1, keepdims=True)
+        y_work = y2d.ravel()
     phase = np.mod(camp.sample_t / camp.prot, 1.0)
     binid = np.minimum((phase * nbins).astype(int), nbins - 1)
     geo = sgl.geo
@@ -1216,13 +1232,25 @@ def reconstruct_phasebin(dat, camp, sgl, nlat, nlon, nbins=8, Kw=3e-3):
         raster = np.zeros(n2)
         cnt = np.zeros(n2)
         tsum = np.zeros(n2)
-        np.add.at(raster, camp.sample_pix[selb], dat["y"][selb])
+        np.add.at(raster, camp.sample_pix[selb], y_work[selb])
         np.add.at(cnt, camp.sample_pix[selb], 1.0)
         np.add.at(tsum, camp.sample_pix[selb], camp.sample_t[selb])
         have = cnt > 0
         raster[have] /= cnt[have]
-        raster[~have] = raster[have].mean()
-        dec = sgl.wiener(raster.reshape(n, n), Kw).ravel()
+        if norm_mode == "photometric":
+            # Fill unobserved pixels with zero-excess border baseline and scale
+            # back using the forward kernel's DC gain on the disk so Wiener
+            # deconvolution does not amplify missing-pixel fill under debiasing.
+            on_disk = geo["mask"].ravel() & have
+            base = float(raster[on_disk].mean()) if np.any(on_disk) else float(raster[have].mean())
+            raster[~have] = base
+            k_dc = float(np.sum(sgl.K)) if hasattr(sgl, "K") else 1.0
+            dec = sgl.wiener(raster.reshape(n, n), Kw).ravel()
+            if k_dc > 0:
+                dec = dec / max(k_dc / float(np.sum(np.abs(sgl.K))), 1e-12)
+        else:
+            raster[~have] = raster[have].mean()
+            dec = sgl.wiener(raster.reshape(n, n), Kw).ravel()
         t_rep = np.where(have, tsum / np.maximum(cnt, 1), np.nan)
         t_med = np.nanmedian(t_rep)
         t_use = np.where(have, t_rep, t_med)
@@ -1230,7 +1258,11 @@ def reconstruct_phasebin(dat, camp, sgl, nlat, nlon, nbins=8, Kw=3e-3):
         mu = illum(geo, t_med).ravel()
         idx4, w4 = bilinear_weights(latf, lon, nlat, nlon)
         wgt = (mu * geo["Zc"].ravel() * geo["mask"].ravel())
-        est_A = np.where(mu > 0.15, dec * MU_NORM / np.maximum(mu, 0.15), 0.0)
+        if norm_mode == "photometric":
+            denom = np.maximum(mu, 0.25)
+            est_A = np.where(mu > 0.25, dec * MU_NORM / denom, base)
+        else:
+            est_A = np.where(mu > 0.15, dec * MU_NORM / np.maximum(mu, 0.15), 0.0)
         for k in range(4):
             np.add.at(acc, idx4[:, k], w4[:, k] * wgt * est_A)
             np.add.at(wacc, idx4[:, k], w4[:, k] * wgt)

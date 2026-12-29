@@ -231,7 +231,7 @@
    "key": "robust_geom.phase30.se",
    "digits": 4,
    "scale": 1,
-   "note": "harvested; also matches ext_phase_identifiability.json::phi0_sweep[4].r_raw_se@4, ext_reg_parity.json::geo_sweep_fc55.geo_33.equirect_graph.oracle_r.contrast_ratio_se@4"
+   "note": "harvested; also matches ext_phase_identifiability.json::phi0_sweep[4].r_raw_se@4, ext_phase_identifiability.json::operator_only_phase_shift.r_raw_se@4"
   },
   {
    "id": "audit-robust-geom-phase5-mean",
@@ -454,9 +454,20 @@
    "note": "harvested; also matches audit.json::weather.ssim_misspec[0].sd@4, audit.json::components.paired_F_vs_A_cv4.se@4"
   },
   {
+   "id": "b2-variants-by-fc-fc-0-55-none-bias-pre-debias-mean",
+   "kind": "value",
+   "quote": "& $+0.4258$ & $+0.3303$ & $+0.3309$ & $+0.5109$ & $+0.4602$ & $+0.4253\\pm0.0220$ & $[+",
+   "shown": "0.5109",
+   "src": "b2_variants.json",
+   "key": "by_fc.fc_0.55.none.bias_pre_debias_mean",
+   "digits": 4,
+   "scale": 1,
+   "note": "harvested; also matches derived_stats.json::cadence_cost.photons_cf_minus_ou[1].per_seed[1]@4, legacy_compat.json::components.D_profiled_anchor.ssim.se@4"
+  },
+  {
    "id": "cadence-controls-photons-r-iid-3-5",
    "kind": "value",
-   "quote": "M_p=4$) through $0.373,0.532,0.535$ to $0.621$ ($M_p=64$): revisits help by drawing f",
+   "quote": "M_p=4$) through $0.373,0.532,0.535$ to $0.621$ ($M_p=64$; note that the 6-seed $M_p=1",
    "shown": "0.621",
    "src": "cadence_controls_photons.npz",
    "key": "r_iid[3,5]",
@@ -595,6 +606,17 @@
    "digits": 4,
    "scale": 1,
    "note": "harvested; also matches parts/cad_photons_c3_s3.npz::b2coarse_pearson@4, parts/robdebias_s9.npz::bias_dfc-0.15_dac+0.07@4"
+  },
+  {
+   "id": "cadence-photons-r-b2coarse-mean",
+   "kind": "value",
+   "quote": "fix}-\\mathrm{D}=-0.00146\\pm0.00065$, $t=-2.24$, $p_t=0.052$ from the stored per-seed ",
+   "shown": "-2.24",
+   "src": "cadence_photons.npz",
+   "key": "r_b2coarse{mean}",
+   "digits": 2,
+   "scale": 100,
+   "note": "harvested; printed as a percentage"
   },
   {
    "id": "cadence-photons-r-deflate-2-5",
@@ -905,17 +927,6 @@
    "note": "harvested; also matches parts/comp_s3.npz::E_profiled_free_cv4_bias@4, component_ablation.npz::bias_E_profiled_free_cv4[3]@4"
   },
   {
-   "id": "clouds-bias-mat-1-0-median",
-   "kind": "value",
-   "quote": "ated OU gain ($F - D'$) & $+0.0158$ & $+0.0146$ & $+0.0334$ & $+0.0339$ & $-0.0119$ & ",
-   "shown": "0.0146",
-   "src": "clouds.npz",
-   "key": "bias_mat[1,0]{median}",
-   "digits": 4,
-   "scale": 1,
-   "note": "harvested; also matches parts/comp_s5.npz::E_profiled_free_bias@4, audit.json::components.E_profiled_free.r.sd@4"
-  },
-  {
    "id": "clouds-bias-mat-1-2-max",
    "kind": "value",
    "quote": "0$), the full-grid biases ($-0.092$ to $-0.055$) are likewise dominated by \\texttt{CV4",
@@ -1136,6 +1147,17 @@
    "note": "harvested; also matches clouds.npz::dprime_mat[3,4]{mean}@4, static_reference.npz::rot_vis_nrmse{mean}@4"
   },
   {
+   "id": "clouds-contrast-mat-5-2-sd",
+   "kind": "value",
+   "quote": "$-$0.214/0.206",
+   "shown": "0.206",
+   "src": "clouds.npz",
+   "key": "contrast_mat[5,2]{sd}",
+   "digits": 3,
+   "scale": 1,
+   "note": "harvested; also matches parts/clouds_f4_s1.npz::profiled_ssim@3, parts/clouds_f1_s9.npz::profiled_nrmse@3"
+  },
+  {
    "id": "clouds-contrast-mat-5-4-sd",
    "kind": "value",
    "quote": "m sign}$ \\\\ \\midrule corr.\\ $8^\\circ$ & 0.4117 & $0.3163\\pm0.0101$ & $0.3163\\pm0.0101$",
@@ -1200,6 +1222,17 @@
    "digits": 4,
    "scale": 1,
    "note": "harvested; also matches clouds.npz::covers[2]{se}@4, latband.npz::clear_gain2{se}@4"
+  },
+  {
+   "id": "clouds-covers-2-4",
+   "kind": "value",
+   "quote": "$+$1.027/0.390\\\\",
+   "shown": "0.390",
+   "src": "clouds.npz",
+   "key": "covers[2,4]",
+   "digits": 3,
+   "scale": 1,
+   "note": "harvested; also matches parts/sigcl_s9.npz::r[0]@3, parts/clouds_f2_s4.npz::cover@3"
   },
   {
    "id": "clouds-covers-2-8",
@@ -1402,7 +1435,7 @@
   {
    "id": "clouds-dprime-mat-4-2-se",
    "kind": "value",
-   "quote": "$0.4928\\pm0.0241$",
+   "quote": "iffers from the 10-seed value $0.4928\\pm0.0241$ in Section~\\ref{sec:climrobust} by ens",
    "shown": "0.0241",
    "src": "clouds.npz",
    "key": "dprime_mat[4,2]{se}",
@@ -1716,7 +1749,7 @@
    "key": "pearson_mat[3,2]{mean}",
    "digits": 4,
    "scale": 1,
-   "note": "harvested; also matches audit.json::components.D_profiled_anchor.nrmse.sd@4, component_ablation.npz::nrmse_D_profiled_anchor{sd}@4"
+   "note": "harvested; also matches b2_variants.json::by_fc.fc_0.40.none.r_mean@4, audit.json::components.D_profiled_anchor.nrmse.sd@4"
   },
   {
    "id": "clouds-pearson-mat-3-4-se",
@@ -1750,6 +1783,17 @@
    "digits": 4,
    "scale": 1,
    "note": "harvested; also matches audit.json::clouds.fiducial.r_b2coarse.mean@4, parts/robdebias_s5.npz::bias_dfc-0.07_dac+0.07@4"
+  },
+  {
+   "id": "clouds-pearson-mat-5-2-sd",
+   "kind": "value",
+   "quote": "r=-0.0256\\pm0.0503$,",
+   "shown": "0.0503",
+   "src": "clouds.npz",
+   "key": "pearson_mat[5,2]{sd}",
+   "digits": 4,
+   "scale": 1,
+   "note": "harvested; also matches ext_reg_parity.json::cov_parity_eq15.mp_64.delta_r_se@4"
   },
   {
    "id": "clouds-pearson-mat-max",
@@ -1958,7 +2002,7 @@
    "key": "ssim_mat[3,0]{mean}",
    "digits": 4,
    "scale": 1,
-   "note": "harvested; also matches lambda_resolution.npz::r_ell_fc0.55[3,2]{mean}@4"
+   "note": "harvested; also matches b2_variants.json::by_fc.fc_0.00.none.ssim_mean@4, lambda_resolution.npz::r_ell_fc0.55[3,2]{mean}@4"
   },
   {
    "id": "clouds-ssim-mat-3-1-mean",
@@ -1969,7 +2013,7 @@
    "key": "ssim_mat[3,1]{mean}",
    "digits": 4,
    "scale": 1,
-   "note": "harvested; also matches ext_evidence_lambda.npz::ssim_cloudy[8]{mean}@4, ext_evidence_lambda.json::summary.ssim_max.cloudy.value@4"
+   "note": "harvested; also matches ext_evidence_lambda.npz::ssim_cloudy[8]{mean}@4, b2_variants.json::by_fc.fc_0.25.none.ssim_mean@4"
   },
   {
    "id": "clouds-ssim-mat-3-1-sd",
@@ -2335,6 +2379,17 @@
    "note": "harvested; also matches parts/clouds_f0_s2.npz::deflate_bias@4, audit.json::clouds.white_cv4.ssim[3].se@4"
   },
   {
+   "id": "clouds-white-cv4-ssim-4-3",
+   "kind": "value",
+   "quote": "$-$0.199/0.133",
+   "shown": "0.133",
+   "src": "clouds.npz",
+   "key": "white_cv4_ssim[4,3]",
+   "digits": 3,
+   "scale": 1,
+   "note": "harvested; also matches parts/lamsweep_f3_s1.npz::ssim[6]@3, parts/lamsweep_f3_s7.npz::ssim[8]@3"
+  },
+  {
    "id": "clouds-white-cv4-ssim-4-mean",
    "kind": "value",
    "quote": "($0.1517$--$0.3113$),",
@@ -2575,17 +2630,6 @@
    "digits": 6,
    "scale": 1,
    "note": "harvested; also matches deflation_diag.json::slot_deflation_white.frobenius_ratio@6, ext_fisher_bounds.json::headline.frobenius_deflation_diag@6"
-  },
-  {
-   "id": "derived-stats-cadence-cost-photons-cf-minus-ou-1-per-seed-1",
-   "kind": "value",
-   "quote": "& $+0.4258$ & $+0.3303$ & $+0.3309$ & $+0.5109$ & $+0.4602$ & $+0.4253\\pm0.0220$ & $[+",
-   "shown": "0.5109",
-   "src": "derived_stats.json",
-   "key": "cadence_cost.photons_cf_minus_ou[1].per_seed[1]",
-   "digits": 4,
-   "scale": 1,
-   "note": "harvested; also matches legacy_compat.json::components.D_profiled_anchor.ssim.se@4"
   },
   {
    "id": "derived-stats-contrasts-minus-mean",
@@ -2841,6 +2885,61 @@
    "note": "harvested; also matches spatial_resolution.npz::quadrature_err[0]{se}@4, spatial_resolution.npz::quadrature_err[1]{se}@4"
   },
   {
+   "id": "ext-cloud-physics-spatial-cov-summary-n-eff-track-per-slot-mean",
+   "kind": "value",
+   "quote": "at $N_{\\rm sc}=16$, vs.\\ mean per-slot $1.566$). Post-debiasing full-grid albedo bias",
+   "shown": "1.566",
+   "src": "ext_cloud_physics.json",
+   "key": "spatial_cov_summary.n_eff_track_per_slot_mean",
+   "digits": 3,
+   "scale": 1,
+   "note": "harvested"
+  },
+  {
+   "id": "ext-cloud-physics-spatial-cov-summary-n-eff-track-unified",
+   "kind": "value",
+   "quote": "track}=1.569$,",
+   "shown": "1.569",
+   "src": "ext_cloud_physics.json",
+   "key": "spatial_cov_summary.n_eff_track_unified",
+   "digits": 3,
+   "scale": 1,
+   "note": "harvested; also matches cadence_photons.npz::r_b2[4]{se}@3, audit.json::cadence_photons.r_b2[4].se@3"
+  },
+  {
+   "id": "ext-cloud-physics-spatial-cov-summary-n-sc-on-disk-mean",
+   "kind": "value",
+   "quote": "cross $236$ active on-disk slots (mean $13.68$ active pixels/slot; \\texttt{ext\\_cloud",
+   "shown": "13.68",
+   "src": "ext_cloud_physics.json",
+   "key": "spatial_cov_summary.n_sc_on_disk_mean",
+   "digits": 2,
+   "scale": 1,
+   "note": "harvested; also matches parts/res_s9.npz::r_cl[7]@2"
+  },
+  {
+   "id": "ext-cloud-physics-spatial-cov-summary-se-inflation-pct-per-slot-mean",
+   "kind": "value",
+   "quote": "c means differ by Jensen's inequality: $191.9\\%$ implies $1.88$ at $N_{\\rm sc}=16$, v",
+   "shown": "191.9",
+   "src": "ext_cloud_physics.json",
+   "key": "spatial_cov_summary.se_inflation_pct_per_slot_mean",
+   "digits": 1,
+   "scale": 1,
+   "note": "harvested"
+  },
+  {
+   "id": "ext-cloud-physics-spatial-cov-summary-se-inflation-pct-unified",
+   "kind": "value",
+   "quote": ") gives a unified slot-SE inflation of $195.3\\%$ and $N_{\\rm eff}^{\\rm track}=1.569$,",
+   "shown": "195.3",
+   "src": "ext_cloud_physics.json",
+   "key": "spatial_cov_summary.se_inflation_pct_unified",
+   "digits": 1,
+   "scale": 1,
+   "note": "harvested"
+  },
+  {
    "id": "ext-corona-screen-b-rsun-0",
    "kind": "value",
    "quote": "0$~AU Einstein-ring impact parameter $b=1.0893\\,R_\\odot$ ($n_e=1.720\\times10^{8}$~cm$^",
@@ -2951,6 +3050,17 @@
    "note": "harvested; also matches parts/lamsweep_f0_s5.npz::ssim[4]@3, parts/lamsweep_f0_s6.npz::ssim[4]@3"
   },
   {
+   "id": "ext-disk-kernel-fj-sweep-64-6-r-se",
+   "kind": "value",
+   "quote": "fix}-\\mathrm{D}=-0.00146\\pm0.00065$,",
+   "shown": "0.00065",
+   "src": "ext_disk_kernel.json",
+   "key": "fj_sweep.64[6].r_se",
+   "digits": 5,
+   "scale": 1,
+   "note": "harvested; also matches legacy_compat.json::latband.clear_b_off3[5]@5, legacy_compat.json::clouds.paired_tdi_vs_b2.sd@5"
+  },
+  {
    "id": "ext-disk-kernel-j2-bound-caustic-eq-fid-m",
    "kind": "value",
    "quote": "{AU}/z}$~m at $J_2=2.25\\times10^{-7}$ ($281.0$~m at $J_2=2.20\\times10^{-7}$; hexadeca",
@@ -2971,6 +3081,28 @@
    "digits": 1,
    "scale": 1,
    "note": "harvested; also matches ext_disk_kernel.json::fj_sweep.64[6].residual_a2_m@1, ext_disk_kernel.json::fj_sweep.128[6].residual_a2_m@1"
+  },
+  {
+   "id": "ext-ephemeris-beta-diff-0",
+   "kind": "value",
+   "quote": "hin one pooled standard error (max gap $0.0324$ vs.\\ pooled SE $0.0335$) of the homoge",
+   "shown": "0.0324",
+   "src": "ext_ephemeris.npz",
+   "key": "beta_diff[0]",
+   "digits": 4,
+   "scale": 1,
+   "note": "harvested; also matches clouds.npz::white_cv4_pearson{se}@4, ext_ephemeris.npz::beta_diff{max}@4"
+  },
+  {
+   "id": "ext-ephemeris-drift-branch-drift-r-mean",
+   "kind": "value",
+   "quote": "fts cloudy recovery from $r=0.5252$ to $0.5214$ ($\\Delta r=-0.0038\\pm0.0006$) --- cons",
+   "shown": "0.5214",
+   "src": "ext_ephemeris.json",
+   "key": "drift_branch.drift_r_mean",
+   "digits": 4,
+   "scale": 1,
+   "note": "harvested"
   },
   {
    "id": "ext-ephemeris-headline-dimg-expansion-90d-32-5auyr-pct",
@@ -3138,6 +3270,105 @@
    "note": "harvested; also matches parts/lamsweep_f0_s8.npz::bias[8]@4"
   },
   {
+   "id": "ext-phase-identifiability-between-period-chi2-3-chi2-mean",
+   "kind": "value",
+   "quote": "ses from $3606.12$ ($\\Delta P/P=0$) to $3619.74$ ($+13.61$ at $10^{-3}$) and $3732.62$ ",
+   "shown": "3619.74",
+   "src": "ext_phase_identifiability.json",
+   "key": "between_period_chi2[3].chi2_mean",
+   "digits": 2,
+   "scale": 1,
+   "note": "harvested"
+  },
+  {
+   "id": "ext-phase-identifiability-between-period-chi2-3-delta-chi2-vs-zero-mean",
+   "kind": "value",
+   "quote": "06.12$ ($\\Delta P/P=0$) to $3619.74$ ($+13.61$ at $10^{-3}$) and $3732.62$ ($+126.50$",
+   "shown": "13.61",
+   "src": "ext_phase_identifiability.json",
+   "key": "between_period_chi2[3].delta_chi2_vs_zero_mean",
+   "digits": 2,
+   "scale": 1,
+   "note": "harvested; also matches clouds.npz::bias_mat[5,1]{mean}@2"
+  },
+  {
+   "id": "ext-phase-identifiability-between-period-chi2-4-chi2-mean",
+   "kind": "value",
+   "quote": " $3619.74$ ($+13.61$ at $10^{-3}$) and $3732.62$ ($+126.50$ at $3\\times10^{-3}$), and t",
+   "shown": "3732.62",
+   "src": "ext_phase_identifiability.json",
+   "key": "between_period_chi2[4].chi2_mean",
+   "digits": 2,
+   "scale": 1,
+   "note": "harvested"
+  },
+  {
+   "id": "ext-phase-identifiability-between-period-chi2-4-delta-chi2-vs-zero-mean",
+   "kind": "value",
+   "quote": "$+13.61$ at $10^{-3}$) and $3732.62$ ($+126.50$ at $3\\times10^{-3}$), and the between-",
+   "shown": "126.50",
+   "src": "ext_phase_identifiability.json",
+   "key": "between_period_chi2[4].delta_chi2_vs_zero_mean",
+   "digits": 2,
+   "scale": 1,
+   "note": "harvested"
+  },
+  {
+   "id": "ext-phase-identifiability-between-tilt-chi2-0-chi2-mean",
+   "kind": "value",
+   "quote": "en-period whitened $\\chi^2$ rises from $3606.12$ ($\\Delta P/P=0$) to $3619.74$ ($+13.61",
+   "shown": "3606.12",
+   "src": "ext_phase_identifiability.json",
+   "key": "between_tilt_chi2[0].chi2_mean",
+   "digits": 2,
+   "scale": 1,
+   "note": "harvested; also matches ext_phase_identifiability.json::between_period_chi2[0].chi2_mean@2"
+  },
+  {
+   "id": "ext-phase-identifiability-between-tilt-chi2-2-chi2-se",
+   "kind": "value",
+   "quote": "$16\\times256-1=4,095$",
+   "shown": "4,095",
+   "src": "ext_phase_identifiability.json",
+   "key": "between_tilt_chi2[2].chi2_se",
+   "digits": 0,
+   "scale": 100,
+   "note": "harvested; printed as a percentage"
+  },
+  {
+   "id": "ext-phase-identifiability-between-tilt-chi2-3-chi2-mean",
+   "kind": "value",
+   "quote": "2$ rises from $3606.12$ ($0^\\circ$) to $3611.25$ ($+5.13$ at $10^\\circ$) and $3626.33$ ",
+   "shown": "3611.25",
+   "src": "ext_phase_identifiability.json",
+   "key": "between_tilt_chi2[3].chi2_mean",
+   "digits": 2,
+   "scale": 1,
+   "note": "harvested"
+  },
+  {
+   "id": "ext-phase-identifiability-between-tilt-chi2-4-chi2-mean",
+   "kind": "value",
+   "quote": " $3611.25$ ($+5.13$ at $10^\\circ$) and $3626.33$ ($+20.21$ at $20^\\circ$). By contrast,",
+   "shown": "3626.33",
+   "src": "ext_phase_identifiability.json",
+   "key": "between_tilt_chi2[4].chi2_mean",
+   "digits": 2,
+   "scale": 1,
+   "note": "harvested"
+  },
+  {
+   "id": "ext-phase-identifiability-between-tilt-chi2-4-delta-chi2-vs-zero-mean",
+   "kind": "value",
+   "quote": "$+5.13$ at $10^\\circ$) and $3626.33$ ($+20.21$ at $20^\\circ$). By contrast, pole tilt",
+   "shown": "20.21",
+   "src": "ext_phase_identifiability.json",
+   "key": "between_tilt_chi2[4].delta_chi2_vs_zero_mean",
+   "digits": 2,
+   "scale": 1,
+   "note": "harvested; also matches clouds.npz::white_cv4_ssim{median}@2, parts/cad_wallclock_c1_s5.npz::deflate_ssim@2"
+  },
+  {
    "id": "ext-phase-identifiability-fc50-tdi-ylm-seeds-5",
    "kind": "value",
    "quote": "pupil\\_cell} / $0.55$ & $Y_{\\ell m}$ & $0.2082$ & $0.1994$ & $0.4970$ & $0.5623$ \\\\ \\t",
@@ -3281,6 +3512,28 @@
    "note": "harvested; also matches ext_optical_kernel_study.npz::r4_fc70_pt_gcv{mean}@4, ext_optical_kernel_study.json::rung4_rotating_cloudy.fc_0.70.point.r_gcv_mean@4"
   },
   {
+   "id": "ext-reg-parity-cov-parity-eq15-mp-64-delta-r-mean",
+   "kind": "value",
+   "quote": "r=-0.0256\\pm0.0503$,",
+   "shown": "-0.0256",
+   "src": "ext_reg_parity.json",
+   "key": "cov_parity_eq15.mp_64.delta_r_mean",
+   "digits": 4,
+   "scale": 1,
+   "note": "harvested"
+  },
+  {
+   "id": "ext-reg-parity-cov-parity-eq15-mp-64-r-eq15-mean",
+   "kind": "value",
+   "quote": "($0.5189\\to0.4933$,",
+   "shown": "0.4933",
+   "src": "ext_reg_parity.json",
+   "key": "cov_parity_eq15.mp_64.r_eq15_mean",
+   "digits": 4,
+   "scale": 1,
+   "note": "harvested"
+  },
+  {
    "id": "ext-reg-parity-fc55-pc-ylm-seeds-sd",
    "kind": "value",
    "quote": "$[0.0380,\\,0.0580]$",
@@ -3289,12 +3542,12 @@
    "key": "fc55_pc_ylm_seeds{sd}",
    "digits": 4,
    "scale": 1,
-   "note": "harvested; also matches derived_stats.json::seedtable.white_gls.ci_lo@4, ext_reg_parity.json::geo_sweep_fc55.geo_7.equirect_area_lb.gcv_neff.ssim_mean@4"
+   "note": "harvested; also matches derived_stats.json::seedtable.white_gls.ci_lo@4, ext_reg_parity.json::cov_parity_eq15.mp_64.r_eq15_se@4"
   },
   {
    "id": "ext-reg-parity-geo-sweep-fc55-geo-33-ylm-p2-gcv-neff-r-per-seed-3",
    "kind": "value",
-   "quote": " tilt $20^\\circ$ & $0.4727\\pm0.0245$ & $0.2111$ & $0.455$\\\\ phase error $5^\\circ$ & $0",
+   "quote": " tilt $20^\\circ$ & $0.4727\\pm0.0245$ & $0.2111$ & $0.455$\\\\ phase error $5^\\circ$ (coo",
    "shown": "0.2111",
    "src": "ext_reg_parity.json",
    "key": "geo_sweep_fc55.geo_33.ylm_p2.gcv_neff.r_per_seed[3]",
@@ -3426,7 +3679,7 @@
   {
    "id": "ext-reg-parity-sweep-point-fc-0-55-equirect-graph-oracle-r-r-mean",
    "kind": "value",
-   "quote": "$0.5688$--$0.5733$",
+   "quote": "$0.5688$--$0.5733$,",
    "shown": "0.5733",
    "src": "ext_reg_parity.json",
    "key": "sweep_point.fc_0.55.equirect_graph.oracle_r.r_mean",
@@ -3459,7 +3712,7 @@
   {
    "id": "ext-reg-parity-sweep-point-fc-0-55-ylm-p2-oracle-r-r-mean",
    "kind": "value",
-   "quote": "$0.5688$--$0.5733$",
+   "quote": "$0.5688$--$0.5733$,",
    "shown": "0.5688",
    "src": "ext_reg_parity.json",
    "key": "sweep_point.fc_0.55.ylm_p2.oracle_r.r_mean",
@@ -3525,7 +3778,7 @@
   {
    "id": "ext-reg-parity-sweep-pupil-cell-fc-0-40-ylm-p2-gcv-neff-r-per-seed-4",
    "kind": "value",
-   "quote": " error $5^\\circ$ & $0.5194\\pm0.0236$ & $0.2584$ & $0.506$\\\\ phase error $15^\\circ$ & $",
+   "quote": " (coord.-locked) & $0.5194\\pm0.0236$ & $0.2584$ & $0.506$\\\\ phase error $15^\\circ$ (co",
    "shown": "0.2584",
    "src": "ext_reg_parity.json",
    "key": "sweep_pupil_cell.fc_0.40.ylm_p2.gcv_neff.r_per_seed[4]",
@@ -3762,7 +4015,18 @@
    "key": "ssim[6]{sd}",
    "digits": 4,
    "scale": 1,
-   "note": "harvested"
+   "note": "harvested; also matches b2_variants.json::by_fc.fc_0.70.photometric.r_mean@4"
+  },
+  {
+   "id": "lambda-sweep-f3-contrast-3-0",
+   "kind": "value",
+   "quote": "$+$1.027/0.390\\\\",
+   "shown": "1.027",
+   "src": "lambda_sweep_f3.npz",
+   "key": "contrast[3,0]",
+   "digits": 3,
+   "scale": 1,
+   "note": "harvested; also matches parts/lamres_f3_s3.npz::contrast[2]@3, lambda_sweep_f3.npz::contrast[3]{max}@3"
   },
   {
    "id": "lambda-sweep-f3-r-0-max",
@@ -3908,6 +4172,17 @@
    "note": "harvested; also matches nulls_cloud_ensemble.npz::d[11]@3, parts/robclim_surf_s2.npz::ssim@3"
   },
   {
+   "id": "latband-band-truth-sd-mean",
+   "kind": "value",
+   "quote": "$|\\mathrm{corr}|=0.1308$)",
+   "shown": "0.1308",
+   "src": "latband.npz",
+   "key": "band_truth_sd{mean}",
+   "digits": 4,
+   "scale": 1,
+   "note": "harvested; also matches ext_reg_parity.json::cov_parity_eq15.mp_16.fold_cloud_abs_corr_mean@4, lambda_sweep_f0.npz::bias[1]{se}@4"
+  },
+  {
    "id": "latband-band-truth-sd-sd",
    "kind": "value",
    "quote": "$-0.0890\\pm0.0227$.",
@@ -3917,17 +4192,6 @@
    "digits": 4,
    "scale": 1,
    "note": "harvested; also matches weather_recalibrated.npz::r[2]{sd}@4, static_reference.npz::stat_bias{se}@4"
-  },
-  {
-   "id": "latband-clear-b-off0-0",
-   "kind": "value",
-   "quote": "$0.347\\pm0.050$",
-   "shown": "0.050",
-   "src": "latband.npz",
-   "key": "clear_b_off0[0]",
-   "digits": 3,
-   "scale": 1,
-   "note": "harvested; also matches latband.npz::clear_nrmse2[4]@3, latband.npz::clear_nrmse2[7]@3"
   },
   {
    "id": "latband-clear-b-off0-5",
@@ -4117,6 +4381,17 @@
    "note": "harvested; also matches derived_stats.json::seedtable.surface_coupled.ci_lo@4"
   },
   {
+   "id": "latband-clear-nrmse5-6",
+   "kind": "value",
+   "quote": "$-$0.185/0.069\\\\",
+   "shown": "0.185",
+   "src": "latband.npz",
+   "key": "clear_nrmse5[6]",
+   "digits": 3,
+   "scale": 1,
+   "note": "harvested; also matches latband.npz::clear_nrmse5[7]@3, latband.npz::clear_nrmse5{min}@3"
+  },
+  {
    "id": "latband-clear-nrmse5-sd",
    "kind": "value",
    "quote": "vis}=+0.1685\\pm0.0201$,",
@@ -4249,17 +4524,6 @@
    "note": "harvested; also matches latband.npz::clear_ralive2{mean}@4, audit.json::latband.clear.r[2].mean@4"
   },
   {
-   "id": "latband-clear-r2-se",
-   "kind": "value",
-   "quote": "$0.9712\\pm0.0006$",
-   "shown": "0.0006",
-   "src": "latband.npz",
-   "key": "clear_r2{se}",
-   "digits": 4,
-   "scale": 1,
-   "note": "harvested; also matches latband.npz::clear_b_off3[7]@4, nulls.npz::perm_null_mean[1]@4"
-  },
-  {
    "id": "latband-clear-r3-3",
    "kind": "value",
    "quote": "nly one whose unsmoothed value dips to $0.987$, confirming that no rotational band is",
@@ -4350,7 +4614,7 @@
   {
    "id": "latband-clear-r5-5",
    "kind": "value",
-   "quote": "{feng17} & $\\tau$ Ceti (G8.5V) & 3.60 & 0.783 & 0.5380 & 3.93 & 1.48\\,$\\pm$\\,0.06 & 1",
+   "quote": "{feng17} & $\\tau$ Ceti (G8.5V) & 3.60 & 0.783 & 0.5380 & 0.18 & 3.93 & 1.48\\,$\\pm$\\,0",
    "shown": "0.783",
    "src": "latband.npz",
    "key": "clear_r5[5]",
@@ -4579,6 +4843,17 @@
    "note": "harvested; also matches audit.json::latband.cloud.nrmse[0].sd@4, audit.json::components.paired_F_vs_A_cv4.mean@4"
   },
   {
+   "id": "latband-cloud-nrmse1-4",
+   "kind": "value",
+   "quote": "$-$0.205/0.164",
+   "shown": "0.205",
+   "src": "latband.npz",
+   "key": "cloud_nrmse1[4]",
+   "digits": 3,
+   "scale": 1,
+   "note": "harvested; also matches latband.npz::cloud_nrmse2[1]@3, ledger.npz::neff_rho1[1]{sd}@3"
+  },
+  {
    "id": "latband-cloud-nrmse1-sd",
    "kind": "value",
    "quote": "c$) biases remain small ($-0.0094$ to $+0.0419$) alongside the minor $\\Delta f_c$ offs",
@@ -4643,17 +4918,6 @@
    "digits": 4,
    "scale": 1,
    "note": "harvested; also matches lambda_sweep_f3.npz::ssim[7]{median}@4, robust_debias.npz::bias_dfc-0.15_dac+0.00@4"
-  },
-  {
-   "id": "latband-cloud-r0-5",
-   "kind": "value",
-   "quote": "$0.207\\pm0.013$",
-   "shown": "0.207",
-   "src": "latband.npz",
-   "key": "cloud_r0[5]",
-   "digits": 3,
-   "scale": 1,
-   "note": "harvested; also matches latband.npz::cloud_nrmse2[7]@3, parts/robprof_s0.npz::r[2,0]@3"
   },
   {
    "id": "latband-cloud-r0-mean",
@@ -4779,7 +5043,7 @@
   {
    "id": "latband-cloud-r4-se",
    "kind": "value",
-   "quote": "error $30^\\circ$ & $0.2336\\pm0.0336$ & $0.0415$ & $0.238$\\\\ phase error $60^\\circ$ & $",
+   "quote": " (coord.-locked) & $0.2336\\pm0.0336$ & $0.0415$ & $0.238$\\\\ phase error $60^\\circ$ (co",
    "shown": "0.0415",
    "src": "latband.npz",
    "key": "cloud_r4{se}",
@@ -4830,6 +5094,17 @@
    "digits": 4,
    "scale": 1,
    "note": "harvested; also matches audit.json::clouds.paired_tdi_vs_white.mean@4, derived_stats.json::contrasts.profiled_minus_white_fc0.mean@4"
+  },
+  {
+   "id": "latband-cloud-ralive5-se",
+   "kind": "value",
+   "quote": "error (max gap $0.0324$ vs.\\ pooled SE $0.0335$) of the homogeneous fiducial $0.5252\\p",
+   "shown": "0.0335",
+   "src": "latband.npz",
+   "key": "cloud_ralive5{se}",
+   "digits": 4,
+   "scale": 1,
+   "note": "harvested; also matches parts/cad_photons_c1_s5.npz::b2coarse_ssim@4, audit.json::latband.cloud.r_illum_restricted[5].se@4"
   },
   {
    "id": "latband-dayside2-0",
@@ -5118,6 +5393,17 @@
    "note": "harvested; also matches clouds.npz::bias_mat[1,1]{se}@4, parts/clouds_f3_s0.npz::b1_ssim@4"
   },
   {
+   "id": "ledger-neff-rho1-1-1",
+   "kind": "value",
+   "quote": "oint} spans $0.5688$--$0.5733$, spread $0.0045$), and single-geography \\texttt{CV4} \\t",
+   "shown": "0.0045",
+   "src": "ledger.npz",
+   "key": "neff_rho1[1,1]",
+   "digits": 4,
+   "scale": 1,
+   "note": "harvested; also matches latband.npz::clear_b_off4[3]@4, clouds.npz::bias_mat[2,0]{se}@4"
+  },
+  {
    "id": "ledger-neff-rho1-2-0",
    "kind": "value",
    "quote": " ($\\lambda=3\\times10^{-3}$) & $0.1014\\pm0.0047$ & $0.0088\\pm0.0008$ & $3.0642\\pm0.0515",
@@ -5153,7 +5439,7 @@
   {
    "id": "ledger-neff-rho1-2-sd",
    "kind": "value",
-   "quote": "{astudillo17} & GJ 273 (M3.5V) & 3.80 & 0.290 & 0.0911 & 2.89 & 1.36\\,$\\pm$\\,0.05 & 1",
+   "quote": "{astudillo17} & GJ 273 (M3.5V) & 3.80 & 0.290 & 0.0911 & 0.10 & 2.89 & 1.36\\,$\\pm$\\,0",
    "shown": "0.290",
    "src": "ledger.npz",
    "key": "neff_rho1[2]{sd}",
@@ -5182,6 +5468,17 @@
    "digits": 2,
    "scale": 1,
    "note": "harvested; also matches ledger.npz::neff_spacing_d[1,1]@2, ledger.npz::neff_spacing_d[2,1]@2"
+  },
+  {
+   "id": "ledger-photons-sd",
+   "kind": "value",
+   "quote": "$-$0.214/0.206",
+   "shown": "0.214",
+   "src": "ledger.npz",
+   "key": "photons{sd}",
+   "digits": 3,
+   "scale": 1,
+   "note": "harvested; also matches latband.npz::cloud_nrmse3[7]@3, clouds.npz::white_cv4_nrmse[1,8]@3"
   },
   {
    "id": "ledger-ts-5",
@@ -5274,7 +5571,7 @@
   {
    "id": "legacy-compat-latband-clear-b-off3-2",
    "kind": "value",
-   "quote": "rror $60^\\circ$ & $-0.0758\\pm0.0389$ & $-0.0071$ & $-0.080$\\\\ \\bottomrule \\end{tabular}",
+   "quote": "(coord.-locked) & $-0.0758\\pm0.0389$ & $-0.0071$ & $-0.080$\\\\ \\bottomrule \\end{tabular}",
    "shown": "-0.0071",
    "src": "legacy_compat.json",
    "key": "latband.clear_b_off3[2]",
@@ -5536,17 +5833,6 @@
    "note": "harvested; also matches ext_reg_parity.json::sweep_point.fc_0.55.ylm_p2.frozen_3e3.r_mean@4"
   },
   {
-   "id": "parts-cad-photons-c4-s0-b1-ssim",
-   "kind": "value",
-   "quote": "fix}-\\mathrm{D}=-0.0015\\pm0.0007$,",
-   "shown": "-0.0015",
-   "src": "parts/cad_photons_c4_s0.npz",
-   "key": "b1_ssim",
-   "digits": 4,
-   "scale": 1,
-   "note": "harvested; also matches parts/clouds_f2_s3.npz::b2coarse_ssim@4, parts/clouds_f2_s8.npz::b2coarse_ssim@4"
-  },
-  {
    "id": "parts-cad-wallclock-c0-s2-b1-contrast",
    "kind": "value",
    "quote": " $\\tau$~Cet~e exceed the $2.04^{+0.66}_{-0.59}\\,M_\\oplus$ Terran/Neptunian transition",
@@ -5602,6 +5888,17 @@
    "note": "harvested; printed as a percentage"
   },
   {
+   "id": "parts-cadctl-photons-c0-iid-s1-contrast",
+   "kind": "value",
+   "quote": "$+$0.122/0.649",
+   "shown": "0.649",
+   "src": "parts/cadctl_photons_c0_iid_s1.npz",
+   "key": "contrast",
+   "digits": 3,
+   "scale": 1,
+   "note": "harvested; also matches parts/robdebias_s3.npz::rms_dfc-0.15_dac+0.07@3, parts/robdebias_s4.npz::rms_dfc-0.15_dac+0.07@3"
+  },
+  {
    "id": "parts-cadctl-wallclock-c3-cf-s1-contrast",
    "kind": "value",
    "quote": "json}, B3 slightly beats profiled TDI: $0.9802$ vs.\\ $0.9786$). Finally, we evaluate a",
@@ -5622,6 +5919,17 @@
    "digits": 4,
    "scale": 1,
    "note": "harvested; also matches derived_stats.json::contrasts.D_minus_A.per_seed[5]@4, audit.json::components.paired_D_vs_C.se@4"
+  },
+  {
+   "id": "parts-clouds-f0-s0-b2coarse-contrast",
+   "kind": "value",
+   "quote": "r=-0.0146\\pm0.0042$,",
+   "shown": "-0.0146",
+   "src": "parts/clouds_f0_s0.npz",
+   "key": "b2coarse_contrast",
+   "digits": 4,
+   "scale": 1,
+   "note": "harvested; also matches ext_reg_parity.json::cov_parity_eq15.mp_16.delta_r_mean@4"
   },
   {
    "id": "parts-clouds-f0-s8-b1-ssim",
@@ -5668,6 +5976,17 @@
    "note": "harvested; also matches ext_observable_roc.json::histogram_moments.truth.mean@4, latband.npz::clear_b_off4[6]@4"
   },
   {
+   "id": "parts-clouds-f1-s7-deflate-contrast",
+   "kind": "value",
+   "quote": "eff}=0.683$~d;",
+   "shown": "0.683",
+   "src": "parts/clouds_f1_s7.npz",
+   "key": "deflate_contrast",
+   "digits": 3,
+   "scale": 1,
+   "note": "harvested; also matches parts/cad_wallclock_c1_s2.npz::white_bias@3, parts/clouds_f2_s5.npz::profiled_contrast@3"
+  },
+  {
    "id": "parts-clouds-f1-s8-b2-pearson",
    "kind": "value",
    "quote": "e tilt $5^\\circ$ & $0.5283\\pm0.0213$ & $0.2660$ & $0.515$\\\\ pole tilt $20^\\circ$ & $0.",
@@ -5679,15 +5998,15 @@
    "note": "harvested; also matches parts/cad_photons_c3_s3.npz::profiled_nrmse@4"
   },
   {
-   "id": "parts-clouds-f1-s9-b1-ssim",
+   "id": "parts-clouds-f1-s9-deflate-nrmse",
    "kind": "value",
-   "quote": "$0.4416\\pm0.0256$",
-   "shown": "0.0256",
+   "quote": "$|\\mathrm{corr}|=0.2078$).",
+   "shown": "0.2078",
    "src": "parts/clouds_f1_s9.npz",
-   "key": "b1_ssim",
+   "key": "deflate_nrmse",
    "digits": 4,
    "scale": 1,
-   "note": "harvested; also matches parts/lamsweep_f3_s3.npz::bias[2]@4, audit.json::robust_geom.phase15.se@4"
+   "note": "harvested; also matches derived_stats.json::contrasts.profiled_minus_white_fc0.per_seed[3]@4, ext_reg_parity.json::cov_parity_eq15.mp_64.fold_cloud_abs_corr_mean@4"
   },
   {
    "id": "parts-clouds-f2-s1-b2-pearson",
@@ -5721,6 +6040,17 @@
    "digits": 4,
    "scale": 1,
    "note": "harvested; also matches clouds.npz::contrast_mat[0,1]{sd}@4, parts/comp_s6.npz::D_profiled_anchor_pearson@4"
+  },
+  {
+   "id": "parts-clouds-f3-s1-b2coarse-bias",
+   "kind": "value",
+   "quote": "$+$0.279/0.592",
+   "shown": "0.592",
+   "src": "parts/clouds_f3_s1.npz",
+   "key": "b2coarse_bias",
+   "digits": 3,
+   "scale": 1,
+   "note": "harvested; also matches cadence_controls_wallclock.npz::r_iid[3,4]@3, parts/cad_photons_c2_s1.npz::b2coarse_bias@3"
   },
   {
    "id": "parts-clouds-f3-s5-deflate-contrast",
@@ -5863,7 +6193,7 @@
    "key": "C_deflate_pearson",
    "digits": 4,
    "scale": 1,
-   "note": "harvested; also matches component_ablation.npz::r_C_deflate[2]@4, parts/robweather_corr20_s6.npz::misspecified_ssim@4"
+   "note": "harvested; also matches component_ablation.npz::r_C_deflate[2]@4, ext_target_uncertainty.npz::p_snr_win[4,5]@4"
   },
   {
    "id": "parts-comp-s2-fix-pearson",
@@ -6187,13 +6517,13 @@
   {
    "id": "parts-lamsweep-f3-s2-contrast-8",
    "kind": "value",
-   "quote": "d, expanding $D_{\\rm img}\\propto z$ by $1.197\\%$; \\texttt{ext\\_ephemeris.json}). (iii",
+   "quote": "d, expanding $D_{\\rm img}\\propto z$ by $1.197\\%$ and displacing the raster edge by $0",
    "shown": "1.197",
    "src": "parts/lamsweep_f3_s2.npz",
    "key": "contrast[8]",
    "digits": 3,
    "scale": 1,
-   "note": "harvested; also matches ext_ephemeris.json::headline.dimg_expansion_32_5auyr_pct@3, clouds.npz::bias_mat[5,3]{se}@3"
+   "note": "harvested; also matches ext_ephemeris.json::drift_branch.scale_expansion_pct@3, ext_ephemeris.json::headline.dimg_expansion_32_5auyr_pct@3"
   },
   {
    "id": "parts-lamsweep-f3-s3-r-5",
@@ -6248,7 +6578,7 @@
    "key": "ssim[1]",
    "digits": 4,
    "scale": 1,
-   "note": "harvested; also matches clouds.npz::pearson_mat[3,3]{mean}@4, parts/cad_photons_c0_s4.npz::white_cv4_ssim@4"
+   "note": "harvested; also matches clouds.npz::pearson_mat[3,3]{mean}@4, b2_variants.json::by_fc.fc_0.55.none.r_mean@4"
   },
   {
    "id": "parts-lamsweep-f3-s5-ssim-2",
@@ -6282,6 +6612,17 @@
    "digits": 3,
    "scale": 1,
    "note": "harvested; also matches lambda_sweep_f0.npz::ssim[0]{se}@3, parts/lamsweep_f3_s6.npz::bias[2]@3"
+  },
+  {
+   "id": "parts-lamsweepxt-f0-s6-bias-2",
+   "kind": "value",
+   "quote": "r=-0.0038\\pm0.0006$)",
+   "shown": "-0.0038",
+   "src": "parts/lamsweepxt_f0_s6.npz",
+   "key": "bias[2]",
+   "digits": 4,
+   "scale": 1,
+   "note": "harvested; also matches ext_ephemeris.json::drift_branch.delta_r_mean@4"
   },
   {
    "id": "parts-lamsweepxt-f0-s7-r-0",
@@ -6416,6 +6757,17 @@
    "note": "harvested; also matches parts/res_s4.npz::r_cl[19]@3, weather_recalibrated.npz::r[4,3]@3"
   },
   {
+   "id": "parts-res-s1-r-cl-6",
+   "kind": "value",
+   "quote": "128}]=0.618$",
+   "shown": "0.618",
+   "src": "parts/res_s1.npz",
+   "key": "r_cl[6]",
+   "digits": 3,
+   "scale": 1,
+   "note": "harvested; also matches clouds.npz::pearson_mat[0,2]{mean}@3, ext_reg_parity.npz::pc_eq_cv4_r[2]@3"
+  },
+  {
    "id": "parts-res-s1-r-cl-7",
    "kind": "value",
    "quote": "dy profiled $r$ over the 20 members is $0.3173\\pm0.0068$ (s.e.m.; sd $0.0304$), and th",
@@ -6491,6 +6843,17 @@
    "digits": 4,
    "scale": 1,
    "note": "harvested; also matches parts/res_s6.npz::r_cf[19]@4, audit.json::resolution.r_cf_mean[13]@4"
+  },
+  {
+   "id": "parts-res-s4-r-cl-14",
+   "kind": "value",
+   "quote": "$-$0.192/0.101",
+   "shown": "0.192",
+   "src": "parts/res_s4.npz",
+   "key": "r_cl[14]",
+   "digits": 3,
+   "scale": 1,
+   "note": "harvested; also matches latband.npz::cloud_nrmse2[6]@3, clouds.npz::dprime_mat[0,2]{sd}@3"
   },
   {
    "id": "parts-res-s4-r-cl-18",
@@ -6583,7 +6946,7 @@
   {
    "id": "parts-res-s6-r-cl-16",
    "kind": "value",
-   "quote": "rc$ & $-0.0758\\pm0.0389$ & $-0.0071$ & $-0.080$\\\\ \\bottomrule \\end{tabular} } \\end{tab",
+   "quote": "ed) & $-0.0758\\pm0.0389$ & $-0.0071$ & $-0.080$\\\\ \\bottomrule \\end{tabular} } \\end{tab",
    "shown": "-0.080",
    "src": "parts/res_s6.npz",
    "key": "r_cl[16]",
@@ -6689,6 +7052,17 @@
    "digits": 4,
    "scale": 1,
    "note": "harvested; also matches clouds.npz::white_cv4_nrmse[1,2]@4, clouds.npz::white_cv4_nrmse[1]{max}@4"
+  },
+  {
+   "id": "parts-robclim-iid-s7-cover",
+   "kind": "value",
+   "quote": "$+$0.537/0.524",
+   "shown": "0.537",
+   "src": "parts/robclim_iid_s7.npz",
+   "key": "cover",
+   "digits": 3,
+   "scale": 1,
+   "note": "harvested; also matches ext_observable_roc.json::roc_auc.white.auc_per_seed[4]@3, b2_variants.json::by_fc.fc_0.55.photometric.bias_post_debias_mean@3"
   },
   {
    "id": "parts-robclim-iid-s8-cover",
@@ -6878,6 +7252,17 @@
    "note": "harvested; also matches parts/robgeom_phase30_s4.npz::nrmse@4, cadence_wallclock.npz::r_deflate[0,0]@4"
   },
   {
+   "id": "parts-robgeom-tilt5-s9-contrast",
+   "kind": "value",
+   "quote": "$+$0.018/0.703",
+   "shown": "0.703",
+   "src": "parts/robgeom_tilt5_s9.npz",
+   "key": "contrast",
+   "digits": 3,
+   "scale": 1,
+   "note": "harvested; also matches b2_variants.json::by_fc.fc_0.00.photometric.contrast_mean@3, ext_reg_parity.json::sweep_point.fc_0.55.ylm_p2.gcv_neff.nrmse_mean@3"
+  },
+  {
    "id": "parts-robprof-s0-r-4-1",
    "kind": "value",
    "quote": "1 & 0.2630 & 0.3114 & 0.3494 & 0.2588 & 0.2348 & 0.2992 & $0.2491\\pm0.0242$ & $[0.2018",
@@ -6902,7 +7287,7 @@
   {
    "id": "parts-robprof-s1-r-2-1",
    "kind": "value",
-   "quote": "i}{M_\\oplus}\\right)^{0.279}R_\\oplus\\,,",
+   "quote": "$+$0.279/0.592",
    "shown": "0.279",
    "src": "parts/robprof_s1.npz",
    "key": "r[2,1]",
@@ -7210,7 +7595,7 @@
   {
    "id": "parts-sigcl-s8-chi2-7",
    "kind": "value",
-   "quote": "380 & 3.93 & 1.48\\,$\\pm$\\,0.06 & 1.71 & 162.90 & 16.5 & 909\\,[386--1568] & +24.8 & 0.1",
+   "quote": ".18 & 3.93 & 1.48\\,$\\pm$\\,0.06 & 1.71 & 162.90 & 16.5 & 909\\,[386--1568] & +24.8 & 0.1",
    "shown": "162.90",
    "src": "parts/sigcl_s8.npz",
    "key": "chi2[7]",
@@ -7320,7 +7705,7 @@
   {
    "id": "parts-staticref-s1-stat-nrmse",
    "kind": "value",
-   "quote": "$0.4928\\pm0.0241$",
+   "quote": "$0.532$ differs from the 10-seed value $0.4928\\pm0.0241$ in Section~\\ref{sec:climrobus",
    "shown": "0.4928",
    "src": "parts/staticref_s1.npz",
    "key": "stat_nrmse",
@@ -7648,6 +8033,17 @@
    "note": "harvested; also matches parts/sys_s5.npz::both_r[0]@4, parts/sys_s5.npz::both_r[1]@4"
   },
   {
+   "id": "parts-sys-s5-both-r-5",
+   "kind": "value",
+   "quote": "($0.5189\\to0.4933$,",
+   "shown": "0.5189",
+   "src": "parts/sys_s5.npz",
+   "key": "both_r[5]",
+   "digits": 4,
+   "scale": 1,
+   "note": "harvested; also matches parts/sys_s5.npz::streamer_r[5]@4, cadence_photons.npz::r_profiled[4]{mean}@4"
+  },
+  {
    "id": "parts-sys-s6-base-r",
    "kind": "value",
    "quote": "3 & 0.6304 & 0.5730 & 0.4772 & 0.5197 & 0.4064 & 0.4255 & 0.6007 & 0.5774 & $0.5252\\pm",
@@ -7767,6 +8163,17 @@
    "digits": 4,
    "scale": 1,
    "note": "harvested; also matches clouds.npz::pearson_mat[2,3]{max}@4, parts/clouds_f3_s9.npz::white_pearson@4"
+  },
+  {
+   "id": "quadrature-eq3-3-mean",
+   "kind": "value",
+   "quote": "128}]=0.916$;",
+   "shown": "0.916",
+   "src": "quadrature.npz",
+   "key": "eq3[3]{mean}",
+   "digits": 3,
+   "scale": 1,
+   "note": "harvested; also matches clouds.npz::white_cv4_dprime[2,0]@3, lambda_sweep_f0.npz::contrast[8,2]@3"
   },
   {
    "id": "quadrature-eq3-3-median",
@@ -8156,7 +8563,7 @@
   {
    "id": "targets-targets-0-a-au",
    "kind": "value",
-   "quote": "oxima Centauri (M5.5V) & 1.30 & 0.122 & 0.0486 & 1.07 & 1.03\\,$\\pm$\\,0.04 & 0.65 & 11.",
+   "quote": "oxima Centauri (M5.5V) & 1.30 & 0.122 & 0.0486 & 0.11 & 1.07 & 1.03\\,$\\pm$\\,0.04 & 0.6",
    "shown": "0.0486",
    "src": "targets.json",
    "key": "targets[0].a_au",
@@ -8167,13 +8574,13 @@
   {
    "id": "targets-targets-0-d",
    "kind": "value",
-   "quote": "486 & 1.07 & 1.03\\,$\\pm$\\,0.04 & 0.65 & 11.19 & 31.8 & 666\\,[283--1148] & +44.8 & 5.8",
+   "quote": ".11 & 1.07 & 1.03\\,$\\pm$\\,0.04 & 0.65 & 11.19 & 31.8 & 666\\,[283--1148] & +44.8 & 5.8",
    "shown": "11.19",
    "src": "targets.json",
    "key": "targets[0].P_d",
    "digits": 2,
    "scale": 1,
-   "note": "harvested; also matches ext_evidence_lambda.npz::ssim_cloudy{mean}@2"
+   "note": "harvested; also matches targets.json::targets[0].P_kep_d@2, ext_evidence_lambda.npz::ssim_cloudy{mean}@2"
   },
   {
    "id": "targets-targets-0-edge-on-over-face",
@@ -8206,12 +8613,12 @@
    "key": "targets[0].SNRC_nominal",
    "digits": 1,
    "scale": 1,
-   "note": "harvested; also matches ext_target_uncertainty.npz::snr_c_nominal[0]@1, ext_target_uncertainty.json::targets[0].snr_c_nominal@1"
+   "note": "harvested; also matches ext_target_uncertainty.npz::snr_c_median[0]@1, ext_target_uncertainty.npz::snr_c_nominal[0]@1"
   },
   {
    "id": "targets-targets-1-a-au",
    "kind": "value",
-   "quote": "ls18} & Ross 128 (M4V) & 3.38 & 0.168 & 0.0496 & 1.35 & 1.10\\,$\\pm$\\,0.04 & 1.38 & 9.8",
+   "quote": "ls18} & Ross 128 (M4V) & 3.38 & 0.168 & 0.0496 & 0.12 & 1.35 & 1.10\\,$\\pm$\\,0.04 & 1.3",
    "shown": "0.0496",
    "src": "targets.json",
    "key": "targets[1].a_au",
@@ -8222,7 +8629,7 @@
   {
    "id": "targets-targets-1-ecc",
    "kind": "value",
-   "quote": "{dreizler20} & GJ 1061 (M5.5V) & 3.67 & 0.120 & 0.0540 & 1.64 & 1.16\\,$\\pm$\\,0.05 & 0",
+   "quote": "{dreizler20} & GJ 1061 (M5.5V) & 3.67 & 0.120 & 0.0540 & 0.06 & 1.64 & 1.16\\,$\\pm$\\,0",
    "shown": "0.120",
    "src": "targets.json",
    "key": "targets[1].ecc",
@@ -8233,7 +8640,7 @@
   {
    "id": "targets-targets-2-a-au",
    "kind": "value",
-   "quote": "r20} & GJ 1061 (M5.5V) & 3.67 & 0.120 & 0.0540 & 1.64 & 1.16\\,$\\pm$\\,0.05 & 0.69 & 13.",
+   "quote": "r20} & GJ 1061 (M5.5V) & 3.67 & 0.120 & 0.0540 & 0.06 & 1.64 & 1.16\\,$\\pm$\\,0.05 & 0.6",
    "shown": "0.0540",
    "src": "targets.json",
    "key": "targets[2].a_au",
@@ -8244,7 +8651,7 @@
   {
    "id": "targets-targets-2-d",
    "kind": "value",
-   "quote": "540 & 1.64 & 1.16\\,$\\pm$\\,0.05 & 0.69 & 13.03 & 12.7 & 282\\,[120--487] & +60.8 & 1.68",
+   "quote": ".06 & 1.64 & 1.16\\,$\\pm$\\,0.05 & 0.69 & 13.03 & 12.7 & 282\\,[120--487] & +60.8 & 1.68",
    "shown": "13.03",
    "src": "targets.json",
    "key": "targets[2].P_d",
@@ -8253,9 +8660,20 @@
    "note": "harvested; also matches derived_stats.json::profile_pairing.free_map_distance_pct.per_seed[6]@2, parts/comp_s6.npz::reldev_E_profiled_free@2"
   },
   {
+   "id": "targets-targets-2-kep-d",
+   "kind": "value",
+   "quote": "$P=13.23$~d",
+   "shown": "13.23",
+   "src": "targets.json",
+   "key": "targets[2].P_kep_d",
+   "digits": 2,
+   "scale": 1,
+   "note": "harvested; also matches parts/lamsweep_f3_s9.npz::ssim[8]@2, parts/comp_s9.npz::D_profiled_anchor_bias@2"
+  },
+  {
    "id": "targets-targets-3-a-au",
    "kind": "value",
-   "quote": "Teegarden's Star (M7V) & 3.83 & 0.089 & 0.0443 & 1.11 & 1.04\\,$\\pm$\\,0.04 & 0.37 & 11.",
+   "quote": "Teegarden's Star (M7V) & 3.83 & 0.089 & 0.0443 & 0.04 & 1.11 & 1.04\\,$\\pm$\\,0.04 & 0.3",
    "shown": "0.0443",
    "src": "targets.json",
    "key": "targets[3].a_au",
@@ -8266,7 +8684,7 @@
   {
    "id": "targets-targets-3-d",
    "kind": "value",
-   "quote": "443 & 1.11 & 1.04\\,$\\pm$\\,0.04 & 0.37 & 11.41 & 10.9 & 130\\,[55--224] & -0.3 & 1.72 (",
+   "quote": ".04 & 1.11 & 1.04\\,$\\pm$\\,0.04 & 0.37 & 11.41 & 10.9 & 130\\,[55--224] & -0.3 & 1.72 (",
    "shown": "11.41",
    "src": "targets.json",
    "key": "targets[3].P_d",
@@ -8277,7 +8695,7 @@
   {
    "id": "targets-targets-4-a-au",
    "kind": "value",
-   "quote": "lo17} & GJ 273 (M3.5V) & 3.80 & 0.290 & 0.0911 & 2.89 & 1.36\\,$\\pm$\\,0.05 & 1.06 & 18.",
+   "quote": "lo17} & GJ 273 (M3.5V) & 3.80 & 0.290 & 0.0911 & 0.10 & 2.89 & 1.36\\,$\\pm$\\,0.05 & 1.0",
    "shown": "0.0911",
    "src": "targets.json",
    "key": "targets[4].a_au",
@@ -8288,18 +8706,18 @@
   {
    "id": "targets-targets-4-d",
    "kind": "value",
-   "quote": "911 & 2.89 & 1.36\\,$\\pm$\\,0.05 & 1.06 & 18.65 & 14.4 & 490\\,[208--846] & +16.5 & 1.34",
+   "quote": ".10 & 2.89 & 1.36\\,$\\pm$\\,0.05 & 1.06 & 18.65 & 14.4 & 490\\,[208--846] & +16.5 & 1.34",
    "shown": "18.65",
    "src": "targets.json",
    "key": "targets[4].P_d",
    "digits": 2,
    "scale": 1,
-   "note": "harvested; also matches clouds.npz::dprime_mat[3,3]{mean}@2, audit.json::clouds.dprime_fiducial.b2.mean@2"
+   "note": "harvested; also matches targets.json::targets[4].P_kep_d@2, clouds.npz::dprime_mat[3,3]{mean}@2"
   },
   {
    "id": "targets-targets-5-a-au",
    "kind": "value",
-   "quote": " & $\\tau$ Ceti (G8.5V) & 3.60 & 0.783 & 0.5380 & 3.93 & 1.48\\,$\\pm$\\,0.06 & 1.71 & 162",
+   "quote": " & $\\tau$ Ceti (G8.5V) & 3.60 & 0.783 & 0.5380 & 0.18 & 3.93 & 1.48\\,$\\pm$\\,0.06 & 1.7",
    "shown": "0.5380",
    "src": "targets.json",
    "key": "targets[5].a_au",
@@ -8420,7 +8838,7 @@
   {
    "id": "validation-theory-mean--1",
    "kind": "value",
-   "quote": "circ$ & $0.4727\\pm0.0245$ & $0.2111$ & $0.455$\\\\ phase error $5^\\circ$ & $0.5194\\pm0.",
+   "quote": "circ$ & $0.4727\\pm0.0245$ & $0.2111$ & $0.455$\\\\ phase error $5^\\circ$ (coord.-locked",
    "shown": "0.455",
    "src": "validation.npz",
    "key": "theory{mean}",

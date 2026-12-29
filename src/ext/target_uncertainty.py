@@ -166,24 +166,25 @@ def main():
         # 1. Albedo: U[0.15, 0.45]
         A_draws = rng.uniform(A_LO, A_HI, size=n_draws)
 
-        # 2. Radius: Chen & Kipping with dispersion
-        Rp_draws = _chen_kipping_radius(msini, above, rng, n_draws)
-
-        # 3. Distance: assume 5% fractional uncertainty (typical for nearby RV planets)
-        # This is an ASSUMED prior since targets.json does not carry distance errors
+        # 2. Distance: assume 5% fractional uncertainty (typical for nearby RV planets)
         d_draws = d_pc * (1.0 + rng.normal(0, 0.05, size=n_draws))
         d_draws = np.clip(d_draws, d_pc * 0.5, d_pc * 2.0)
 
-        # 4. M sin i: assume 10% fractional error (typical RV precision)
-        # This is an ASSUMED prior
+        # 3. M sin i: assume 10% fractional error (typical RV precision)
         msini_draws = msini * (1.0 + rng.normal(0, 0.10, size=n_draws))
         msini_draws = np.clip(msini_draws, 0.1, None)
 
+        # 4. Radius: Chen & Kipping with dispersion applied to msini_draws
+        Rp_draws = _chen_kipping_radius(msini_draws, above, rng, n_draws)
+
         # --- Propagate to SNR_C ---
         snr_draws = _snr_scalar(A_draws, S_earth, Rp_draws, d_draws)
+        # Also evaluate the stated 5%/10% distance/mass-only model (fixed A=0.30)
+        snr_draws_no_albedo = _snr_scalar(A_REF, S_earth, Rp_draws, d_draws)
         # kept for the pairwise win probabilities below; the medians alone
         # cannot say whether a re-ranking is a real effect or an overlap
         draws[name] = snr_draws
+        draws[f"__no_albedo__{name}"] = snr_draws_no_albedo
 
         # --- Propagate to D_img ---
         dimg_draws = _d_img_km(Rp_draws, d_pc)
@@ -311,6 +312,28 @@ def main():
     wall = time.time() - t0
 
     # --- Save ---
+    p_prox_ross_full = float(pw.get("Proxima Cen b>Ross 128 b", 0.0))
+    p_prox_ross_no_albedo = float(np.mean(
+        draws["__no_albedo__Proxima Cen b"] > draws["__no_albedo__Ross 128 b"]
+    ))
+    draw_spec = dict(
+        albedo=dict(distribution="Uniform", low=A_LO, high=A_HI, ref=A_REF),
+        distance=dict(distribution="Normal_relative_clipped", sigma_frac=0.05,
+                      clip_factor=[0.5, 2.0]),
+        msini=dict(distribution="Normal_relative_clipped", sigma_frac=0.10,
+                   clip_min_M_earth=0.1, passed_to_chen_kipping=True),
+        radius_branch=dict(
+            terran_rule="1.01 * (msini_draws)^0.279 * exp(Normal(0, 0.0403))",
+            above_transition_rule="1.01 * (msini_draws)^0.279 * exp(Normal(0, 0.146)) [rocky extrapolation]",
+            transition_M_earth=CK_TRANSITION_M,
+            terran_dispersion=CK_TERRAN_DISP,
+            neptunian_dispersion=CK_NEPTUNIAN_DISP,
+        ),
+        d_img_distance_fixed_at_nominal=True,
+        seed_mc=seed_mc,
+        n_draws=n_draws,
+    )
+
     out = dict(
         headline=dict(
             winner_feasibility=winner["name"],
@@ -328,9 +351,12 @@ def main():
                 f"{post_rank[0]['name']}>{post_rank[1]['name']}", 0.0)),
             p_proxima_beats_gj273_snr=float(pw.get(
                 "Proxima Cen b>GJ 273 b (Luyten b)", 0.0)),
+            p_proxima_beats_ross128_full=p_prox_ross_full,
+            p_proxima_beats_ross128_no_albedo=p_prox_ross_no_albedo,
             refuted_targets_excluded=[r["name"] for r in refuted],
             n_draws=n_draws,
         ),
+        draw_spec=draw_spec,
         comparison_table=comparison_table,
         targets=results_per_target,
         deinclination_verification=deincl_check,
