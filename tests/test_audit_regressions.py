@@ -96,3 +96,35 @@ def test_ephemeris_dimg_expansion_is_linear_in_z():
     assert abs(h["dimg_expansion_32_5auyr_pct"] - expected_87) <= 0.002
     assert abs(h["dimg_expansion_90d_32_5auyr_pct"] - expected_90) <= 0.002
     assert h["dimg_expansion_32_5auyr_pct"] > 1.1
+
+
+def test_sec34_and_sec41_cite_same_pupil_cell_sigma_cl():
+    """Sections 3.4 and 4.1 must quote the identical primary pupil_cell sigma_cl(fc=0.55)."""
+    tex = PAPER.read_text(encoding="utf-8")
+    audit = json.loads((RESULTS / "audit.json").read_text(encoding="utf-8"))
+    want = f"{audit['clouds']['sigma_cl'][3]:.3f}"
+    sec34 = tex.split(r"\label{sec:ledger}")[1].split(r"\section{Reconstruction Methods}")[0]
+    sec41 = tex.split(r"\label{sec:tdi}")[1].split(r"\subsection{Nuisance profiling")[0]
+    assert want in sec34, f"Sec. 3.4 missing primary pupil_cell sigma_cl(0.55)={want}"
+    assert want in sec41, f"Sec. 4.1 missing primary pupil_cell sigma_cl(0.55)={want}"
+
+
+def test_sec7iv_polar_row_counts_and_sec518_dimg():
+    """Verify exact 36x72 polar row counts (144=|lat|>85, 288=|lat|>80) and D_img formula."""
+    tex = PAPER.read_text(encoding="utf-8")
+    assert r"|\mathrm{lat}|>80^\circ$, $288$ columns" in tex
+    assert r"|\mathrm{lat}|>85^\circ$, $144$ columns" in tex
+    assert r"D_{\rm img}(\alpha_{\rm pl}/\theta_E)" in tex
+    assert r"\Delta_{\rm img}(\alpha_{\rm pl}/\theta_E)" not in tex
+
+
+def test_table13_and_legacy_compat_offset_documented():
+    """Table 13 (255-slot 87.47 d) and legacy_compat (87.33 d) offset must stay explicit."""
+    tex = PAPER.read_text(encoding="utf-8")
+    lc = json.loads((RESULTS / "legacy_compat.json").read_text(encoding="utf-8"))
+    rp = json.loads((RESULTS / "ext_reg_parity.json").read_text(encoding="utf-8"))
+    r_rp = rp["sweep_point"]["fc_0.55"]["equirect_graph"]["frozen_3e3"]["r_mean"]
+    assert abs(r_rp - 0.3356) < 1e-4
+    assert "255-slot" in lc["reg_parity_fc55_pt_frozen_87p33d"]["note"]
+    assert "87.33" in tex and "0.3422" in tex and "0.3356" in tex
+

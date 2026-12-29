@@ -3,6 +3,28 @@
  "comment": "Numeric provenance ledger for paper/main.tex.  Regenerate with --harvest; CI verifies with --check and never regenerates, so a stale number fails rather than silently re-deriving itself.",
  "claims": [
   {
+   "id": "audit-clouds-cloud-over-shot-by-dwell-5-var-ratio-f70",
+   "kind": "value",
+   "quote": "$17.2$--$900.3$,",
+   "shown": "900.3",
+   "src": "audit.json",
+   "key": "clouds.cloud_over_shot_by_dwell[5].var_ratio_f70",
+   "digits": 1,
+   "scale": 1,
+   "note": "harvested"
+  },
+  {
+   "id": "audit-clouds-variance-ratio-by-fc-4",
+   "kind": "value",
+   "quote": "$\\mathbf{214.7}$",
+   "shown": "214.7",
+   "src": "audit.json",
+   "key": "clouds.variance_ratio_by_fc[4]",
+   "digits": 1,
+   "scale": 1,
+   "note": "harvested; also matches audit.json::clouds.cloud_over_shot_by_dwell[2].var_ratio_f70@1"
+  },
+  {
    "id": "audit-components-deflate-bias-se",
    "kind": "value",
    "quote": "p $0.0212$ and within-map (noise-seed) $0.0255$: under clouds the weather realization ",
@@ -808,7 +830,7 @@
   {
    "id": "clouds-bias-mat-0-0-se",
    "kind": "value",
-   "quote": " cloud-free baseline bias of $+0.0105\\pm0.0012$ (Table~\\ref{tab:clouds}). TDI solves t",
+   "quote": "a f_c=0$ identically and the $+0.0105\\pm0.0012$ full-grid bias (vs.\\ $+0.0004$ on $|{\\",
    "shown": "0.0012",
    "src": "clouds.npz",
    "key": "bias_mat[0,0]{se}",
@@ -819,13 +841,24 @@
   {
    "id": "clouds-bias-mat-0-1-mean",
    "kind": "value",
-   "quote": "rid albedo bias ($+0.0105$ cloud-free; $-0.0917$ to $-0.0545$ cloudy) is dominated by t",
+   "quote": "rid albedo bias ($+0.0105$ cloud-free; $-0.0917$ to $-0.0545$ cloudy) is driven across ",
    "shown": "-0.0917",
    "src": "clouds.npz",
    "key": "bias_mat[0,1]{mean}",
    "digits": 4,
    "scale": 1,
    "note": "harvested; also matches parts/cadctl_wallclock_c3_iid_s5.npz::bias@4"
+  },
+  {
+   "id": "clouds-bias-mat-0-1-mean--1",
+   "kind": "value",
+   "quote": "=0.25$--$0.70$), the full-grid biases ($-0.092$ to $-0.055$) are likewise dominated by",
+   "shown": "-0.092",
+   "src": "clouds.npz",
+   "key": "bias_mat[0,1]{mean}",
+   "digits": 3,
+   "scale": 1,
+   "note": "harvested; also matches clouds.npz::white_cv4_bias[4,5]@3, parts/clouds_f4_s5.npz::white_cv4_bias@3"
   },
   {
    "id": "clouds-bias-mat-0-1-sd",
@@ -863,7 +896,7 @@
   {
    "id": "clouds-bias-mat-0-4-mean",
    "kind": "value",
-   "quote": "as ($+0.0105$ cloud-free; $-0.0917$ to $-0.0545$ cloudy) is dominated by the $144$ unsa",
+   "quote": "as ($+0.0105$ cloud-free; $-0.0917$ to $-0.0545$ cloudy) is driven across the entire $1",
    "shown": "-0.0545",
    "src": "clouds.npz",
    "key": "bias_mat[0,4]{mean}",
@@ -885,7 +918,7 @@
   {
    "id": "clouds-bias-mat-1-2-max",
    "kind": "value",
-   "quote": "cover) compared with TDI ($-0.072$ and $-0.055$). \\begin{table}[t] \\centering \\caption",
+   "quote": "0$), the full-grid biases ($-0.092$ to $-0.055$) are likewise dominated by \\texttt{CV4",
    "shown": "-0.055",
    "src": "clouds.npz",
    "key": "bias_mat[1,2]{max}",
@@ -1730,6 +1763,17 @@
    "note": "harvested; also matches parts/staticref_s5.npz::rot_r@4, static_reference.npz::rot_r[5]@4"
   },
   {
+   "id": "clouds-sigma-cl-1",
+   "kind": "value",
+   "quote": "cl}=0.197,0.260,0.306,0.339$",
+   "shown": "0.197",
+   "src": "clouds.npz",
+   "key": "sigma_cl[1]",
+   "digits": 3,
+   "scale": 1,
+   "note": "harvested; also matches parts/res_s6.npz::r_cl[14]@3, parts/robprof_s3.npz::r[0,4]@3"
+  },
+  {
    "id": "clouds-sigma-cl-3",
    "kind": "value",
    "quote": "eography means are $0.3491$, $0.3290$, $0.3058$, $0.3021$, $0.3006$ --- the first of w",
@@ -1743,7 +1787,7 @@
   {
    "id": "clouds-sigma-cl-3--1",
    "kind": "value",
-   "quote": "cl}=0.306$),",
+   "quote": "cl}=0.197,0.260,0.306,0.339$",
    "shown": "0.306",
    "src": "clouds.npz",
    "key": "sigma_cl[3]",
@@ -2711,7 +2755,7 @@
   {
    "id": "derived-stats-harmonic-cloudfree-bands-l5-8-paired-ci-lo",
    "kind": "value",
-   "quote": "irc$) bias is $+0.0004$ cloud-free and $-0.0094$ to $+0.0419$ cloudy alongside small $\\",
+   "quote": "at}|\\le60^\\circ$) biases remain small ($-0.0094$ to $+0.0419$) alongside the minor $\\De",
    "shown": "-0.0094",
    "src": "derived_stats.json",
    "key": "harmonic.cloudfree.bands.l5_8.paired.ci_lo",
@@ -3921,7 +3965,7 @@
   {
    "id": "latband-clear-b-off3-5",
    "kind": "value",
-   "quote": "$0.0705\\pm0.0004$,",
+   "quote": "0.0105\\pm0.0012$ full-grid bias (vs.\\ $+0.0004$ on $|{\\rm lat}|\\le60^\\circ$) arises fr",
    "shown": "0.0004",
    "src": "latband.npz",
    "key": "clear_b_off3[5]",
@@ -4348,9 +4392,20 @@
    "note": "harvested; also matches latband.npz::clear_ralive5[9]@3, latband.npz::clear_ralive5{mean}@3"
   },
   {
+   "id": "latband-cloud-b-off0-6",
+   "kind": "value",
+   "quote": " ($|\\mathrm{lat}|>60^\\circ$, mean bias $-0.256$ at $f_c=0.55$ in Table~\\ref{tab:lat}, ",
+   "shown": "-0.256",
+   "src": "latband.npz",
+   "key": "cloud_b_off0[6]",
+   "digits": 3,
+   "scale": 1,
+   "note": "harvested"
+  },
+  {
    "id": "latband-cloud-b-off0-mean",
    "kind": "value",
-   "quote": "e to $0.161$ and $0.143$ (cloudy, bias $-0.249$ and $-0.262$) and $0.7190$ and $0.7630",
+   "quote": "nds ($|{\\rm lat}|>60^\\circ$, band bias $-0.249$ to $-0.262$ with $56.5$--$56.7\\%$ dead",
    "shown": "-0.249",
    "src": "latband.npz",
    "key": "cloud_b_off0{mean}",
@@ -4471,7 +4526,7 @@
   {
    "id": "latband-cloud-b-off5-mean",
    "kind": "value",
-   "quote": "and $0.143$ (cloudy, bias $-0.249$ and $-0.262$) and $0.7190$ and $0.7630$ (cloud-free",
+   "quote": "lat}|>60^\\circ$, band bias $-0.249$ to $-0.262$ with $56.5$--$56.7\\%$ dead cells in Ta",
    "shown": "-0.262",
    "src": "latband.npz",
    "key": "cloud_b_off5{mean}",
@@ -4526,7 +4581,7 @@
   {
    "id": "latband-cloud-nrmse1-sd",
    "kind": "value",
-   "quote": "$r=0.0419$--$0.2698$)",
+   "quote": "c$) biases remain small ($-0.0094$ to $+0.0419$) alongside the minor $\\Delta f_c$ offs",
    "shown": "0.0419",
    "src": "latband.npz",
    "key": "cloud_nrmse1{sd}",
@@ -4581,7 +4636,7 @@
   {
    "id": "latband-cloud-r0-4",
    "kind": "value",
-   "quote": "are smoothed under \\texttt{CV4}: bias $+0.1062$ clear, $-0.3145$ to $-0.3287$ cloudy),",
+   "quote": "moothed under \\texttt{CV4}), reaching $+0.1062$ clear and $-0.3145$ to $-0.3287$ cloud",
    "shown": "0.1062",
    "src": "latband.npz",
    "key": "cloud_r0[4]",
@@ -4889,7 +4944,7 @@
   {
    "id": "ledger-duty-se",
    "kind": "value",
-   "quote": "uding the cloud-free baseline bias of $+0.0105\\pm0.0012$ (Table~\\ref{tab:clouds}). TDI",
+   "quote": "$, $\\Delta f_c=0$ identically and the $+0.0105\\pm0.0012$ full-grid bias (vs.\\ $+0.0004",
    "shown": "0.0105",
    "src": "ledger.npz",
    "key": "duty{se}",
@@ -6077,7 +6132,7 @@
   {
    "id": "parts-lamsweep-f0-s6-r-4",
    "kind": "value",
-   "quote": "texttt{point} / $0.00$ & \\texttt{eq} & $0.9788$ & $0.9822$ & $0.9822$ & $0.9905$ \\\\ \\t",
+   "quote": "$0.9788/0.3356$,",
    "shown": "0.9788",
    "src": "parts/lamsweep_f0_s6.npz",
    "key": "r[4]",
@@ -6341,7 +6396,7 @@
   {
    "id": "parts-res-s1-r-cl-11",
    "kind": "value",
-   "quote": "cl}=0.293,0.376,0.438,0.484$",
+   "quote": "$0.293,0.376,0.438,0.484$),",
    "shown": "0.376",
    "src": "parts/res_s1.npz",
    "key": "r_cl[11]",
@@ -6352,7 +6407,7 @@
   {
    "id": "parts-res-s1-r-cl-13",
    "kind": "value",
-   "quote": "cl}=0.293,0.376,0.438,0.484$",
+   "quote": "$0.293,0.376,0.438,0.484$),",
    "shown": "0.293",
    "src": "parts/res_s1.npz",
    "key": "r_cl[13]",
@@ -8288,7 +8343,7 @@
   {
    "id": "validation-sigma-1800--1",
    "kind": "value",
-   "quote": "igma$), capping fidelity at $r=0.5252\\pm0.0232$ at $55.8\\%$ realized cover and $r=0.39",
+   "quote": "oint}), capping fidelity at $r=0.5252\\pm0.0232$ at $55.8\\%$ realized cover and $r=0.39",
    "shown": "0.0232",
    "src": "validation.npz",
    "key": "sigma_1800",

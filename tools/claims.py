@@ -667,11 +667,19 @@ EXTERNAL: dict[str, str] = {
     # companion Paper II spatial cloud covariance archive
     "191.9": "mean slot-SE inflation (%) from spatial cloud covariance "
              "archived in results/paper2/basis_and_priors.json",
-    # 10-seed polar-cap bias decomposition from results/parts/clouds_f{1..4}_s*.npz
+    # 10-seed polar-cap bias decomposition from results/parts/clouds_f{0..4}_s*.npz
     "-0.3145": "10-seed mean |lat|>80 deg polar-cap bias lower bound across cloudy "
                "results/parts/clouds_f{1..4}_s*.npz maps",
     "-0.3287": "10-seed mean |lat|>80 deg polar-cap bias upper bound across cloudy "
                "results/parts/clouds_f{1..4}_s*.npz maps",
+    "0.1175": "10-seed mean |lat|>85 deg (2 unsampled rows, 144 cols) polar-cap bias "
+              "at fc=0 from results/parts/clouds_f0_s*.npz",
+    "-0.3166": "10-seed mean |lat|>85 deg (2 unsampled rows, 144 cols) polar-cap bias "
+               "lower bound across cloudy results/parts/clouds_f{1..4}_s*.npz maps",
+    "-0.3312": "10-seed mean |lat|>85 deg (2 unsampled rows, 144 cols) polar-cap bias "
+               "upper bound across cloudy results/parts/clouds_f{1..4}_s*.npz maps",
+    "87.33": "pre-255-slot-ledger campaign wall-clock duration (d) noted in "
+             "results/legacy_compat.json::reg_parity_fc55_pt_frozen_87p33d",
     # Table 16 bootstrap CI bound for Row A' (20,000 resamples, seed=12345)
     "0.3626": "lower 95% bootstrap CI bound for Table 16 Row A' (White GLS, CV4) "
               "from component_ablation.npz::r_A_white_nodefl_cv4",

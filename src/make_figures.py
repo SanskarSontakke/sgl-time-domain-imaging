@@ -136,7 +136,7 @@ def fig2_validation():
                 color="#0173b2", ms=5, capsize=2,
                 label="measured (discrete forward operator)")
     ax.loglog(d["ns"], d["theory"], "s--", color="0.35", ms=5,
-              label=r"$0.891\,D/(d\sqrt{N})$ (analytic)")
+              label=r"$0.891\,\Delta_{\rm img}/(d\sqrt{N})$ (analytic)")
     ax.set_xlabel(r"linear raster dimension $n$")
     ax.set_ylabel(r"$\mathrm{SNR_R/SNR_C}$")
     ax.set_yscale("log")

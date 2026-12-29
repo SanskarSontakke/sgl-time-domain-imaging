@@ -199,7 +199,7 @@ def make_fig_phase_c3b():
     axes[0].set_xlabel(r"Phase offset $\Delta\phi_0$ (deg)")
     axes[0].set_ylabel(r"Pearson $r$ ($f_c=0.55$)")
     axes[0].set_title(r"(a) Exact $SO(2)$ Prime-Meridian Gauge")
-    axes[0].set_ylim(-0.05, max(0.35, max(phi_circ) * 1.35))
+    axes[0].set_ylim(-0.24, max(0.35, max(phi_circ) * 1.35))
     axes[0].grid(alpha=0.25, lw=0.5)
     axes[0].legend(frameon=False, fontsize=6.6)
 

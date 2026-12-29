@@ -707,7 +707,8 @@ class TestTamperingIsCaught:
         ledger, values, text = base
         c = ledger["claims"][0]
         ref = f"{c['src']}::{c['key']}"
-        values[ref] = float(values[ref]) + 0.037
+        bump = max(0.037, 3.7 * 10.0 ** (-int(c.get("digits", 2))))
+        values[ref] = float(values[ref]) + bump
         errs = CL.check_ledger(ledger, values, text)
         assert any(e.startswith(c["id"]) and "STALE NUMBER" in e for e in errs), \
             f"tampering with {ref} gave: {errs[:3]}"

@@ -71,7 +71,8 @@ characterized spin geometry, TDI recovers a rotating, cloud-free Earth-analog
 with Pearson $r=0.9673\pm0.0003$ ($\mathrm{SSIM}=0.8046$, 10 seeds; $0.9786$ in
 the legacy compatibility reference), demonstrating that rotational aliasing is
 tractable rather than an information ceiling. Under Earth-like clouds, per-sample
-cloud variance exceeds coronal shot noise by $160$--$437\times$ ($12.7$--$20.9\sigma$),
+cloud variance exceeds coronal shot noise by $72$--$215\times$ ($8.5$--$14.7\sigma$
+on primary \texttt{pupil\_cell}; $160$--$437\times$ on legacy \texttt{point}),
 capping fidelity at $r=0.5252\pm0.0232$ at $55.8\%$ realized cover and
 $r=0.3978\pm0.0347$ at $71.0\%$ cover, and dropping to $r=0.2491\pm0.0242$ when
 weather is phase-locked to topography---a failure mode that revisits cannot
@@ -451,21 +452,24 @@ estimator actually sees, i.e.\ the per-sample standard deviation of the
 cloud-only component of the disk-integrated signal averaged over the
 16-node Gauss--Legendre dwell of Section~\ref{sec:quad} (an instantaneous
 single-point probe differs by less than a percent). The resulting
-values are $\sigma_{\rm cl}=0.293,0.376,0.438,0.484$ for $f_c=0.25,0.40,0.55,
-0.70$, against the coronal single-dwell noise $\sigma_{\rm cor}=0.0232$ at
-$t_s=1800$~s. That is a standard-deviation ratio of $\mathbf{12.7}$--
-$\mathbf{20.9}$, or a \emph{variance} ratio of $\mathbf{160}$--
-$\mathbf{437}$.
-Planetary weather dominates the single-sample photometric error budget by more
-than two orders of magnitude in variance. That statement is scoped to the two
+values on the primary \texttt{pupil\_cell} spine are
+$\sigma_{\rm cl}=0.197,0.260,0.306,0.339$ for $f_c=0.25,0.40,0.55,
+0.70$ (legacy \texttt{point} compatibility: $0.293,0.376,0.438,0.484$),
+against the coronal single-dwell noise $\sigma_{\rm cor}=0.0232$ at
+$t_s=1800$~s. That is a standard-deviation ratio of $\mathbf{8.5}$--
+$\mathbf{14.7}$, or a \emph{variance} ratio of $\mathbf{72.0}$--
+$\mathbf{214.7}$ ($160$--$437$ on legacy \texttt{point}).
+Planetary weather dominates the single-sample photometric error budget by
+roughly two orders of magnitude in variance. That statement is scoped to the two
 amplitudes entering one sample at one dwell length. Because the coronal
 background dominates the variance, $\sigma_{\rm cor}$ scales as $t_s^{-1/2}$
 while $\sigma_{\rm cl}$ is a property of the scene that a longer dwell only
 smooths, so the margin narrows as dwells shorten: re-evaluated at every dwell
 the two cadence arms run (archive {\tt audit.json},
-{\tt clouds/cloud\_over\_shot\_by\_dwell}), the variance ratio spans
-$38.3$--$1832$, from the $429.6$~s dwell at $f_c=0.25$ to the $7548.8$~s dwell
-at $f_c=0.70$, and its floor over the whole sweep is $38.3$. It is not a
+{\tt clouds/cloud\_over\_shot\_by\_dwell}), the primary \texttt{pupil\_cell}
+variance ratio spans $17.2$--$900.3$, from the $429.6$~s dwell at $f_c=0.25$ to
+the $7548.8$~s dwell at $f_c=0.70$, and its floor over the whole sweep is
+$17.2$ ($38.3$--$1832$ on legacy \texttt{point}). It is not a
 decomposition of the post-fit reconstruction error, which
 Section~\ref{sec:results} measures directly.
 
@@ -507,7 +511,7 @@ The error $\varepsilon_k$ contains coronal shot noise and cloud fluctuations.
 \hat{\mathbf{s}}=\frac{\hat{\mathbf{m}}-f_cA_{\rm cl}\,\mathbf{1}}{1-f_c}\,.
 \label{eq:debias}
 \end{equation}
-Crucially, this debiasing is evaluated using the \emph{specified} nominal cover parameter $f_c$ (e.g., $0.55$ or $0.70$) and nominal cloud albedo $A_{\rm cl}=0.65$. Because thresholded Gaussian random fields produce slightly offset \emph{realized} mean covers ($0.558$ and $0.710$), an operational cover mismatch of $\Delta f_c \approx 0.008$--$0.010$ is naturally present. This minor mis-registration induces small residual albedo biases in the retrieved maps (on the order of $10^{-3}$ to $10^{-2}$), including the cloud-free baseline bias of $+0.0105\pm0.0012$ (Table~\ref{tab:clouds}).
+Crucially, this debiasing is evaluated using the \emph{specified} nominal cover parameter $f_c$ (e.g., $0.55$ or $0.70$) and nominal cloud albedo $A_{\rm cl}=0.65$. Because thresholded Gaussian random fields produce slightly offset \emph{realized} mean covers ($0.558$ and $0.710$), a minor operational cover mismatch of $\Delta f_c \approx 0.008$--$0.010$ is present in cloudy campaigns. However, our latitude decomposition shows that $\Delta f_c$ is \emph{not} the driver of the full-grid biases in Table~\ref{tab:clouds}: at $f_c=0$, $\Delta f_c=0$ identically and the $+0.0105\pm0.0012$ full-grid bias (vs.\ $+0.0004$ on $|{\rm lat}|\le60^\circ$) arises from \texttt{CV4} smoothing across the polar ice caps; at cloudy covers ($f_c=0.25$--$0.70$), the full-grid biases ($-0.092$ to $-0.055$) are likewise dominated by \texttt{CV4} smoothing across the weakly sampled polar bands ($|{\rm lat}|>60^\circ$, band bias $-0.249$ to $-0.262$ with $56.5$--$56.7\%$ dead cells in Table~\ref{tab:lat}), whereas mid-latitude ($|{\rm lat}|\le60^\circ$) biases remain small ($-0.0094$ to $+0.0419$) alongside the minor $\Delta f_c$ offset.
 
 TDI solves the regularized generalized least-squares problem:
 \begin{equation}
@@ -560,7 +564,7 @@ position) are correlated by the OU cloud field,
 \label{eq:cp}
 \end{equation}
 while different pixels are treated as conditionally independent given the
-apparent map (the physical spatial correlation length of clouds, $\sim12^\circ\approx1334$~km, is absorbed into an effective variance $\sigma_{\rm cl}^2$ rather than modeled across spacecraft tracks; Section~\ref{sec:discussion} delivers the detailed analysis of what this approximation costs). Because planetary rotation moves longitudes beneath a fixed image-plane pixel between passes (and slot-mean profiling removes the disk-wide mean), Eq.~\ref{eq:cp} is a conservative fixed-pixel temporal working kernel relative to the rotation-and-advection-decorrelated image-plane look count $N_{\rm eff,pf}$ of Section~\ref{sec:cadctl}, consistent with the negligible OU whitening gain seen under matched regularization in Section~\ref{sec:ablation} and Table~\ref{tab:wx}.
+apparent map (the physical spatial correlation length of clouds, $\sim12^\circ\approx1334$~km, is absorbed into an effective variance $\sigma_{\rm cl}^2$ rather than modeled across spacecraft tracks; Section~\ref{sec:discussion} delivers the detailed analysis of what this approximation costs). Because planetary rotation moves longitudes beneath a fixed image-plane pixel between passes (and slot-mean profiling removes the disk-wide mean), Eq.~\ref{eq:cp} is a conservative fixed-pixel temporal working kernel relative to the rotation-and-advection-decorrelated image-plane look count $N_{\rm eff,pf}$ of Section~\ref{sec:cadctl}, consistent with the small OU whitening gain ($+0.015$ under matched \texttt{CV4} in Section~\ref{sec:ablation}, and near-zero/slightly negative at fixed $\lambda$ in Table~\ref{tab:ablation} and Table~\ref{tab:wx}).
 Four weighting/projection combinations are ablated in
 Section~\ref{sec:ablation}: (White) diagonal
 $\mathsf{C}=\mathrm{diag}(\sigma_k^2+\sigma_{\rm cl}^2)$, the assumption that
@@ -1260,7 +1264,7 @@ $N_{\rm eff}=11.64$ analytically). Four controls isolate the mechanism:
 \begin{enumerate}
   \item \emph{Weather sampling dominates over conditioning.} Cloud-free $r$: $0.934\pm0.001$, $0.960\pm0.001$, $0.967\pm0.0003$, $0.970\pm0.0005$, and $0.969\pm0.0006$ for $M_p=4,8,16,32,64$ in arm A: cloud-free recovery is already above $0.93$ at $M_p=4$ and gains only $+0.035$ over $4\to64$ (vs.\ $+0.155$ cloudy). Per-pass independent weather rises monotonically from $0.349$ ($M_p=4$) through $0.373,0.532,0.535$ to $0.621$ ($M_p=64$): revisits help by drawing fresh weather samples regardless of temporal structure.
   \item \emph{The $M_p=8$ kink is structural rotational-phase aliasing.} Re-optimizing pass placement (\texttt{ext\_scheduling.json}) raises $N_{\rm eff}$ by $<0.50\%$ ($7.1125\to7.1273$ at $M_p=8$). Uniform time spacing maps to phase increments of $168^\circ$ ($M_p=4,16,64$: $15$-point grid) versus $288^\circ$ ($M_p=8,32$: $5$-point grid), giving $4,5,15,5,15$ distinct phases.
-  \item \emph{Arms A and B agree at $M_p=4,8,32,64$; phase near-aliasing and decade-grid switching at $M_p=16$.} Paired arm differences for TDI+CV4 at $M_p=4,8,32,64$ are within noise ($p_t=0.37,0.81,0.83,0.50$). At $M_p=16$, Arm~A ($0.540\pm0.022$) exceeds Arm~B ($0.429\pm0.039$) by $+0.111\pm0.040$ ($t=2.76$, $p_t=0.040$, 5/6 seeds) due to two compounding effects: Arm~B's $90.00/16=5.625$~d pass spacing gives a $225.0^\circ$ daily phase step (near-aliasing onto 8 distinct phase pairs separated by $0.10^\circ$, versus Arm~A's 15 distinct phases at $168.0^\circ$), and on the coarse 9-point decade grid Arm~B's slightly longer dwell shifts all 6 seeds to $\lambda=10^5$ whereas Arm~A selects $10^4$ on 4/6 seeds (under matched white GLS+CV4, Arm~A and Arm~B agree at $0.447$ vs.\ $0.439$, $p_t=0.40$). Across every cadence, \texttt{pupil\_cell} + \texttt{CV4} outperforms fair B3+CV4 ($0.255$--$0.472$), frozen-$\lambda$ white-noise GLS ($0.012$--$0.207$), and phase-binned coadds ($-0.141$ to $+0.157$).
+  \item \emph{Arms A and B agree at $M_p=4,8,32,64$; phase near-aliasing and decade-grid switching at $M_p=16$.} Paired arm differences for TDI+CV4 at $M_p=4,8,32,64$ are within noise ($p_t=0.37,0.81,0.83,0.50$). At $M_p=16$, Arm~A ($0.540\pm0.022$) exceeds Arm~B ($0.429\pm0.039$) by $+0.111\pm0.040$ ($t=2.76$, $p_t=0.040$, 5/6 seeds) due to two compounding effects: Arm~B's $90.00/16=5.625$~d pass spacing gives a $225.0^\circ$ daily phase step (near-aliasing onto 8 distinct phase pairs separated by $0.10^\circ$, versus Arm~A's 15 distinct phases at $168.0^\circ$), and on the coarse 9-point decade grid Arm~B's slightly longer dwell shifts all 6 seeds to $\lambda=10^5$ whereas Arm~A selects $10^4$ on 4/6 seeds (under matched white GLS+CV4, Arm~A and Arm~B agree at $0.447$ vs.\ $0.439$, $p_t=0.40$). TDI+CV4 outperforms fair B3+CV4 ($0.255$--$0.472$) at $9$ of $10$ cadence points (every Arm~A cadence and Arm~B $M_p=4,8,32,64$), while Arm~B $M_p=16$ is statistically tied ($0.429\pm0.039$ vs.\ $0.439\pm0.038$), and outperforms frozen-$\lambda$ white-noise GLS ($0.012$--$0.207$) and phase-binned coadds ($-0.141$ to $+0.157$) everywhere.
   \item \emph{Phase-binning artifacts and overheads.} B2 goes negative ($-0.141$ at arm-B $M_p=8$) because sparse bins contain $256$--$3584$ empty pixels filled with the raster mean. Overhead $T_{\rm oh}=45$~s lowers duty cycle $\eta$ across both arms from $0.994$ to $0.909$ (Arm~A) and $0.905$ (Arm~B, $M_p=64$, $t_s=429.6$~s).
 \end{enumerate}
 
@@ -1612,7 +1616,7 @@ Evaluating degree-resolved correlation $r(\ell)$ on a smoothly apodized $|\varth
 
 \begin{table}[t]
 \centering
-\caption{Strict regularization-parity factorial ($N_{\rm sub}=16$, unified 9-point decade grid $\lambda\in[10^{-3},10^5]$, $n=10$ seeds; \texttt{ext\_reg\_parity.json}). All selectors share identical data, operator, and profiled RSS. Unconstrained linear GLS is retained as the primary benchmark; box bounds ($[0,1]$) are evaluated in Paper~II.}
+\caption{Strict regularization-parity factorial ($N_{\rm sub}=16$, unified 9-point decade grid $\lambda\in[10^{-3},10^5]$, $n=10$ seeds; \texttt{ext\_reg\_parity.json}). All selectors share identical data, operator, and profiled RSS on the canonical 255-slot ($87.47$~d) ledger (explaining the slight offset between the \texttt{point} frozen-$3\times10^{-3}$ rows here, $0.9788/0.3356$, and the pre-255-slot $87.33$~d values in \texttt{legacy\_compat.json}, $0.9786/0.3422$). Unconstrained linear GLS is retained as the primary benchmark; box bounds ($[0,1]$) are evaluated in Paper~II.}
 \label{tab:regparity}
 \footnotesize
 \setlength{\tabcolsep}{2.4pt}
@@ -1756,7 +1760,7 @@ $650$~AU Einstein-ring impact parameter $b=1.0893\,R_\odot$
 $|\mathrm{d}N/\mathrm{d}b|=1.305\times10^{15}$~m$^{-3}$); it is a proxy for the
 mean deflection, not for coronal turbulence. At $1\,\mu$m the deflection is
 $1.21\times10^{-7}$~arcsec ($1.208\times10^{-7}$~arcsec), the radial image-scale
-shift $\Delta_{\rm img}(\alpha_{\rm pl}/\theta_E)$ from the spherically symmetric
+shift $D_{\rm img}(\alpha_{\rm pl}/\theta_E)$ from the spherically symmetric
 quiet-Sun plasma focal shift is $1.01\times10^{-4}$~m (not a monochromatic
 blur) --- reaching the single-dwell photon floor at
 $69.4\,\mu$m --- and the implied Strehl ratio is $1.0$. Expressed as a
@@ -1863,7 +1867,7 @@ Several simplifications bound this study.
 
 (iii) \emph{Cloud physics and phase locking.} Clouds are modeled as 2D single-layer screens without 3D scattering or ocean glint. On the \texttt{point} + $3\times10^{-3}$ weather-mechanism diagnostic (\texttt{ext\_cloud\_physics.json}), OU reference gives $r=0.3491\pm0.0157$ at $55.9\%$ cover, Markov $0.1940$ ($36.8\%$), Hawkes $0.0551$ ($63.8\%$), topographic coupling $0.0982$ ($56.3\%$), and strong anchoring $0.1225$ ($55.3\%$). At matched $\sim56$--$57\%$ cover, \texttt{topo\_matched} ($r=0.0965$ at $57.1\%$) and \texttt{anchor\_strong\_matched} ($r=0.1180$ at $57.3\%$) reproduce the surface-coupled collapse (\texttt{collapse\_reproduced = true}).
 
-(iv) \emph{Spatial cloud covariance and debiasing.} Treating simultaneous 16-spacecraft pixels as conditionally independent neglects the $12^\circ$ ($\approx1334$~km) cloud correlation length; direct evaluation across active on-disk slots reveals a mean slot-SE inflation of $191.9\%$ (reducing $N_{\rm eff}^{\rm track}$ from $16$ to $1.57$; companion Paper~II). Post-debiasing full-grid albedo bias ($+0.0105$ cloud-free; $-0.0917$ to $-0.0545$ cloudy) is dominated by the $144$ unsampled polar columns ($|\mathrm{lat}|>80^\circ$, where bright polar ice caps are smoothed under \texttt{CV4}: bias $+0.1062$ clear, $-0.3145$ to $-0.3287$ cloudy), whereas mid-latitude ($|\mathrm{lat}|\le60^\circ$) bias is $+0.0004$ cloud-free and $-0.0094$ to $+0.0419$ cloudy alongside small $\Delta f_c$ offsets.
+(iv) \emph{Spatial cloud covariance and debiasing.} Treating simultaneous 16-spacecraft pixels as conditionally independent neglects the $12^\circ$ ($\approx1334$~km) cloud correlation length; direct evaluation across active on-disk slots reveals a mean slot-SE inflation of $191.9\%$ (reducing $N_{\rm eff}^{\rm track}$ from $16$ to $1.57$; companion Paper~II). Post-debiasing full-grid albedo bias ($+0.0105$ cloud-free; $-0.0917$ to $-0.0545$ cloudy) is driven across the entire $12$-row polar-cap bands ($|\mathrm{lat}|>60^\circ$, mean bias $-0.256$ at $f_c=0.55$ in Table~\ref{tab:lat}, where bright polar ice caps are smoothed under \texttt{CV4}), reaching $+0.1062$ clear and $-0.3145$ to $-0.3287$ cloudy over the $4$ outermost rows ($|\mathrm{lat}|>80^\circ$, $288$ columns; the $2$ unsampled rows $|\mathrm{lat}|>85^\circ$, $144$ columns, give $+0.1175$ clear and $-0.3166$ to $-0.3312$ cloudy), whereas mid-latitude ($|\mathrm{lat}|\le60^\circ$) bias is $+0.0004$ cloud-free and $-0.0094$ to $+0.0419$ cloudy alongside small $\Delta f_c$ offsets.
 
 (v) \emph{Pointing, grid, and external validity.} Navigation is assumed known; replacing the SGL kernel with a pitch-matched Airy PSF on the same truth, the same photons and one paired seed gives paired SSIM $0.0922$ (SGL) vs.\ $0.0642$ (Airy) and drops $r$ from $0.3314$ to $0.1985$ (ratio $0.599$). Across five independent geographies on the legacy \texttt{point} baseline (\texttt{ext\_truth\_ensemble.json}), cloud-free profiled TDI gives $0.9789\pm0.0008$ and cloudy fiducial gives $0.3173\pm0.0068$; under \texttt{pupil\_cell} (\texttt{ext\_reg\_parity.json}), single-geography \texttt{CV4} $Y_{\ell m}$ sits $\Delta r=-0.0281$ below \texttt{eq} ($0.4970$ vs.\ $0.5252$), while across 5 independent geographies $Y_{\ell m}$ beats \texttt{eq} by $+0.0428$ under \texttt{GCV} and \texttt{eq} beats $Y_{\ell m}$ by $+0.0448$ on average under \texttt{CV4} (4 of 5 continents; seed 32 is $+0.0007$). The $36\times72$ grid supports $\ell\lesssim18$ (orthonormality error $0.018$ at $\ell=20$) and leaves $144$ polar columns unsampled. Ten paired seeds set a sign-test floor of $1.95\times10^{-3}$ (40-member cloud null: $p\ge0.024$).
 
@@ -1878,7 +1882,7 @@ Several simplifications bound this study.
 
 2. Our optical-kernel study (\texttt{ext\_optical\_kernel\_study.json}) shows the legacy $0.98\to0.63$ finite-cell drop was $\sim96\%$ frozen-$\lambda$ under-regularization: under adaptive GCV/CV4 on the unified 9-point grid, \texttt{pupil\_cell} recovers $r=0.9673$ cloud-free.
 
-3. Clouds dominate the scalar error budget ($160$--$437\times$ coronal shot noise), capping \texttt{pupil\_cell} + \texttt{CV4} scalar TDI at $r=0.5252\pm0.0232$ ($f_c=0.55$), $0.3978\pm0.0347$ ($71\%$ cover), and $0.2491\pm0.0242$ under surface--cloud phase locking.
+3. Clouds dominate the scalar error budget ($72$--$215\times$ coronal shot-noise variance, $8.5$--$14.7\sigma$ on primary \texttt{pupil\_cell}; $160$--$437\times$ on legacy \texttt{point}), capping \texttt{pupil\_cell} + \texttt{CV4} scalar TDI at $r=0.5252\pm0.0232$ ($f_c=0.55$), $0.3978\pm0.0347$ ($71\%$ cover), and $0.2491\pm0.0242$ under surface--cloud phase locking.
 
 4. Pass-blocked CV4 over the unified 9-point decade grid $\lambda\in[10^{-3},10^{5}]$ (\texttt{ext\_reg\_parity.json}) rescues correlated cloudy imaging on \emph{both} kernels (\texttt{pupil\_cell}: $0.5252$ \texttt{eq} / $0.4970$ $Y_{\ell m}$ vs.\ \texttt{point}: $0.5133$ at $f_c=0.55$, matching Table~\ref{tab:clouds} identically), while i.i.d.\ GCV fails.
 
@@ -2107,8 +2111,8 @@ Invocation & Stages & What it establishes \\
 \end{table*}
 
 Three automated gates verify the tree on every push (\texttt{.github/workflows/verify.yml}).
-The pytest suite (636 test functions, 886 collected
-checks, 864 of them in the default fast tier), numeric provenance
+The pytest suite (639 test functions, 889 collected
+checks, 867 of them in the default fast tier), numeric provenance
 (\texttt{tools/derive\_stats.py}, \texttt{tools/claims.py}, \texttt{tools/doc\_numbers.py},
 and \texttt{tools/manuscript\_outline.py}), and a scratch-tree \texttt{latexmk}
 rebuild compared by page count and flattened text (\texttt{tools/check\_pdf\_build.sh}).

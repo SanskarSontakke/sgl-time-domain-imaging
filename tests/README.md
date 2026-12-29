@@ -31,9 +31,9 @@ Comprehensive pytest test suite covering the simulation pipeline, physics consta
 | `test_references.py` | Reference integrity against a curated table of the sources themselves: every entry stays findable (verified venue, first author matching the natbib label, a title where an arXiv-only entry has no venue), every ``quoted'' phrase is the source's own wording and cited within the same passage, and unsupported citation claims stay absent | 40 |
 | `test_reproduce_entrypoint.py` | `reproduce_all.py` CLI surface: stage registry (8 fast / 70 full), subcommand <-> module mapping, scratch isolation, baseline freeze/check, `--figures`/`--ext` plumbing, and the slow tier's read-only guard -- its cold-rebuild classification driven through the fixture itself, so a guard that cannot fire cannot be trusted | 54 |
 | `test_paper2.py` | Verification suite for companion Paper II (`results/paper2/*.{json,npz}`, `paper2/figures/*.pdf`, and `paper2/main.pdf` integrity) | 6 |
-| `test_audit_regressions.py` | Referee-audit regression checks: Table 7 vs. cadence archive column consistency, non-empty Table 6 `NRMSE` and Table 9 `SSIM`/`contrast`, absence of literal `\texttt` in figure scripts/PDFs, and linear $D_{\rm img}$ radial-drift formula | 4 |
+| `test_audit_regressions.py` | Referee-audit regression checks: Table 7 vs. cadence archive column consistency, non-empty Table 6 `NRMSE` and Table 9 `SSIM`/`contrast`, absence of literal `\texttt` in figure scripts/PDFs, linear $D_{\rm img}$ radial-drift formula, Sec. 3.4/4.1 `pupil_cell` $\sigma_{\rm cl}$ parity, polar row counts, $D_{\rm img}$ in Sec. 5.18, and Table 13 vs. `legacy_compat` offset | 7 |
 
-**Total: 636 test functions, 886 collected checks** (864 in the default fast
+**Total: 639 test functions, 889 collected checks** (867 in the default fast
 tier, 22 marked `slow`).
 
 ## Running the Tests
@@ -44,7 +44,7 @@ tier, 22 marked `slow`).
 python3 -m pytest tests -q
 ```
 
-### Exclude slow tests (default CI tier; 864 of 886 checks)
+### Exclude slow tests (default CI tier; 867 of 889 checks)
 ```bash
 python3 -m pytest tests -q -m "not slow"
 ```
@@ -66,7 +66,7 @@ python3 -m pytest tests/test_constants.py -v
 
 ## Test Tiers
 
-**Fast (default)**: 864 checks. No simulation is re-run; every value is read
+**Fast (default)**: 867 checks. No simulation is re-run; every value is read
   from a shipped archive, `results/audit.json`, or the manuscript source, or --
   in `test_operator_identities.py` -- recomputed from `sglsim` directly, which is
   the only way to notice an operator that disagrees with the text describing it.
@@ -100,7 +100,7 @@ Tests read from (but never write to):
 Measured on the four-core / 7 GB reference workstation with the memoised forward
 operators present under `results/cache/`:
 
-- **Fast tier** (`-m "not slow"`, 864 checks): ~5 s
+- **Fast tier** (`-m "not slow"`, 867 checks): ~5 s
 - **Slow tier** (`-m slow`, 22 checks): ~120 s
 - **Both tiers**: ~3 min
 
