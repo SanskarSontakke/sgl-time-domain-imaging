@@ -1616,7 +1616,7 @@ Evaluating degree-resolved correlation $r(\ell)$ on a smoothly apodized $|\varth
 
 \begin{table}[t]
 \centering
-\caption{Strict regularization-parity factorial ($N_{\rm sub}=16$, unified 9-point decade grid $\lambda\in[10^{-3},10^5]$, $n=10$ seeds; \texttt{ext\_reg\_parity.json}). All selectors share identical data, operator, and profiled RSS on the canonical 255-slot ($87.47$~d) ledger (explaining the slight offset between the \texttt{point} frozen-$3\times10^{-3}$ rows here, $0.9788/0.3356$, and the pre-255-slot $87.33$~d values in \texttt{legacy\_compat.json}, $0.9786/0.3422$). Unconstrained linear GLS is retained as the primary benchmark; box bounds ($[0,1]$) are evaluated in Paper~II.}
+\caption{Strict regularization-parity factorial ($N_{\rm sub}=16$, unified 9-point decade grid $\lambda\in[10^{-3},10^5]$, $n=10$ seeds; \texttt{ext\_reg\_parity.json}). All selectors share identical data, operator, and profiled RSS on the canonical 256-slot ($4{,}095$-slew, $87.47$~d) ledger (explaining the slight offset between the \texttt{point} frozen-$3\times10^{-3}$ rows here, $0.9788/0.3356$, and the legacy $87.33$~d values in \texttt{legacy\_compat.json}, $0.9786/0.3422$). Unconstrained linear GLS is retained as the primary benchmark; box bounds ($[0,1]$) are evaluated in Paper~II.}
 \label{tab:regparity}
 \footnotesize
 \setlength{\tabcolsep}{2.4pt}
@@ -2124,10 +2124,13 @@ The compiled manuscript spans 22 pages with no overfull boxes and no undefined r
 Companion Paper~II is gated independently by \texttt{tools/verify\_paper2.py}.
 
 
+\vspace{-6pt}
 \begin{thebibliography}{}
-\setlength{\itemsep}{-0.5pt}
+\setlength{\topsep}{0pt}
+\setlength{\itemsep}{-0.2pt}
+\setlength{\parsep}{0pt}
 \setlength{\parskip}{0pt}
-\footnotesize
+\fontsize{6.4}{7.2}\selectfont
 
 \bibitem[Anglada-Escud\'e et al.(2016)]{anglada16}
 Anglada-Escud\'e, G., Amado, P.~J., Barnes, J., et al.\ 2016, Nature, 536, 437

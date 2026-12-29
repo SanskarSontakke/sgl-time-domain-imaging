@@ -119,7 +119,7 @@ jobs:
       - name: Numeric provenance ledger
         run: |
           python3 tools/claims.py --check --min-claims 620 --max-untraceable 0 \
-            --max-short-unvouched 740
+            --max-short-unvouched 739
           python3 tools/claims.py --coverage --json > "${RUNNER_TEMP}/coverage.json"
 
       - name: Report the provenance coverage
