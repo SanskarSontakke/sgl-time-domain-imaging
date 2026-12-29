@@ -40,8 +40,8 @@ import expcommon as E
 from ext import extcommon as X
 
 
-LAM_GRID = np.logspace(-3, 5, 13)
-ELL_BANDS = [(1, 3), (4, 6), (7, 10), (11, 15), (16, 20)]
+LAM_GRID = E.LAM_GRID_CV4
+ELL_BANDS = [(1, 3), (4, 6), (7, 10), (11, 14), (15, 18)]
 
 
 def _batch_profiled_subset_passes(F, camp, dats, sigma_cl, tau_days, pass_ids,
@@ -80,29 +80,44 @@ def _batch_profiled_subset_passes(F, camp, dats, sigma_cl, tau_days, pass_ids,
             np.asarray(F[rows]).reshape(mp_sub, cj, nsc, ns).transpose(1, 2, 0, 3),
             dtype=np.float64)
         if white or sigma_cl == 0.0:
-            Ci = np.zeros((cj, nsc, mp_sub, mp_sub), dtype=np.float64)
-            Ci[:, :, di, di] = 1.0 / (sgT ** 2 + (sigma_cl ** 2 if white else 0.0))
+            w_diag = 1.0 / (sgT ** 2 + (sigma_cl ** 2 if white else 0.0))
+            Cf = Fq * w_diag[..., None]
+            Fq2 = Fq.reshape(cj * nsc * mp_sub, ns)
+            if need_A:
+                A0 += Fq2.T @ Cf.reshape(cj * nsc * mp_sub, ns)
+            y_blk = ys[:, idx_all[:, j0:j1]].transpose(0, 2, 3, 1)
+            Cy = y_blk * w_diag[None, ...]
+            b0 += Cy.reshape(m, cj * nsc * mp_sub) @ Fq2
+            y2_0 += np.sum(y_blk * Cy, axis=(1, 2, 3))
+            del Fq, Fq2
+            if not deflate:
+                del Cf, Cy
+                continue
+            Hj = np.zeros((cj, mp_sub, mp_sub), dtype=np.float64)
+            Hj[:, di, di] = w_diag.sum(axis=1)
         else:
             corr = np.exp(-np.abs(dt_all[:, :, j0:j1]) / tau).transpose(2, 0, 1)
             var = np.broadcast_to(sigma_cl ** 2 * corr[:, None],
                                   (cj, nsc, mp_sub, mp_sub)).copy()
             var[:, :, di, di] += sgT ** 2
             Ci = np.linalg.inv(var)
-        Cf = np.matmul(Ci, Fq)
-        Fq2 = Fq.reshape(cj * nsc * mp_sub, ns)
-        if need_A:
-            A0 += Fq2.T @ Cf.reshape(cj * nsc * mp_sub, ns)
-        y_blk = ys[:, idx_all[:, j0:j1]].transpose(0, 2, 3, 1)
-        Cy = np.einsum("cnab,mcnb->mcna", Ci, y_blk)
-        b0 += Cy.reshape(m, cj * nsc * mp_sub) @ Fq2
-        y2_0 += np.sum(y_blk * Cy, axis=(1, 2, 3))
-        del Fq, Fq2
-        if not deflate:
-            continue
-        Hj = Ci.sum(axis=1)
+            Cf = np.matmul(Ci, Fq)
+            Fq2 = Fq.reshape(cj * nsc * mp_sub, ns)
+            if need_A:
+                A0 += Fq2.T @ Cf.reshape(cj * nsc * mp_sub, ns)
+            y_blk = ys[:, idx_all[:, j0:j1]].transpose(0, 2, 3, 1)
+            Cy = np.einsum("cnab,mcnb->mcna", Ci, y_blk)
+            b0 += Cy.reshape(m, cj * nsc * mp_sub) @ Fq2
+            y2_0 += np.sum(y_blk * Cy, axis=(1, 2, 3))
+            del Fq, Fq2
+            if not deflate:
+                del Ci, Cf, Cy
+                continue
+            Hj = Ci.sum(axis=1)
+            del Ci
         Gj = Cf.sum(axis=1)
         gj = Cy.sum(axis=2)
-        del Ci, Cf, Cy
+        del Cf, Cy
         Sj = np.linalg.inv(Hj)
         Gj2 = Gj.reshape(cj * mp_sub, ns)
         Sg = np.einsum("cab,mcb->mca", Sj, gj)
@@ -191,9 +206,13 @@ def _metrics_full(s_hat, truth_c, Y, ells, w_area, lat_max_deg=60.0):
     ref_sd = float(ref.std())
     est_sd = float(est.std())
     contrast_ratio = float(est_sd / max(ref_sd, 1e-12))
-    # Band-resolved spherical-harmonic correlation r(ell)
-    c_est = Y.T @ (w_area * s_hat.ravel())
-    c_ref = Y.T @ (w_area * truth_c.ravel())
+    # Band-resolved spherical-harmonic correlation r(ell) with smooth cos^2
+    # mid-latitude apodization vanishing at |lat|=60 deg so the sharp polar
+    # ice-cap step (m=0) and unsampled polar rows do not induce Gibbs ringing.
+    tap = np.cos(np.clip(np.abs(lat) / lat_max_deg, 0.0, 1.0) * (np.pi / 2.0)) ** 2
+    w_tap = w_area * np.repeat(tap, nlon)
+    c_est = Y.T @ (w_tap * s_hat.ravel())
+    c_ref = Y.T @ (w_tap * truth_c.ravel())
     band_r = {}
     for l0, l1 in ELL_BANDS:
         m = (ells >= l0) & (ells <= l1)
@@ -491,7 +510,7 @@ def main():
             continue
         white = (fc == 0.0)
         sc = 0.0 if white else E.get_sigcl(fc, camp, sgl_pc, truthF_fid)
-        dats = _sim_batch_one_kernel(camp, sgl_pc, truthF_fid, fc, seeds, nsub=E.NSUB)
+        dats = [E.get_dat(camp, sgl_pc, truthF_fid, sd, fc, nsub=E.NSUB) for sd in seeds]
         per_seed = _run_block_batched(
             F_pc, camp, dats, sc, white, folds, all_p, n_obs, n_eff_defl,
             bases, truth_c_fid, Y, ells, w_area)
@@ -517,7 +536,7 @@ def main():
             continue
         white = (fc == 0.0)
         sc = 0.0 if white else E.get_sigcl(fc, camp, sgl_pt, truthF_fid)
-        dats = _sim_batch_one_kernel(camp, sgl_pt, truthF_fid, fc, seeds, nsub=E.NSUB)
+        dats = [E.get_dat(camp, sgl_pt, truthF_fid, sd, fc, nsub=E.NSUB) for sd in seeds]
         per_seed = _run_block_batched(
             F_pt, camp, dats, sc, white, folds, all_p, n_obs, n_eff_defl,
             bases, truth_c_fid, Y, ells, w_area)

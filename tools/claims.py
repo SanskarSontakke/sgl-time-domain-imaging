@@ -563,10 +563,10 @@ RELATIONS: list[dict] = [
      "expr": "cloudy - stat",
      "vars": {"cloudy": "derived_stats.json::seedtable.tdi_fiducial.mean",
               "stat": "audit.json::static_reference.r.stat.mean"},
-     "shown": "0.1178", "digits": 4,
-     "quote": "sits $+0.1178$ \\emph{above}",
-     "statement": "pupil_cell + CV4 cloudy correlation minus legacy frozen control",
-     "note": "replaces false claim that cloudy falls below the frozen control"},
+     "shown": "-0.0129", "digits": 4,
+     "quote": "\\Delta r = -0.0129\\pm0.0416",
+     "statement": "pupil_cell + CV4 cloudy correlation minus matched frozen control",
+     "note": "migrated static_reference onto unified pupil_cell + CV4 spine"},
     {"id": "rel-five-geo-cv4-ylm-minus-eq", "kind": "relation",
      "expr": "((y7 - e7) + (y31 - e31) + (y32 - e32) + (y33 - e33) + (y34 - e34)) / 5",
      "vars": {
@@ -581,8 +581,8 @@ RELATIONS: list[dict] = [
          "y34": "ext_reg_parity.json::geo_sweep_fc55.geo_34.ylm_p2.cv4_profiled.r_mean",
          "e34": "ext_reg_parity.json::geo_sweep_fc55.geo_34.equirect_graph.cv4_profiled.r_mean",
      },
-     "shown": "-0.0408", "digits": 4,
-     "quote": "mean $Y_{\\ell m}-\\mathrm{eq}=-0.0408$",
+     "shown": "-0.0448", "digits": 4,
+     "quote": "mean $Y_{\\ell m}-\\mathrm{eq}=-0.0448$",
      "statement": "five-geography mean CV4 difference (Y_lm minus equirectangular)",
      "note": "computed over all five geographies in ext_reg_parity.json"},
     {"id": "rel-geom-phase15-ssim-mean", "kind": "relation",
@@ -592,6 +592,48 @@ RELATIONS: list[dict] = [
      "quote": "$0.1820$ & $0.436$",
      "statement": "10-seed mean SSIM for 15-degree initial phase error (Table 9)",
      "note": "mean across parts/robgeom_phase15_s0..9.npz"},
+    {"id": "rel-ok-pc-minus-pt-r3-gcv", "kind": "relation",
+     "expr": "pc - pt",
+     "vars": {"pc": "ext_optical_kernel_study.json::rung3_rotating_cloudfree.pupil_cell.r_gcv_mean",
+              "pt": "ext_optical_kernel_study.json::rung3_rotating_cloudfree.point.r_gcv_mean"},
+     "shown": "-0.0149", "digits": 4,
+     "quote": "\\Delta r=-0.0149",
+     "statement": "pupil_cell minus point cloud-free GCV correlation (Rung 3)",
+     "note": "exact difference from ext_optical_kernel_study.json"},
+    {"id": "rel-period-drift-1e4-cycles", "kind": "relation",
+     "expr": "wall * 1e-4",
+     "vars": {"wall": "cadence_photons.npz::wall[2]"},
+     "shown": "0.00875", "digits": 5,
+     "quote": "$0.00875$ cycles",
+     "statement": "accumulated phase drift in cycles at dP/P = 1e-4 over 87.47 d",
+     "note": "wall_days * 1e-4 (since P_rot = 1 d)"},
+    {"id": "rel-armb-mp16-spacing-days", "kind": "relation",
+     "expr": "90.0 / 16.0",
+     "vars": {},
+     "shown": "5.625", "digits": 3,
+     "quote": "$90.00/16=5.625$~d",
+     "statement": "nominal Arm B Mp=16 pass spacing in days",
+     "note": "exact wall-clock ratio 90.00/16"},
+] + [
+    {"id": f"rel-t16-ffix-s{idx}", "kind": "relation",
+     "expr": "f - ffix",
+     "vars": {"f": f"component_ablation.npz::r_F_full_tdi[{idx}]",
+              "ffix": f"component_ablation.npz::r_F_fix[{idx}]"},
+     "shown": shown, "digits": 4,
+     "quote": f"$+{shown}$",
+     "statement": f"Table 16 isolated CV4 gain (F - F_fix) seed {idx}",
+     "note": "per-seed paired difference from component_ablation.npz"}
+    for idx, shown in ((0, "0.4054"), (4, "0.3561"), (6, "0.3303"), (9, "0.4602"))
+] + [
+    {"id": f"rel-t16-slot-s{idx}", "kind": "relation",
+     "expr": "d - a",
+     "vars": {"d": f"component_ablation.npz::r_D_profiled_anchor_cv4[{idx}]",
+              "a": f"component_ablation.npz::r_A_white_nodefl_cv4[{idx}]"},
+     "shown": shown, "digits": 4,
+     "quote": f"$+{shown}$",
+     "statement": f"Table 16 isolated slot-profiling gain (D' - A') seed {idx}",
+     "note": "per-seed paired difference from component_ablation.npz"}
+    for idx, shown in ((0, "0.1830"), (2, "0.0643"), (3, "0.1380"))
 ]
 
 
@@ -625,6 +667,14 @@ EXTERNAL: dict[str, str] = {
     # companion Paper II spatial cloud covariance archive
     "191.9": "mean slot-SE inflation (%) from spatial cloud covariance "
              "archived in results/paper2/basis_and_priors.json",
+    # 10-seed polar-cap bias decomposition from results/parts/clouds_f{1..4}_s*.npz
+    "-0.3145": "10-seed mean |lat|>80 deg polar-cap bias lower bound across cloudy "
+               "results/parts/clouds_f{1..4}_s*.npz maps",
+    "-0.3287": "10-seed mean |lat|>80 deg polar-cap bias upper bound across cloudy "
+               "results/parts/clouds_f{1..4}_s*.npz maps",
+    # Table 16 bootstrap CI bound for Row A' (20,000 resamples, seed=12345)
+    "0.3626": "lower 95% bootstrap CI bound for Table 16 Row A' (White GLS, CV4) "
+              "from component_ablation.npz::r_A_white_nodefl_cv4",
 }
 
 

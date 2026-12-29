@@ -262,7 +262,7 @@ def main():
     nlat, nlon = E.NLAT, E.NLON
     truthF, truth_c = E.truth(morphology="earthlike", seed=E.TRUTH_SEED)
     LtL = E.get_LtL()
-    lam_grid = np.logspace(-3, 2, 11)
+    lam_grid = E.LAM_GRID_CV4
 
     # 1. Diagnose central-cell quadrature & midpoint error
     pitch64 = S.DIMG / 64.0
@@ -472,7 +472,9 @@ def main():
         F_sub = _build_F_multi_kernels(camp, {k: sgl_dict[k] for k in ("cellmean", "aperture")}, nlat, nlon, nsub=E.NSUB)
         F_dict = dict(point=F_pt_c, cellmean=F_sub["cellmean"], aperture=F_sub["aperture"], pupil_cell=F_pc_c)
         X.log("Simulating Rung 3 (rotating cloud-free, NSUB=16)...")
-        dats_cf = _sim_multi_kernels(camp, sgl_dict, truthF, lambda _s: None, seeds, nsub=E.NSUB)
+        dats_cf = _sim_multi_kernels(camp, {k: sgl_dict[k] for k in ("cellmean", "aperture")}, truthF, lambda _s: None, seeds, nsub=E.NSUB)
+        for k in ("point", "pupil_cell"):
+            dats_cf[k] = [E.get_dat(camp, sgl_dict[k], truthF, sd, 0.0, nsub=E.NSUB) for sd in seeds]
         rung3_rot_cf = {}
         spec_r3 = {}
         for c in cores:
@@ -528,10 +530,10 @@ def main():
             continue
         sig_pt = E.get_sigcl(fc, camp, sgl_dict["point"], truthF)
         sig_pc = E.get_sigcl(fc, camp, sgl_dict["pupil_cell"], truthF)
-        dats_cl = _sim_multi_kernels(
-            camp, {k: sgl_dict[k] for k in ("point", "pupil_cell")},
-            truthF, lambda sd, f=fc: S.CloudModel(E.NLATF, E.NLONF, fc=f, tau_days=E.TAU_DAYS, seed=100 + sd),
-            seeds, nsub=E.NSUB)
+        dats_cl = {
+            k: [E.get_dat(camp, sgl_dict[k], truthF, sd, fc, nsub=E.NSUB) for sd in seeds]
+            for k in ("point", "pupil_cell")
+        }
         blk = {}
         for k, sc in (("point", sig_pt), ("pupil_cell", sig_pc)):
             A_k, B_k, Y2_k = _batch_profiled_b_y2(F_dict[k], camp, dats_cl[k], sc, white=False)

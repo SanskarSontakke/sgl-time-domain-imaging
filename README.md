@@ -14,7 +14,7 @@ core-hours across four parallel streams).
 
 ## Paper
 
-📄 [`paper/main.pdf`](paper/main.pdf) — 22 pages, 11 figures, 18 tables, 28 references.
+📄 [`paper/main.pdf`](paper/main.pdf) — 22 pages, 11 figures, 18 tables, 30 references.
 
 **Headline results (every value below is in `results/audit.json`)**
 
@@ -31,7 +31,7 @@ core-hours across four parallel streams).
 | Coronal/instrumental tolerance | single-template loss < 1.1% of *r* at ε ≃ 10⁻⁶ of background; 21–23% at ε = 10⁻⁵ (32% if drift and streamer act together) |
 | Assumed cloud amplitude σ_cl | mean paired Δr ≤ 2.6·10⁻⁴ over 0.25×–16× (same to 10⁻⁴ for the free profiler and the approximate-deflation baseline) while χ² spans 8·10⁴× — the requirement is on weather *structure*, not amplitude (§5.12, audits `sigma_sensitivity*`) |
 | Effective resolution under clouds | ℓ ≃ 7–9 (2200–2900 km), against an ℓ ≤ 20 grid ceiling |
-| Static ideal-data reference (frozen planet, same dose) | *r* = 0.4074 ± 0.0254 — **below** the rotating cloud-free planet (+0.5728 paired, 10/10 seeds); rotation is not the bottleneck (§5.1) |
+| Static ideal-data reference (frozen planet, same dose, `pupil_cell` + `CV4`) | *r* = 0.5381 ± 0.0297 global, *r*<sub>vis</sub> = 0.7976 ± 0.0204 visible hemisphere (+0.4292 paired vs. rotating cloud-free, 10/10 seeds; §5.1) |
 | Surface morphology at fixed land fraction | archipelago −0.0030 ± 0.0056 (4/10 sign split, not resolved); supercontinent −0.0396 ± 0.0090 (12% of *r*, *p*sign = 0.109) (§5.11, Table 10) |
 | Latitude / illumination bands | band *r* monotone in delivered column energy across the sampled globe; polar bands score higher in *r* as an ice-cap artefact, not imaging (§5.3, Table 5) |
 | Required a-priori spin knowledge | period to ~10⁻⁴, pole tilt and phase each well inside 5° (measured, Table 9) |
@@ -233,8 +233,8 @@ bash tools/verify_numbers.sh          # all of the below, in one command
 | Tool | Question it answers | What the tree currently says |
 | --- | --- | --- |
 | `tools/derive_stats.py` | Which numbers does the paper derive from archives rather than read off them? | 1229 statistics in 8 families, in `tools/derived_stats.json` |
-| `tools/claims.py` | Can every printed number be traced to an archived value, or to arithmetic over one? | 667 ledger entries, of which 640 are harvested claims and 27 are prose arithmetic re-evaluated from archived inputs; 2002 printed numbers examined, 0 unexplained, 693 exempt for length and ratcheted |
-| `tools/manuscript_outline.py` | Is the document the shape its own abstract claims, in the order it claims? | 22 pages, 11 figures, 18 tables, 28 references, 19 numbered equations, 4 appendices, 0 findings |
+| `tools/claims.py` | Can every printed number be traced to an archived value, or to arithmetic over one? | 804 ledger entries, of which 767 are harvested claims and 37 are prose arithmetic re-evaluated from archived inputs; 2300 printed numbers examined, 0 unexplained, 726 exempt for length and ratcheted |
+| `tools/manuscript_outline.py` | Is the document the shape its own abstract claims, in the order it claims? | 22 pages, 11 figures, 18 tables, 30 references, 19 numbered equations, 4 appendices, 0 findings |
 | `tools/doc_numbers.py` | Do the README, the test documentation, Appendix D and CI still state the same counts as the tree? | 33 documented claims, 59 numbers, 26 module rows, 0 findings |
 
 `tools/claims.py --check` is the strict one: a decimal printed in the manuscript

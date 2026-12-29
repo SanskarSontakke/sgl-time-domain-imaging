@@ -388,6 +388,7 @@ def cmd_clouds(i_fc):
         return
     dats = [E.get_dat(camp, sglop, truthF, s, fc) for _, s in pending]
     s_prof, lams_cv4 = E.fit_cv4_batch(F, camp, dats, sigma_cl, white=(fc == 0.0), deflate=True, anchor=True)
+    s_wht_cv4, lams_wht_cv4 = E.fit_cv4_batch(F, camp, dats, sigma_cl, white=True, deflate=False, anchor=False)
     all_p = np.arange(camp.mp)
     LtL = E.get_LtL()
     A_def, B_def, _ = _batch_profiled_subset_passes(F, camp, dats, sigma_cl, E.TAU_DAYS, all_p, white=(fc == 0.0), deflate=True, anchor=False)
@@ -405,15 +406,19 @@ def cmd_clouds(i_fc):
         mets["deflate"] = E.evaluate(m_def, truth_c); maps["deflate"] = m_def
         m_wht = S.debias_cloud(sp_wht.solve(B_wht[idx], E.LAM_GLS), fc)
         mets["white"] = E.evaluate(m_wht, truth_c); maps["white"] = m_wht
+        m_wht_cv4 = S.debias_cloud(s_wht_cv4[idx], fc)
+        mets["white_cv4"] = E.evaluate(m_wht_cv4, truth_c); maps["white_cv4"] = m_wht_cv4
         E.save_part(name, fc=fc, cover=float(dat["covers"].mean()), seed=seed,
                     nsub=E.NSUB, sigma_cl=sigma_cl, mode=camp.mode, ts=camp.ts,
                     mp=camp.mp, solver="profiled(anchored_slot)+CV4",
-                    lam_cv4=float(lams_cv4[idx]), core=E.CORE_PRIMARY,
+                    lam_cv4=float(lams_cv4[idx]), lam_white_cv4=float(lams_wht_cv4[idx]),
+                    core=E.CORE_PRIMARY,
                     **_flat(mets), **{f"map_{k}": v for k, v in maps.items()})
         log(f"{name} fc={fc:g} cover={dat['covers'].mean():.3f} lam={lams_cv4[idx]:.3g} "
             f"profiled r={mets['profiled']['pearson']:.4f} "
             f"ssim={mets['profiled']['ssim']:.4f} | def {mets['deflate']['pearson']:.4f} "
-            f"| white {mets['white']['pearson']:.4f} | b2 {mets['b2']['pearson']:.4f}")
+            f"| white {mets['white']['pearson']:.4f} | white_cv4 {mets['white_cv4']['pearson']:.4f} "
+            f"| b2 {mets['b2']['pearson']:.4f}")
 
 
 # ----------------------------------------------------------------------
@@ -434,9 +439,48 @@ def cmd_cadence(arm, i_cfg):
     F = E.get_F(camp, sglop, cache=True)
     sigma_cl = E.get_sigcl(E.FC, camp, sglop, truthF)
     dats = [E.get_dat(camp, sglop, truthF, s, E.FC) for _, s in pending]
-    s_prof, lams_cv4 = E.fit_cv4_batch(F, camp, dats, sigma_cl, white=False, deflate=True, anchor=True)
+    step = "all"
+    for a in sys.argv[3:]:
+        if a.startswith("--step="):
+            step = a.split("=", 1)[1]
     all_p = np.arange(camp.mp)
     LtL = E.get_LtL()
+    ck_prof = E.CACHE / f"cadfit_{arm}_c{i_cfg}_prof.npz"
+    ck_wht = E.CACHE / f"cadfit_{arm}_c{i_cfg}_wht.npz"
+    if step in ("all", "prof") and (not ck_prof.exists() or len(pending) != len(E.CAD_SEEDS)):
+        t_s = time.time()
+        pfx = str(E.CACHE / f"cadfold_{arm}_c{i_cfg}_prof") if len(pending) == len(E.CAD_SEEDS) else None
+        s_prof_l, lams_cv4_l = E.fit_cv4_batch(F, camp, dats, sigma_cl, white=False, deflate=True, anchor=True, cache_prefix=pfx)
+        s_prof = np.stack(s_prof_l, axis=0)
+        lams_cv4 = np.asarray(lams_cv4_l, dtype=np.float64)
+        if len(pending) == len(E.CAD_SEEDS):
+            np.savez(ck_prof, s=s_prof, lams=lams_cv4)
+        log(f"cadfit {arm} c{i_cfg} prof done in {time.time() - t_s:.1f}s")
+    elif ck_prof.exists():
+        z = np.load(ck_prof); s_prof, lams_cv4 = z["s"], z["lams"]
+        log(f"loaded {ck_prof.name}")
+    else:
+        return
+    if step == "prof":
+        return
+
+    if step in ("all", "wht") and (not ck_wht.exists() or len(pending) != len(E.CAD_SEEDS)):
+        t_s = time.time()
+        pfx = str(E.CACHE / f"cadfold_{arm}_c{i_cfg}_wht") if len(pending) == len(E.CAD_SEEDS) else None
+        s_wht_l, lams_wht_l = E.fit_cv4_batch(F, camp, dats, sigma_cl, white=True, deflate=False, anchor=False, cache_prefix=pfx)
+        s_wht_cv4 = np.stack(s_wht_l, axis=0)
+        lams_wht_cv4 = np.asarray(lams_wht_l, dtype=np.float64)
+        if len(pending) == len(E.CAD_SEEDS):
+            np.savez(ck_wht, s=s_wht_cv4, lams=lams_wht_cv4)
+        log(f"cadfit {arm} c{i_cfg} wht_cv4 done in {time.time() - t_s:.1f}s")
+    elif ck_wht.exists():
+        z = np.load(ck_wht); s_wht_cv4, lams_wht_cv4 = z["s"], z["lams"]
+        log(f"loaded {ck_wht.name}")
+    else:
+        return
+    if step == "wht":
+        return
+
     A_def, B_def, _ = _batch_profiled_subset_passes(F, camp, dats, sigma_cl, E.TAU_DAYS, all_p, white=False, deflate=True, anchor=False)
     A_wht, B_wht, _ = _batch_profiled_subset_passes(F, camp, dats, sigma_cl, E.TAU_DAYS, all_p, white=True, deflate=False, anchor=False)
     sp_def = X.SpectralNormalSolver(A_def, LtL)
@@ -452,16 +496,19 @@ def cmd_cadence(arm, i_cfg):
         mets["deflate"] = E.evaluate(m_def, truth_c); maps["deflate"] = m_def
         m_wht = S.debias_cloud(sp_wht.solve(B_wht[idx], E.LAM_GLS), E.FC)
         mets["white"] = E.evaluate(m_wht, truth_c); maps["white"] = m_wht
+        m_wht_cv4 = S.debias_cloud(s_wht_cv4[idx], E.FC)
+        mets["white_cv4"] = E.evaluate(m_wht_cv4, truth_c); maps["white_cv4"] = m_wht_cv4
         E.save_part(name, arm=arm, mp=mp, ts=camp.ts, seed=seed,
                     wall=camp.wallclock_days, duty=camp.duty_cycle,
                     photons_h=mp * camp.ts / 3600.0, exposure_days=camp.exposure_days,
                     overhead_days=camp.overhead_days, nsub=E.NSUB,
                     sigma_cl=sigma_cl, cover=float(dat["covers"].mean()),
-                    lam_cv4=float(lams_cv4[idx]), core=E.CORE_PRIMARY,
+                    lam_cv4=float(lams_cv4[idx]), lam_white_cv4=float(lams_wht_cv4[idx]),
+                    core=E.CORE_PRIMARY,
                     **_flat(mets), **{f"map_{k}": v for k, v in maps.items()})
         log(f"{name} mp={mp:2d} ({arm}) ts={camp.ts:.1f}s "
             f"wall={camp.wallclock_days:.2f}d lam={lams_cv4[idx]:.3g} r: profiled "
-            f"{mets['profiled']['pearson']:.4f} def {mets['deflate']['pearson']:.4f} "
+            f"{mets['profiled']['pearson']:.4f} white_cv4 {mets['white_cv4']['pearson']:.4f} "
             f"white {mets['white']['pearson']:.4f} b2 {mets['b2']['pearson']:.4f} "
             f"b1 {mets['b1']['pearson']:.4f}")
 
@@ -534,40 +581,88 @@ def cmd_components():
         return
     dats = [E.get_dat(camp, sglop, truthF, s, E.FC) for _, s in pending]
     all_p = np.arange(camp.mp)
-    s_F_list, lams_cv4 = E.fit_cv4_batch(F, camp, dats, sigma_cl, white=False, deflate=True, anchor=True)
     cfgs = {
         "A_white_nodefl": (True, False, False),
         "B_ou_nodefl": (False, False, False),
         "C_deflate": (False, True, False),
         "D_profiled_anchor": (True, True, True),
         "E_profiled_free": (True, True, False),
+        "F_fix": (False, True, True),
     }
-    solvers = {}
+    only_keys = None
+    for a in sys.argv[2:]:
+        if a.startswith("--only="):
+            only_keys = set(a.split("=", 1)[1].split(","))
+    nfolds = min(4, camp.mp)
+    folds = np.array_split(all_p, nfolds)
+    grid = E.LAM_GRID_CV4
+    from scipy.linalg import cho_solve
+    cached = {}
     for k, (wht, dfl, anc) in cfgs.items():
+        ck = E.CACHE / f"comp_cfg_{k}.npz"
+        if ck.exists() and len(pending) == len(E.SEEDS):
+            z = np.load(ck)
+            cached[k] = {f: z[f] for f in z.files}
+            log(f"loaded cached {ck.name}")
+            continue
+        if only_keys is not None and k not in only_keys:
+            continue
+        t_k = time.time()
         Ak, Bk, _ = _batch_profiled_subset_passes(F, camp, dats, sigma_cl, E.TAU_DAYS, all_p, white=wht, deflate=dfl, anchor=anc)
-        solvers[k] = (X.SpectralNormalSolver(Ak, LtL), Bk)
+        cv_scores = np.zeros((len(dats), len(grid)), dtype=np.float64)
+        for va in folds:
+            tr = np.setdiff1d(all_p, va)
+            Atr, Btr, _ = _batch_profiled_subset_passes(F, camp, dats, sigma_cl, E.TAU_DAYS, tr, white=wht, deflate=dfl, anchor=anc, chunk_mb=400.0)
+            Ava, Bva, Y2va = _batch_profiled_subset_passes(F, camp, dats, sigma_cl, E.TAU_DAYS, va, white=wht, deflate=dfl, anchor=anc, chunk_mb=400.0)
+            fsp = X.SpectralNormalSolver(Atr, LtL)
+            for gi, lam in enumerate(grid):
+                Xm = cho_solve(fsp._factor(float(lam)), Btr.T, check_finite=False).T
+                rss = Y2va - 2.0 * np.sum(Bva * Xm, axis=1) + np.sum(Xm * (Xm @ Ava), axis=1)
+                cv_scores[:, gi] += np.maximum(rss, 0.0)
+        sp = X.SpectralNormalSolver(Ak, LtL)
+        s_fix = np.stack([sp.solve(Bk[i], E.LAM_GLS) for i in range(len(dats))], axis=0)
+        lams_k = np.array([float(grid[int(np.argmin(cv_scores[i]))]) for i in range(len(dats))])
+        s_cv4 = np.stack([sp.solve(Bk[i], lams_k[i]) for i in range(len(dats))], axis=0)
+        entry = dict(s_fix=s_fix, s_cv4=s_cv4, lams=lams_k)
+        if len(pending) == len(E.SEEDS):
+            np.savez(ck, **entry)
+        cached[k] = entry
+        log(f"comp cfg {k} done in {time.time() - t_k:.1f}s (med lam={np.median(lams_k):.3g})")
 
+    if len(cached) < len(cfgs):
+        log(f"partial comp run cached {sorted(cached.keys())}; re-run to finalize parts")
+        return
+
+    s_F_list, lams_cv4 = cached["F_fix"]["s_cv4"], cached["F_fix"]["lams"]
     for idx, (j, seed) in enumerate(pending):
         name = f"comp_s{j}"
         out, maps = {}, {}
-        for k, (sp, Bk) in solvers.items():
-            s = sp.solve(Bk[idx], E.LAM_GLS)
-            m = S.debias_cloud(s, E.FC)
+        for k in cfgs:
+            m = S.debias_cloud(cached[k]["s_fix"][idx], E.FC)
             out[k] = E.evaluate(m, truth_c); maps[k] = m
         m_F = S.debias_cloud(s_F_list[idx], E.FC)
         out["F_full_tdi"] = E.evaluate(m_F, truth_c); maps["F_full_tdi"] = m_F
+        # CV4-tuned variants of A..E (F_fix_cv4 == F_full_tdi)
+        cv4_flat = {}
+        for k in ("A_white_nodefl", "B_ou_nodefl", "C_deflate", "D_profiled_anchor", "E_profiled_free"):
+            mk = S.debias_cloud(cached[k]["s_cv4"][idx], E.FC)
+            ek = E.evaluate(mk, truth_c)
+            for mn, mv in ek.items():
+                cv4_flat[f"{k}_cv4_{mn}"] = mv
+            cv4_flat[f"lam_cv4_{k}"] = float(cached[k]["lams"][idx])
         ref = maps["D_profiled_anchor"]
         dev = {k: float(np.linalg.norm(v - ref) / np.linalg.norm(ref))
                for k, v in maps.items()}
         E.save_part(name, seed=seed, nsub=E.NSUB, sigma_cl=sigma_cl,
                     lam_cv4=float(lams_cv4[idx]), core=E.CORE_PRIMARY,
-                    **_flat(out), **{f"reldev_{k}": v for k, v in dev.items()},
+                    **_flat(out), **cv4_flat, **{f"reldev_{k}": v for k, v in dev.items()},
                     map_D=ref, map_C=maps["C_deflate"],
                     map_F=maps["F_full_tdi"], map_E=maps["E_profiled_free"],
                     norm_D=float(np.linalg.norm(ref)),
                     **{f"norm_{k}": float(np.linalg.norm(v)) for k, v in maps.items()})
-        log(f"{name}: F_full_tdi r={out['F_full_tdi']['pearson']:.4f} (lam={lams_cv4[idx]:.3g}) | reldev vs D " +
-            " ".join(f"{k}={v:.3f}" for k, v in dev.items()))
+        log(f"{name}: F_full_tdi r={out['F_full_tdi']['pearson']:.4f} (lam={lams_cv4[idx]:.3g}) "
+            f"| F_fix={out['F_fix']['pearson']:.4f} | A_cv4={cv4_flat['A_white_nodefl_cv4_pearson']:.4f} "
+            f"D_cv4={cv4_flat['D_profiled_anchor_cv4_pearson']:.4f}")
 
 
 # ----------------------------------------------------------------------
@@ -752,10 +847,9 @@ def _first_below(l, r, thr=0.5):
 # ----------------------------------------------------------------------
 def cmd_nulls_cloud(n_real=40):
     """Shared cloud-only physical null: uniform-albedo scenes through the SAME
-    pipeline.  Computed ONCE and reused by every seed's observed d', so the
-    null is a property of the estimator rather than a per-seed resample."""
+    primary pupil_cell + CV4 pipeline."""
     camp = E.campaign()
-    sglop = E.sgl("point")
+    sglop = E.sgl(E.CORE_PRIMARY)
     truthF, truth_c = E.truth()
     F = E.get_F(camp, sglop)
     sigma_cl = E.get_sigcl(E.FC, camp, sglop, truthF)
@@ -764,44 +858,86 @@ def cmd_nulls_cloud(n_real=40):
         log(f"cloud-null ensemble already at {p.name}"); return
     lab = truth_c > 0.15
     uni = np.full((E.NLATF, E.NLONF), float(truth_c.mean()))
-    ds, maps = [], []
+    # Simulate all n_real cloud-only scenes in ONE shared geometry pass (~30x faster!)
+    n = camp.n
+    geo = sglop.geo
+    latf = geo["lat"].ravel()
+    offs, wts = S.gauss_legendre_offsets(E.NSUB, camp.ts)
+    clouds = [S.CloudModel(E.NLATF, E.NLONF, fc=E.FC, tau_days=E.TAU_DAYS, seed=900 + k)
+              for k in range(n_real)]
+    y_clean = np.zeros((n_real, camp.nsamp), dtype=np.float64)
+    pad_buf = np.zeros((n_real, 2 * n, 2 * n), dtype=np.float64)
+    Khat = sglop.Khat[None, :, :]
+    t_sim = time.time()
+    for b in range(camp.nbins_tot):
+        t = camp.bins_t[b]
+        Aeffs = np.empty((n_real, E.NLATF * E.NLONF), dtype=np.float64)
+        for i in range(n_real):
+            clouds[i].step_to(t)
+            op = clouds[i].opacity()
+            Aeffs[i] = (uni * (1.0 - op) + S.ACLOUD * op).ravel()
+        AeffsT = np.ascontiguousarray(Aeffs.T)
+        acc = np.zeros((n * n, n_real), dtype=np.float64)
+        for dt, wt in zip(offs, wts):
+            tt = t + dt
+            lon = (geo["lon0"] + 2.0 * np.pi * tt / camp.prot).ravel()
+            idx4, w4 = S.bilinear_weights(latf, lon, E.NLATF, E.NLONF)
+            mu_n = (S.illum(geo, tt) / S.MU_NORM).ravel()[:, None]
+            Ad = (AeffsT[idx4[:, 0]] * w4[:, 0:1]
+                  + AeffsT[idx4[:, 1]] * w4[:, 1:2]
+                  + AeffsT[idx4[:, 2]] * w4[:, 2:3]
+                  + AeffsT[idx4[:, 3]] * w4[:, 3:4])
+            acc += (wt * mu_n) * Ad
+        pad_buf[:, :n, :n] = acc.T.reshape(n_real, n, n)
+        conv = np.fft.irfft2(np.fft.rfft2(pad_buf, axes=(-2, -1)) * Khat,
+                             s=(2 * n, 2 * n), axes=(-2, -1))[:, :n, :n]
+        pix = camp.bin_pix_all[b]
+        y_clean[:, b * camp.nsc:(b + 1) * camp.nsc] = conv.reshape(n_real, n * n)[:, pix]
+    dats = []
     for k in range(n_real):
-        cloud = S.CloudModel(E.NLATF, E.NLONF, fc=E.FC, tau_days=E.TAU_DAYS,
-                             seed=900 + k)
-        dat = S.simulate_dataset(camp, uni, cloud, sglop, seed=3000 + k, nsub=E.NSUB)
-        s = S.debias_cloud(E.fit("profiled", F, E.trim(dat), camp, sigma_cl), E.FC)
-        ds.append(S.detection_dprime(s, truth_c)); maps.append(s)
-        if k % 10 == 0:
-            log(f"  cloud-null {k}/{n_real}: d'={ds[-1]:.4f}")
-    np.savez(p, d=np.array(ds), lab=lab, maps=np.array(maps), n_real=n_real)
+        yc = y_clean[k]
+        sg = S.noise_sigma(yc, camp.ts)
+        rng = np.random.default_rng(3000 + k)
+        dats.append(E.trim(dict(y=yc + rng.standard_normal(camp.nsamp) * sg,
+                                sigma=sg, covers=np.zeros(camp.nbins_tot))))
+    log(f"  cloud-null simulated {n_real} realizations in {time.time() - t_sim:.1f}s")
+    s_list, lam_list = E.fit_cv4_batch(F, camp, dats, sigma_cl, white=False, deflate=True, anchor=True)
+    ds, maps, lams = [], [], []
+    for s_raw, lam_k in zip(s_list, lam_list):
+        s = S.debias_cloud(s_raw, E.FC)
+        ds.append(S.detection_dprime(s, truth_c)); maps.append(s); lams.append(lam_k)
+    np.savez(p, d=np.array(ds), lab=lab, maps=np.array(maps), n_real=n_real,
+             lam_cv4=np.array(lams), core=E.CORE_PRIMARY)
     log(f"cloud-null ensemble: mean {np.mean(ds):.4f} sd {np.std(ds, ddof=1):.4f} "
         f"95% {np.percentile(ds, 95):.4f}")
 
 
 def cmd_nulls():
     """Land-ocean d' against (a) the shared cloud-only physical null and (b) a
-    label permutation.  Replaces a phase-scrambled equirectangular
-    surrogate, which mixed a geometry transform into a photometric test."""
+    label permutation on the primary pupil_cell + CV4 spine."""
     camp = E.campaign()
-    sglop = E.sgl("point")
+    sglop = E.sgl(E.CORE_PRIMARY)
     truthF, truth_c = E.truth()
     F = E.get_F(camp, sglop)
     sigma_cl = E.get_sigcl(E.FC, camp, sglop, truthF)
     lab = truth_c > 0.15
     null = np.load(E.DATA / "nulls_cloud_ensemble.npz")["d"]
-    for j, seed in enumerate(E.SEEDS):
+    pending = [(j, s) for j, s in enumerate(E.SEEDS) if not E.part_done(f"null_s{j}")]
+    if not pending:
+        log("all null parts exist, skipping"); return
+    dats = [E.get_dat(camp, sglop, truthF, s, E.FC) for _, s in pending]
+    s_list, lams = E.fit_cv4_batch(F, camp, dats, sigma_cl, white=False, deflate=True, anchor=True)
+    for idx, (j, seed) in enumerate(pending):
         name = f"null_s{j}"
-        if E.part_done(name):
-            log(f"{name} exists, skipping"); continue
-        dat = E.get_dat(camp, sglop, truthF, seed, E.FC)
-        s = S.debias_cloud(E.fit("profiled", F, dat, camp, sigma_cl), E.FC)
+        s = S.debias_cloud(s_list[idx], E.FC)
         obs = S.detection_dprime(s, truth_c)
         dp = S.label_permutation_dprime(s, lab, n_perm=2000, seed=seed)
         rank = (1.0 + float(np.sum(null >= obs))) / (null.size + 1.0)
         E.save_part(name, seed=seed, d_obs=obs, perm_null=dp["null"],
-                    perm_p=dp["p_rank"], cloud_p=rank, n_null=null.size)
-        log(f"{name}: d'={obs:.4f} perm p={dp['p_rank']:.4g} cloud-null p={rank:.4f} "
-            f"(null mean {null.mean():.3f})")
+                    perm_p=dp["p_rank"], cloud_p=rank, n_null=null.size,
+                    lam_cv4=float(lams[idx]), core=E.CORE_PRIMARY)
+        log(f"{name}: d'={obs:.4f} lam={lams[idx]:.3g} perm p={dp['p_rank']:.4g} "
+            f"cloud-null p={rank:.4f} (null mean {null.mean():.3f})")
 
 
 # ----------------------------------------------------------------------
@@ -1240,7 +1376,7 @@ def cmd_latband():
     information audit).
     """
     camp = E.campaign()
-    sglop = E.sgl("point")
+    sglop = E.sgl(E.CORE_PRIMARY)
     truthF, truth_c = E.truth()
     geo = sglop.geo
     lat_deg = (np.arange(E.NLAT) + 0.5) / E.NLAT * 180.0 - 90.0
@@ -1418,11 +1554,8 @@ def cmd_static_ref():
     from ext.reg_parity import _batch_profiled_subset_passes
     camp_r = E.campaign()
     camp_s = E.campaign(static=True)
-    sglop = E.sgl("point")
+    sglop = E.sgl(E.CORE_PRIMARY)
     truthF, truth_c = E.truth()
-    Fs = E.get_F(camp_s, sglop, cache=False)
-    Fr = E.get_F(camp_r, sglop)
-    LtL = E.get_LtL()
     sigma_cl = E.get_sigcl(E.FC, camp_r, sglop, truthF)
 
     pending = [(j, s) for j, s in enumerate(E.SEEDS) if not E.part_done(f"staticref_s{j}")]
@@ -1430,21 +1563,28 @@ def cmd_static_ref():
         log("all staticref parts exist, skipping")
         return
 
-    d_stat, d_rot, d_cl = [], [], []
-    for _, seed in pending:
-        ds = E.trim(S.simulate_dataset(camp_s, truthF, None, sglop, seed=seed, nsub=E.NSUB))
-        d_stat.append(ds)
-        d_rot.append(E.get_dat(camp_r, sglop, truthF, seed, 0.0))
-        d_cl.append(E.get_dat(camp_r, sglop, truthF, seed, E.FC))
+    log("building static forward operator Fs (pupil_cell, static => nsub=1 exact)...")
+    Fs = E.get_F(camp_s, sglop, nsub=1, cache=False)
+    d_stat = [E.trim(S.simulate_dataset(camp_s, truthF, None, sglop, seed=seed, nsub=1))
+              for _, seed in pending]
+    s_stat_list, lams_stat = E.fit_cv4_batch(Fs, camp_s, d_stat, 0.0, white=True, deflate=False, anchor=False)
+    del Fs
 
-    all_ps = np.arange(camp_s.mp)
-    all_pr = np.arange(camp_r.mp)
-    A_st, B_st, _ = _batch_profiled_subset_passes(Fs, camp_s, d_stat, 0.0, E.TAU_DAYS, all_ps, white=True, deflate=False)
-    A_rt, B_rt, _ = _batch_profiled_subset_passes(Fr, camp_r, d_rot, 0.0, E.TAU_DAYS, all_pr, white=True, deflate=False)
-    A_cl, B_cl, _ = _batch_profiled_subset_passes(Fr, camp_r, d_cl, sigma_cl, E.TAU_DAYS, all_pr, white=False, deflate=True, anchor=True)
-    sp_st = X.SpectralNormalSolver(A_st, LtL)
-    sp_rt = X.SpectralNormalSolver(A_rt, LtL)
-    sp_cl = X.SpectralNormalSolver(A_cl, LtL)
+    # Reuse exact Table 4 rotating cloud-free (fc=0) and cloudy (fc=0.55) maps when archived
+    have_clouds = all(E.part_done(f"clouds_f0_s{j}") and E.part_done(f"clouds_f3_s{j}") for j, _ in pending)
+    if have_clouds:
+        s_rot_list = [np.load(E.part_path(f"clouds_f0_s{j}"))["map_profiled"] for j, _ in pending]
+        lams_rot = [float(np.load(E.part_path(f"clouds_f0_s{j}"))["lam_cv4"]) for j, _ in pending]
+        s_cl_deb_list = [np.load(E.part_path(f"clouds_f3_s{j}"))["map_profiled"] for j, _ in pending]
+        lams_cl = [float(np.load(E.part_path(f"clouds_f3_s{j}"))["lam_cv4"]) for j, _ in pending]
+        log("reusing archived pupil_cell+CV4 rotating cloud-free and cloudy maps from clouds_f{0,3}_s*.npz")
+    else:
+        Fr = E.get_F(camp_r, sglop)
+        d_rot = [E.get_dat(camp_r, sglop, truthF, seed, 0.0) for _, seed in pending]
+        d_cl = [E.get_dat(camp_r, sglop, truthF, seed, E.FC) for _, seed in pending]
+        s_rot_list, lams_rot = E.fit_cv4_batch(Fr, camp_r, d_rot, 0.0, white=True, deflate=True, anchor=True)
+        s_cl_raw, lams_cl = E.fit_cv4_batch(Fr, camp_r, d_cl, sigma_cl, white=False, deflate=True, anchor=True)
+        s_cl_deb_list = [S.debias_cloud(s, E.FC) for s in s_cl_raw]
 
     nlat, nlon = truth_c.shape
     lat_g = ((np.arange(nlat) + 0.5) / nlat * 180.0 - 90.0)[:, None]
@@ -1461,14 +1601,17 @@ def cmd_static_ref():
 
     for idx, (j, seed) in enumerate(pending):
         name = f"staticref_s{j}"
-        s_stat = sp_st.solve(B_st[idx], E.LAM_GLS)
-        s_rot = sp_rt.solve(B_rt[idx], E.LAM_GLS)
-        s_cl_deb = S.debias_cloud(sp_cl.solve(B_cl[idx], E.LAM_GLS), E.FC)
+        s_stat = s_stat_list[idx]
+        s_rot = s_rot_list[idx]
+        s_cl_deb = s_cl_deb_list[idx]
         es = E.evaluate(s_stat, truth_c)
         er = E.evaluate(s_rot, truth_c)
         ec = E.evaluate(s_cl_deb, truth_c)
         vs, vr, vc = _vis(s_stat), _vis(s_rot), _vis(s_cl_deb)
-        E.save_part(name, seed=seed, stat_r=es["pearson"], stat_ssim=es["ssim"],
+        E.save_part(name, seed=seed, core=E.CORE_PRIMARY,
+                    lam_stat=float(lams_stat[idx]), lam_rot=float(lams_rot[idx]),
+                    lam_cloud=float(lams_cl[idx]),
+                    stat_r=es["pearson"], stat_ssim=es["ssim"],
                     stat_nrmse=es["nrmse"], stat_bias=es["bias"],
                     rot_r=er["pearson"], rot_ssim=er["ssim"],
                     rot_nrmse=er["nrmse"], rot_bias=er["bias"],
@@ -1479,8 +1622,9 @@ def cmd_static_ref():
                     cloud_vis_r=vc["r"], cloud_vis_nrmse=vc["nrmse"],
                     f_vis=f_vis,
                     photons_per_pixel_h=camp_r.mp * camp_r.ts / 3600.0)
-        log(f"{name}: static r={es['pearson']:.4f} (vis={vs['r']:.4f}) ssim={es['ssim']:.4f} | "
-            f"rot-cf r={er['pearson']:.4f} (vis={vr['r']:.4f}) | rot-cloudy r={ec['pearson']:.4f}")
+        log(f"{name}: static r={es['pearson']:.4f} (vis={vs['r']:.4f}, lam={lams_stat[idx]:.3g}) ssim={es['ssim']:.4f} | "
+            f"rot-cf r={er['pearson']:.4f} (vis={vr['r']:.4f}, lam={lams_rot[idx]:.3g}) | "
+            f"rot-cloudy r={ec['pearson']:.4f} (lam={lams_cl[idx]:.3g})")
 
 
 # ----------------------------------------------------------------------
@@ -1668,19 +1812,41 @@ def cmd_merge():
                     if k.startswith("map_"):
                         maps[f"{k}_fc{i}"] = d[k]
     ns_actual = int(np.sum(np.isfinite(stack["pearson"][0])))
+    wcv4_keys = ("pearson", "ssim", "nrmse", "bias", "contrast")
+    wcv4_stack = {k: np.full((len(E.FCS), len(E.SEEDS)), np.nan) for k in wcv4_keys}
+    wcv4_dp = np.full((len(E.FCS), len(E.SEEDS)), np.nan)
+    wcv4_lam = np.full((len(E.FCS), len(E.SEEDS)), np.nan)
+    for i in range(len(E.FCS)):
+        for j in range(len(E.SEEDS)):
+            p = E.part_path(f"clouds_f{i}_s{j}")
+            if not p.exists():
+                continue
+            d = np.load(p)
+            if "white_cv4_pearson" in d.files:
+                for k in wcv4_keys:
+                    wcv4_stack[k][i, j] = d.get(f"white_cv4_{k}", np.nan)
+                if "map_white_cv4" in d.files:
+                    wcv4_dp[i, j] = S.detection_dprime(
+                        d["map_white_cv4"].reshape(E.NLAT, E.NLON), truth_c_for_dp)
+                wcv4_lam[i, j] = d.get("lam_white_cv4", np.nan)
     np.savez(E.DATA / "clouds.npz", fcs=np.array(E.FCS), seeds=np.array(E.SEEDS),
              covers=covers, sigma_cl=sigma_cl_by_fc, n_seeds_actual=ns_actual,
              methods=np.array(methods), truth_c=E.truth()[1],
-             **{f"{k}_mat": v for k, v in stack.items()}, dprime_mat=dstack, **maps)
+             **{f"{k}_mat": v for k, v in stack.items()}, dprime_mat=dstack,
+             **{f"white_cv4_{k}": v for k, v in wcv4_stack.items()},
+             white_cv4_dprime=wcv4_dp, white_cv4_lam=wcv4_lam, **maps)
     fcbest = int(np.nanargmax(np.nanmean(stack["pearson"][0], axis=1)))
     audit["clouds"] = dict(
         methods=list(methods), n_seeds_claimed=len(E.SEEDS), n_seeds_actual=ns_actual,
         pearson_mean={m: _ms(stack["pearson"][mi]) for mi, m in enumerate(methods)},
         pearson_sd_pooled={m: _sd(stack["pearson"][mi])
                            for mi, m in enumerate(methods)},
+        white_cv4={k: [_ms(wcv4_stack[k][i]) for i in range(len(E.FCS))] for k in wcv4_keys},
+        white_cv4_dprime=[_ms(wcv4_dp[i]) for i in range(len(E.FCS))],
         fiducial=dict(fc=E.FCS[fcbest], r_profiled=_ms(stack["pearson"][0, fcbest]),
                       r_deflate=_ms(stack["pearson"][1, fcbest]),
                       r_white=_ms(stack["pearson"][2, fcbest]),
+                      r_white_cv4=_ms(wcv4_stack["pearson"][fcbest]),
                       r_b2=_ms(stack["pearson"][3, fcbest]),
                       bias_profiled=_ms(stack["bias"][0, fcbest]),
                       contrast_profiled=_ms(stack["contrast"][0, fcbest]),
@@ -1719,6 +1885,7 @@ def cmd_merge():
     for arm in ("photons", "wallclock"):
         r = {m: np.full((len(mp_arr), len(E.CAD_SEEDS)), np.nan)
              for m in E.RECON_METHODS}
+        r_wcv4 = np.full((len(mp_arr), len(E.CAD_SEEDS)), np.nan)
         walls = np.full(len(mp_arr), np.nan); tss = np.full(len(mp_arr), np.nan)
         phot = np.full(len(mp_arr), np.nan); duty = np.full(len(mp_arr), np.nan)
         expd = np.full(len(mp_arr), np.nan); ovd = np.full(len(mp_arr), np.nan)
@@ -1733,8 +1900,11 @@ def cmd_merge():
                 for m in r:
                     if f"{m}_pearson" in d:
                         r[m][i, j] = d[f"{m}_pearson"]
+                if "white_cv4_pearson" in d.files:
+                    r_wcv4[i, j] = d["white_cv4_pearson"]
         np.savez(E.DATA / f"cadence_{arm}.npz", mp=mp_arr, ts=tss, wall=walls,
                  photons_h=phot, duty=duty, exposure_days=expd, overhead_days=ovd,
+                 r_white_cv4=r_wcv4,
                  **{f"r_{m}": r[m] for m in r})
         tss_by_arm[arm] = tss.copy()
         audit[f"cadence_{arm}"] = dict(
@@ -1745,6 +1915,7 @@ def cmd_merge():
             r_profiled=[_ms(r["profiled"][i]) for i in range(len(mp_arr))],
             r_deflate=[_ms(r["deflate"][i]) for i in range(len(mp_arr))],
             r_white=[_ms(r["white"][i]) for i in range(len(mp_arr))],
+            r_white_cv4=[_ms(r_wcv4[i]) for i in range(len(mp_arr))],
             r_b2=[_ms(r["b2"][i]) for i in range(len(mp_arr))],
             r_b1=[_ms(r["b1"][i]) for i in range(len(mp_arr))],
             n_seeds=int(np.sum(np.isfinite(r["profiled"][0]))))
@@ -1831,24 +2002,33 @@ def cmd_merge():
 
     # --- components ---------------------------------------------------
     comps = E.ABLATION_COMPONENTS
-    cm = {c: np.full(len(E.SEEDS), np.nan) for c in comps}
-    cs = {c: np.full(len(E.SEEDS), np.nan) for c in comps}
-    cb = {c: np.full(len(E.SEEDS), np.nan) for c in comps}
-    cn = {c: np.full(len(E.SEEDS), np.nan) for c in comps}
+    extra_comps = ("F_fix", "A_white_nodefl_cv4", "B_ou_nodefl_cv4",
+                   "C_deflate_cv4", "D_profiled_anchor_cv4", "E_profiled_free_cv4")
+    all_comps = comps + extra_comps
+    cm = {c: np.full(len(E.SEEDS), np.nan) for c in all_comps}
+    cs = {c: np.full(len(E.SEEDS), np.nan) for c in all_comps}
+    cb = {c: np.full(len(E.SEEDS), np.nan) for c in all_comps}
+    cn = {c: np.full(len(E.SEEDS), np.nan) for c in all_comps}
     dev = {c: np.full(len(E.SEEDS), np.nan) for c in comps}
     nrm = {c: np.full(len(E.SEEDS), np.nan) for c in comps}
+    lams_cv4_comp = {c: np.full(len(E.SEEDS), np.nan) for c in extra_comps if c.endswith("_cv4")}
+    lam_cv4_F = np.full(len(E.SEEDS), np.nan)
     for j in range(len(E.SEEDS)):
         p = E.part_path(f"comp_s{j}")
         if not p.exists():
             continue
         d = np.load(p)
-        for c in comps:
+        for c in all_comps:
             cm[c][j] = d.get(f"{c}_pearson", np.nan)
             cs[c][j] = d.get(f"{c}_ssim", np.nan)
             cb[c][j] = d.get(f"{c}_bias", np.nan)
             cn[c][j] = d.get(f"{c}_nrmse", np.nan)
+        for c in comps:
             dev[c][j] = d.get(f"reldev_{c}", np.nan)
             nrm[c][j] = d.get(f"norm_{c}", np.nan)
+        lam_cv4_F[j] = d.get("lam_cv4", np.nan)
+        for k in ("A_white_nodefl", "B_ou_nodefl", "C_deflate", "D_profiled_anchor", "E_profiled_free"):
+            lams_cv4_comp[f"{k}_cv4"][j] = d.get(f"lam_cv4_{k}", np.nan)
     # F - C and F - B contrasts, emitted here for direct reproducibility.
     # reldev_F_vs_C is the relative deviation of the approximate-deflation map
     # from the full TDI map, ||F - C|| / ||F||.
@@ -1875,6 +2055,8 @@ def cmd_merge():
              **{f"nrmse_{c}": v for c, v in cn.items()},
              **{f"reldev_{c}": v for c, v in dev.items()},
              **{f"norm_{c}": v for c, v in nrm.items()},
+             lam_cv4_F_full_tdi=lam_cv4_F,
+             **{f"lam_cv4_{k}": v for k, v in lams_cv4_comp.items()},
              r_diff_F_minus_C=d_r, ssim_diff_F_minus_C=d_ssim,
              reldev_diff_F_minus_C=d_dev, reldev_F_vs_C=rel_fc,
              mean_r_diff_F_minus_C=float(np.nanmean(d_r)),
@@ -1886,11 +2068,24 @@ def cmd_merge():
              mean_reldev_F_vs_C=float(np.nanmean(rel_fc)),
              sem_reldev_F_vs_C=_sem(rel_fc))
     audit["components"] = {c: dict(r=_ms(cm[c]), ssim=_ms(cs[c]), bias=_ms(cb[c]),
-                                  reldev_vs_D_mean=float(np.nanmean(dev[c])),
-                                  norm_mean=float(np.nanmean(nrm[c])))
+                                   nrmse=_ms(cn[c]),
+                                   reldev_vs_D_mean=float(np.nanmean(dev[c])),
+                                   norm_mean=float(np.nanmean(nrm[c])))
                            for c in comps}
-    audit["components"]["paired_F_vs_C"] = E.paired_stats(cm["F_full_tdi"],
-                                                          cm["C_deflate"])
+    audit["components"]["extra_rows"] = {
+        c: dict(r=_ms(cm[c]), ssim=_ms(cs[c]), bias=_ms(cb[c]), nrmse=_ms(cn[c]),
+                lam_median=(float(np.nanmedian(lams_cv4_comp[c])) if c in lams_cv4_comp else float(E.LAM_GLS)))
+        for c in extra_comps
+    }
+    audit["components"]["paired_F_vs_C"] = E.paired_stats(cm["F_full_tdi"], cm["C_deflate"])
+    audit["components"]["paired_F_fix_vs_D"] = E.paired_stats(cm["F_fix"], cm["D_profiled_anchor"])
+    audit["components"]["paired_F_vs_F_fix"] = E.paired_stats(cm["F_full_tdi"], cm["F_fix"])
+    audit["components"]["paired_F_vs_D_cv4"] = E.paired_stats(cm["F_full_tdi"], cm["D_profiled_anchor_cv4"])
+    audit["components"]["paired_D_cv4_vs_E_cv4"] = E.paired_stats(cm["D_profiled_anchor_cv4"], cm["E_profiled_free_cv4"])
+    audit["components"]["paired_D_cv4_vs_A_cv4"] = E.paired_stats(cm["D_profiled_anchor_cv4"], cm["A_white_nodefl_cv4"])
+    audit["components"]["paired_F_vs_A_cv4"] = E.paired_stats(cm["F_full_tdi"], cm["A_white_nodefl_cv4"])
+    audit["components"]["paired_F_vs_B_cv4"] = E.paired_stats(cm["F_full_tdi"], cm["B_ou_nodefl_cv4"])
+    audit["components"]["paired_F_vs_C_cv4"] = E.paired_stats(cm["F_full_tdi"], cm["C_deflate_cv4"])
     audit["components"]["paired_reldev_F_vs_C"] = E.paired_stats(
         rel_fc, np.zeros_like(rel_fc))
     audit["components"]["paired_D_vs_C"] = E.paired_stats(cm["D_profiled_anchor"],

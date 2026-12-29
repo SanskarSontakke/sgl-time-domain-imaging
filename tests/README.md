@@ -19,7 +19,7 @@ Comprehensive pytest test suite covering the simulation pipeline, physics consta
 | `test_pipeline_live.py` | Slow tier: re-runs the fiducial estimator on the cached dataset and compares against the shipped checkpoints; proves `results/` is read-only, with a cold tree's memoisation rebuild classified apart from a write into the shipped evidence | 20 |
 | `test_ledger_resource.py` | Analytic resource-ledger and `N_eff` arithmetic: OU pair weights, Arm A/B photon-vs-wall-clock conservation, dose accounting | 12 |
 | `test_latex_integrity.py` | Macro hygiene (`\rev` absent), ref/label integrity, cite keys, Toth (2025) and 2026 citation series, timing error arithmetic, brace/environment balance, byte-level source integrity, generated-table shape, document-mirror freshness, and absence of internal tracker IDs | 40 |
-| `test_ext_archives.py` | Contract for the 17 computed extensions in `src/ext/`: every `ext_*.{npz,json}` pair exists, carries a schema, a `provenance` block with tier and argv, headline strings within length limits, and values that agree with the manuscript | 190 |
+| `test_ext_archives.py` | Contract for the 17 computed extensions in `src/ext/`: every `ext_*.{npz,json}` pair exists, carries a schema, a `provenance` block with tier and argv, headline strings within length limits, and values that agree with the manuscript | 193 |
 | `test_optical_kernel_study.py` | Unit and archive contract tests for the 4-rung optical kernel ladder (`pupil_cell` vs `point`, quadrature convergence, Duffy singularity) | 5 |
 | `test_disk_kernel_j2.py` | Unit and archive contract tests for $J_2$ oblateness caustic displacement and ring shift | 3 |
 | `test_reg_parity.py` | Unit and archive contract tests for basis $\times$ blind-selector regularization parity (`GCV` vs `CV4`) | 3 |
@@ -33,7 +33,7 @@ Comprehensive pytest test suite covering the simulation pipeline, physics consta
 | `test_paper2.py` | Verification suite for companion Paper II (`results/paper2/*.{json,npz}`, `paper2/figures/*.pdf`, and `paper2/main.pdf` integrity) | 6 |
 | `test_audit_regressions.py` | Referee-audit regression checks: Table 7 vs. cadence archive column consistency, non-empty Table 6 `NRMSE` and Table 9 `SSIM`/`contrast`, absence of literal `\texttt` in figure scripts/PDFs, and linear $D_{\rm img}$ radial-drift formula | 4 |
 
-**Total: 633 test functions, 883 collected checks** (861 in the default fast
+**Total: 636 test functions, 886 collected checks** (864 in the default fast
 tier, 22 marked `slow`).
 
 ## Running the Tests
@@ -44,7 +44,7 @@ tier, 22 marked `slow`).
 python3 -m pytest tests -q
 ```
 
-### Exclude slow tests (default CI tier; 861 of 883 checks)
+### Exclude slow tests (default CI tier; 864 of 886 checks)
 ```bash
 python3 -m pytest tests -q -m "not slow"
 ```
@@ -66,7 +66,7 @@ python3 -m pytest tests/test_constants.py -v
 
 ## Test Tiers
 
-**Fast (default)**: 861 checks. No simulation is re-run; every value is read
+**Fast (default)**: 864 checks. No simulation is re-run; every value is read
   from a shipped archive, `results/audit.json`, or the manuscript source, or --
   in `test_operator_identities.py` -- recomputed from `sglsim` directly, which is
   the only way to notice an operator that disagrees with the text describing it.
@@ -88,7 +88,7 @@ Tests read from (but never write to):
 - `results/*.json` (26 headline files — all 17 `ext_*` archives ship an
   `npz`/`json` pair, plus `audit`, `precision`, `targets`, `kinematics`,
   `core_ablation`, `deflation_diag`, `kernel_convergence`, `uniform_disk`)
-- `results/parts/*.npz` (576 checkpoint files)
+- `results/parts/*.npz` (582 checkpoint files)
 - `results/cache/` (memoised forward operators and photon streams)
 - `paper/main.tex`
 - `paper/targets_table.tex`
@@ -100,7 +100,7 @@ Tests read from (but never write to):
 Measured on the four-core / 7 GB reference workstation with the memoised forward
 operators present under `results/cache/`:
 
-- **Fast tier** (`-m "not slow"`, 861 checks): ~5 s
+- **Fast tier** (`-m "not slow"`, 864 checks): ~5 s
 - **Slow tier** (`-m slow`, 22 checks): ~120 s
 - **Both tiers**: ~3 min
 

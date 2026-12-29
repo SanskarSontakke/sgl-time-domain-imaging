@@ -199,7 +199,7 @@ TARGETS = [
  ("Proxima Cen b","Proxima Centauri","M5.5V",1.301,14+29.7/60,-(62+41/60.),1.07,11.19,0.04857,0.65,"closest; ESPRESSO-confirmed",0.11,0.122,"anglada16"),
  ("Ross 128 b","Ross 128","M4V",3.375,11+47.7/60,0+48/60.,1.35,9.87,0.0496,1.38,"quiet host; near inner CHZ",0.12,0.168,"bonfils18"),
  ("GJ 1061 d","GJ 1061","M5.5V",3.67,3+36.0/60,-(44+31/60.),1.64,13.03,0.054,0.69,"temperate; compact multi-planet",0.06,0.120,"dreizler20"),
- ("Teegarden c","Teegarden's Star","M7V",3.831,2+53.0/60,16+53/60.,1.11,11.41,0.0443,0.37,"conservative HZ; low-flare host",0.04,0.089,"dreizler24"),
+ ("Teegarden c","Teegarden's Star","M7V",3.831,2+53.0/60,16+53/60.,1.11,11.41,0.0443,0.37,"conservative HZ; low-flare host",0.04,0.089,"zechmeister19"),
  ("GJ 273 b (Luyten b)","GJ 273","M3.5V",3.80,7+27.4/60,5+14/60.,2.89,18.65,0.0911,1.06,"near inner CHZ edge",0.10,0.290,"astudillo17"),
  ("tau Cet e (alt.)","tau Ceti","G8.5V",3.603,1+44.1/60,-(15+56/60.),3.93,162.9,0.538,1.71,"RV signal refuted (Figueira+ 25); illustrative dynamics row only",0.18,0.783,"feng17"),
 ]
@@ -418,8 +418,8 @@ if __name__ == "__main__":
         r"\resizebox{\textwidth}{!}{%",
         r"\begin{tabular}{lccccccccccccc}",
         r"\toprule",
-        r"Planet & Discovery & Host (SpT) & $z_0$ & $M_\star$ & $a$ & $M\sin i$ &",
-        r"$R_p$\,$\pm$\,disp.$^{d}$ & $S$ & $P$ & $D_{\rm img}$ &",
+        r"Planet & Discovery / Param. & Host (SpT) & $z_0$ & $M_\star$ & $a$ & $M\sin i^{d}$ &",
+        r"$R_p$\,$\pm$\,disp.$^{a,d}$ & $S$ & $P$ & $D_{\rm img}$ &",
         r"$\mathrm{SNR_C}$\,[range]$^{b}$ & $\beta_{\rm ecl}^{c}$ &",
         r"$\Delta v_{90}$ (face)$^{b}$ \\",
         r"& Reference & & (pc) & ($M_\odot$) & (au) & ($M_\oplus$) & ($R_\oplus$) &",
@@ -437,10 +437,12 @@ if __name__ == "__main__":
             flag += "\\textsuperscript{e}"
         host = r["host"].replace("tau Cet", r"$\tau$ Cet")
         snrlo, snrhi = r["SNRC_rule_bounded"]
-        lines.append("%s%s & \\citet{%s} & %s (%s) & %.2f & %.3f & %.4f & %.2f & "
+        cite_str = (r"\citet{anglada16}; \citet{faria22}" if r["disc_cite"] == "anglada16"
+                    else f"\\citet{{{r['disc_cite']}}}")
+        lines.append("%s%s & %s & %s (%s) & %.2f & %.3f & %.4f & %.2f & "
                      "%.2f\\,$\\pm$\\,%.2f & %.2f & %.2f & %.1f & "
                      "%.0f\\,[%.0f--%.0f] & %+.1f & %.2f (%.2f)\\\\" % (
-                         nm, flag, r["disc_cite"], host, r["spt"], r["d_pc"],
+                         nm, flag, cite_str, host, r["spt"], r["d_pc"],
                          r["m_star_msun"], r["a_au"], r["msini"],
                          r["Rp_nominal_R"], r["Rp_terr_1sigma_R"], r["S"], r["P_d"],
                          r["Dimg_km"], r["SNRC_nominal"], snrlo, snrhi,
@@ -462,9 +464,12 @@ if __name__ == "__main__":
               r"$\tau$~Cet~e ($0.09$--$0.13\,\mathrm{km\,s^{-1}}$).",
               r"\textbf{$^{c}$}$\beta_{\rm ecl}$ is the ecliptic latitude of the "
               r"antipodal focal direction, which sets the departure plane-change cost.",
-              r"\textbf{$^{d}$}Radii, stellar parameters and orbital elements are from the "
-              r"per-row discovery references; none of these planets transits, so "
-              r"$M\sin i$ (not $M$) is the observed quantity.",
+              r"\textbf{$^{d}$}Stellar parameters and orbital elements are from the "
+              r"per-row discovery/parameter references (Proxima~Cen~b uses "
+              r"\citet{faria22} for $M\sin i=1.07\,M_\oplus$; Teegarden~c uses "
+              r"\citet{zechmeister19} parameters); none of these planets transits, so "
+              r"$M\sin i$ (not $M$) is the observed quantity, and $R_p$ follows the "
+              r"Chen \& Kipping (2017) Terran relation.",
               r"\textbf{$^{e}$}\,$\tau$~Cet~e is listed for dynamics illustration only. "
               r"The NASA Exoplanet Archive carries its 162.9-day signal as a "
               r"\emph{false positive} after \citet{figueira25}, who attribute the "

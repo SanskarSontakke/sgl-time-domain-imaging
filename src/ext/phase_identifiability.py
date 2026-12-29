@@ -35,7 +35,7 @@ import expcommon as E
 from ext import extcommon as X
 
 
-LAM_GRID = np.logspace(-3, 5, 13)
+LAM_GRID = E.LAM_GRID_CV4
 KW_GRID = np.logspace(-5, 1, 25)
 
 
@@ -286,7 +286,7 @@ def main():
         (_want(lbl) and (fast or not (E.CACHE / f"pi_stage_{ck}.json").exists()))
         for lbl, ck in (("phi0", "phi0_deg"), ("tilt", "tilt_deg"), ("dp", "dP_over_P"))
     )
-    dats55 = _sim_batch_one_kernel(camp, sgl_pc, truthF, 0.55, seeds, nsub=E.NSUB) if need_geom else None
+    dats55 = [E.get_dat(camp, sgl_pc, truthF, sd, 0.55, nsub=E.NSUB) for sd in seeds] if need_geom else None
 
     def _run_geom_sweep(label, variants):
         ck = E.CACHE / f"pi_stage_{label}.json"
@@ -295,31 +295,50 @@ def main():
             X.log(f"Loaded cached {label} sweep.")
             return rows
         rows = []
-        for vlabel, F_v in variants:
+        for vlabel, F_fn in variants:
+            ck_v = E.CACHE / f"pi_stage_{label}_{vlabel}.json"
+            if ck_v.exists() and not fast:
+                row = json.loads(ck_v.read_text(encoding="utf-8"))
+                rows.append(row)
+                X.log(f"Loaded cached {label} {vlabel}: CV4 r_raw={row['r_raw_mean']:.4f}, r_circ={row['r_circ_mean']:.4f}")
+                continue
+            F_v = F_fn()
             rr, rc, sr, sc_m, dp = [], [], [], [], []
+            rr_fix, rc_fix = [], []
+            s_cv4_list, lams_cv4 = E.fit_cv4_batch(
+                F_v, camp, dats55, sc55, white=False, deflate=True, anchor=True, lam_grid=LAM_GRID)
             Av, Bv, _ = _batch_profiled_subset_passes(
                 F_v, camp, dats55, sc55, E.TAU_DAYS, all_p_g,
                 white=False, deflate=True, anchor=True)
             spec_v = X.SpectralNormalSolver(Av, LtL)
             for i in range(len(dats55)):
-                sv = spec_v.solve(Bv[i], 3e-3)
+                sv = s_cv4_list[i]
                 ev = S.eval_map_shift_invariant(sv, truth_c)
                 rr.append(ev["pearson_raw"]); rc.append(ev["pearson_circ_max"])
                 sr.append(ev["ssim_raw"]); sc_m.append(ev["ssim_circ_max"])
                 dp.append(ev["best_dphi_deg"])
+                ev_fix = S.eval_map_shift_invariant(spec_v.solve(Bv[i], 3e-3), truth_c)
+                rr_fix.append(ev_fix["pearson_raw"]); rc_fix.append(ev_fix["pearson_circ_max"])
             n = len(seeds)
-            rows.append(dict(
+            row = dict(
                 param=vlabel,
                 n=n,
                 r_raw_mean=float(np.mean(rr)),
                 r_raw_se=float(np.std(rr, ddof=1) / np.sqrt(n)),
                 r_circ_mean=float(np.mean(rc)),
                 r_circ_se=float(np.std(rc, ddof=1) / np.sqrt(n)),
+                r_raw_fix_mean=float(np.mean(rr_fix)),
+                r_circ_fix_mean=float(np.mean(rc_fix)),
+                lam_cv4_median=float(np.median(lams_cv4)),
                 ssim_raw_mean=float(np.mean(sr)),
                 ssim_circ_mean=float(np.mean(sc_m)),
                 best_dphi_deg_median=float(np.median(dp)),
-            ))
-            X.log(f"{label} {vlabel}: r_raw={np.mean(rr):.4f}, r_circ={np.mean(rc):.4f}, dphi={np.median(dp):+.1f} deg")
+            )
+            rows.append(row)
+            if not fast:
+                ck_v.write_text(json.dumps(row), encoding="utf-8")
+            X.log(f"{label} {vlabel}: CV4 r_raw={np.mean(rr):.4f}, r_circ={np.mean(rc):.4f} "
+                  f"(lam={np.median(lams_cv4):.3g}, fix={np.mean(rc_fix):.4f}), dphi={np.median(dp):+.1f} deg")
         if not fast:
             ck.write_text(json.dumps(rows), encoding="utf-8")
         return rows
@@ -332,10 +351,9 @@ def main():
     elif not _want("phi0"):
         phi_sweep = None
     else:
-        phi_variants = [(f"{p:g}", F_fid if p == 0 else S.build_F(camp, sgl_pc, nlat, nlon, phi0=np.deg2rad(p), nsub=4))
+        phi_variants = [(f"{p:g}", (lambda p=p: F_fid if p == 0 else S.build_F(camp, sgl_pc, nlat, nlon, phi0=np.deg2rad(p), nsub=4)))
                         for p in phi_vals]
         phi_sweep = _run_geom_sweep("phi0_deg", phi_variants)
-        del phi_variants
 
     tilt_vals = [0.0, 2.0, 5.0, 10.0, 20.0]
     ck_tilt = E.CACHE / "pi_stage_tilt_deg.json"
@@ -345,10 +363,9 @@ def main():
     elif not _want("tilt"):
         tilt_sweep = None
     else:
-        tilt_variants = [(f"{t:g}", F_fid if t == 0 else S.build_F(camp, sgl_pc, nlat, nlon, theta_pole=np.deg2rad(t), nsub=4))
+        tilt_variants = [(f"{t:g}", (lambda t=t: F_fid if t == 0 else S.build_F(camp, sgl_pc, nlat, nlon, theta_pole=np.deg2rad(t), nsub=4)))
                          for t in tilt_vals]
         tilt_sweep = _run_geom_sweep("tilt_deg", tilt_variants)
-        del tilt_variants
 
     dp_vals = [0.0, 1e-4, 5e-4, 1e-3, 3e-3]
     ck_dp = E.CACHE / "pi_stage_dP_over_P.json"
@@ -358,10 +375,9 @@ def main():
     elif not _want("dp"):
         period_sweep = None
     else:
-        dp_variants = [(f"{dp:g}", F_fid if dp == 0 else S.build_F(camp, sgl_pc, nlat, nlon, prot_assumed=S.PROT * (1.0 + dp), nsub=4))
+        dp_variants = [(f"{dp:g}", (lambda dp=dp: F_fid if dp == 0 else S.build_F(camp, sgl_pc, nlat, nlon, prot_assumed=S.PROT * (1.0 + dp), nsub=4)))
                        for dp in dp_vals]
         period_sweep = _run_geom_sweep("dP_over_P", dp_variants)
-        del dp_variants
 
     # 3. Matched-budget head-to-head: Paper I TDI vs Turyshev C3b/C3c-style coadds
     #    at fc in {0.25, 0.50, 0.70} (exact 50% included!), identical 87.3 d photons!
@@ -391,7 +407,7 @@ def main():
         if not (_want("mb") or _want(f"mb_{fc:.2f}")):
             continue
         sc = E.get_sigcl(fc, camp, sgl_pc, truthF)
-        dats = _sim_batch_one_kernel(camp, sgl_pc, truthF, fc, seeds, nsub=E.NSUB)
+        dats = [E.get_dat(camp, sgl_pc, truthF, sd, fc, nsub=E.NSUB) for sd in seeds]
         A_b, B_b, Y2_b = _batch_profiled_subset_passes(
             F_fid, camp, dats, sc, E.TAU_DAYS, all_p_cv, white=False, deflate=True, anchor=True)
         # Truth-blind 4-fold pass-blocked CV4 lambda selection for equirectangular TDI

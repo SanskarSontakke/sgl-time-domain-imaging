@@ -114,7 +114,7 @@ class TestEveryEntryIsFindable:
 
     def test_curated_table_covers_the_reference_list(self):
         keys = {k for _l, k, _b in _entries()}
-        assert len(keys) == 28, (
+        assert len(keys) == 30, (
             "the reference list changed size; SOURCES is curated per entry, so "
             "it has to be reviewed together with the change")
         missing = sorted(set(SOURCES) - keys)

@@ -29,11 +29,12 @@ def test_table7_matches_cadence_archives():
     rows = re.findall(
         r"^\s*([AB])\s*&\s*(\d+)\s*&\s*([\d.]+)\s*&\s*([\d.]+)\s*&\s*(?:\\bfseries\s*)?([\d.]+)\s*&"
         r"\s*\$(-?[\d.]+)\\pm([\d.]+)\$\s*&\s*\$(-?[\d.]+)\\pm([\d.]+)\$\s*&"
-        r"\s*\$(-?[\d.]+)\\pm([\d.]+)\$\s*&\s*\$(-?[\d.]+)\\pm([\d.]+)\$",
+        r"\s*\$(-?[\d.]+)\\pm([\d.]+)\$\s*&\s*\$(-?[\d.]+)\\pm([\d.]+)\$\s*&"
+        r"\s*\$(-?[\d.]+)\\pm([\d.]+)\$",
         body,
         re.M,
     )
-    assert len(rows) == 9, f"expected 9 rows in Table 7, found {len(rows)}"
+    assert len(rows) == 10, f"expected 10 rows in Table 7, found {len(rows)}"
     tol = 0.0006
     for row in rows:
         arm, mp_s, ts_s, eta_s, wall_s = row[:5]
@@ -43,7 +44,7 @@ def test_table7_matches_cadence_archives():
         assert abs(float(ts_s) - float(d["ts"][idx])) <= 0.1, (arm, mp_s, "ts")
         assert abs(float(eta_s) - float(d["duty"][idx])) <= 0.001, (arm, mp_s, "duty")
         assert abs(float(wall_s) - float(d["wall"][idx])) <= 0.01, (arm, mp_s, "wall")
-        for col_idx, key in enumerate(("r_profiled", "r_white", "r_b2", "r_b1")):
+        for col_idx, key in enumerate(("r_profiled", "r_white_cv4", "r_white", "r_b2", "r_b1")):
             arr = d[key][idx]
             mean_tex, se_tex = vals[2 * col_idx], vals[2 * col_idx + 1]
             mean_ref = float(arr.mean())
@@ -61,8 +62,8 @@ def test_table6_and_table9_have_no_blank_cells():
     tex = PAPER.read_text(encoding="utf-8")
 
     b6 = _extract_table_body(tex, "tab:ablation")
-    rows6 = re.findall(r"^[A-F]:.*?\\\\$", b6, re.M)
-    assert len(rows6) == 6
+    rows6 = re.findall(r"^(?:[A-F](?:\$'\$)?|\$\\mathrm\{F\}_\{\\rm fix\}\$):.*?\\\\$", b6, re.M)
+    assert len(rows6) == 12, f"expected 12 rows in Table 6, found {len(rows6)}"
     for row in rows6:
         assert "---" not in row, f"blank cell in Table 6 row: {row}"
 

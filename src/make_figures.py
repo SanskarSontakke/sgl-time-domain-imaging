@@ -203,13 +203,18 @@ def fig4_ssim_fc():
             mu = np.array([mse(arr[mi, i]) for i in range(len(fcs))])
             ax.errorbar(x, mu[:, 0], yerr=mu[:, 1], fmt="o-", color=COL[key],
                         label=LBL[key], ms=4, capsize=2, lw=1)
+    if "white_cv4_pearson" in d.files:
+        for ax, arr in ((axs[0], d["white_cv4_ssim"]), (axs[1], d["white_cv4_pearson"])):
+            mu = np.array([mse(arr[i]) for i in range(len(fcs))])
+            ax.errorbar(x, mu[:, 0], yerr=mu[:, 1], fmt="D--", color="#cc78bc",
+                        label="B3 white-noise GLS (CV4)", ms=3.5, capsize=2, lw=1)
     for ax in axs:
         ax.set_xlabel(r"realized cloud cover")
         ax.set_ylim(-0.05, 1.0)
         ax.axvline(0.5, color="0.8", lw=0.6)
     axs[0].set_ylabel("SSIM")
     axs[1].set_ylabel(r"Pearson $r$")
-    axs[1].legend(frameon=False, loc="upper right")
+    axs[1].legend(frameon=False, loc="upper right", fontsize=5.8)
     fig.tight_layout()
     fig.savefig(FIGS / "fig_ssim_fc.pdf")
     plt.close(fig)
@@ -222,10 +227,14 @@ def fig5_cadence():
     fig, axs = plt.subplots(1, 2, figsize=(7.0, 2.8))
     ax = axs[0]
     style = {"profiled": ("o", COL["profiled"], "-", 4.5),
+             "white_cv4": ("D", "#cc78bc", "--", 3.6),
              "white": ("s", COL["white"], "--", 4.0),
              "b2": ("^", COL["b2"], "-.", 4.0),
              "b1": ("v", COL["b1"], ":", 3.5)}
+    lbl_map = dict(LBL, white_cv4="B3 white-noise GLS (CV4)")
     for key, (mk, c, ls, ms) in style.items():
+        if "r_" + key not in arms["A"].files:
+            continue
         for j, arm in enumerate(("A", "B")):
             d = arms[arm]
             mu = np.array([mse(d["r_" + key][i])[0] for i in range(len(d["mp"]))])
@@ -238,16 +247,16 @@ def fig5_cadence():
     ax.set_title("(a) cadence law, both resource arms")
     ax.set_xticks(arms["A"]["mp"])
     ax.set_xticklabels([str(int(m)) for m in arms["A"]["mp"]])
-    ax.set_ylim(-0.05, 0.65)
+    ax.set_ylim(-0.05, 0.72)
     handles = [Line2D([], [], marker=mk, color=c, ls=ls, ms=ms, lw=1,
-                      label=LBL[k])
-               for k, (mk, c, ls, ms) in style.items()]
+                      label=lbl_map[k])
+               for k, (mk, c, ls, ms) in style.items() if "r_" + k in arms["A"].files]
     handles += [Line2D([], [], marker="o", color="0.15", ls="", ms=4,
                        label="arm A (8 h/pixel; 93.9 d at $M_p$=64)"),
                 Line2D([], [], marker="o", color="0.65", ls="", ms=4,
                        label="arm B (90 d)")]
-    ax.legend(handles=handles, frameon=False, fontsize=6.0, loc="upper left",
-              ncol=1, borderaxespad=0.4)
+    ax.legend(handles=handles, frameon=False, fontsize=5.3, loc="upper left",
+              ncol=1, borderaxespad=0.35)
 
     ax2 = axs[1]
     mp = np.array(led["neff_mp"], float)

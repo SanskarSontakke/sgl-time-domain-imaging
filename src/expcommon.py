@@ -195,7 +195,8 @@ def fit(solver, F, dat, camp, sigma_cl, white=False, deflate=True, anchor=True, 
     raise ValueError(solver)
 
 
-def fit_cv4_batch(F, camp, dats, sigma_cl, white=False, deflate=True, anchor=True, lam_grid=None):
+def fit_cv4_batch(F, camp, dats, sigma_cl, white=False, deflate=True, anchor=True,
+                  lam_grid=None, cache_prefix=None, chunk_mb=400.0):
     """Batched truth-blind 4-fold pass-blocked CV4 over LAM_GRID_CV4 for all seeds sharing (F, camp, sigma_cl)."""
     from scipy.linalg import cho_solve
     from ext import extcommon as X
@@ -205,21 +206,36 @@ def fit_cv4_batch(F, camp, dats, sigma_cl, white=False, deflate=True, anchor=Tru
     all_p = np.arange(camp.mp)
     nfolds = min(4, camp.mp)
     folds = np.array_split(all_p, nfolds)
-    A_full, B_full, _ = _batch_profiled_subset_passes(
-        F, camp, dats, sigma_cl, TAU_DAYS, all_p, white=white, deflate=deflate, anchor=anchor, chunk_mb=400.0)
     m = len(dats)
+    ck_full = Path(f"{cache_prefix}_full.npz") if cache_prefix else None
+    if ck_full is not None and ck_full.exists():
+        z = np.load(ck_full)
+        A_full, B_full = z["A"], z["B"]
+    else:
+        A_full, B_full, _ = _batch_profiled_subset_passes(
+            F, camp, dats, sigma_cl, TAU_DAYS, all_p, white=white, deflate=deflate, anchor=anchor, chunk_mb=chunk_mb)
+        if ck_full is not None:
+            np.savez(ck_full, A=A_full, B=B_full)
     cv_scores = np.zeros((m, len(grid)), dtype=np.float64)
-    for va in folds:
+    for fi, va in enumerate(folds):
+        ck_f = Path(f"{cache_prefix}_f{fi}.npz") if cache_prefix else None
+        if ck_f is not None and ck_f.exists():
+            cv_scores += np.load(ck_f)["scores"]
+            continue
         tr = np.setdiff1d(all_p, va)
         Atr, Btr, _ = _batch_profiled_subset_passes(
-            F, camp, dats, sigma_cl, TAU_DAYS, tr, white=white, deflate=deflate, anchor=anchor, chunk_mb=400.0)
+            F, camp, dats, sigma_cl, TAU_DAYS, tr, white=white, deflate=deflate, anchor=anchor, chunk_mb=chunk_mb)
         Ava, Bva, Y2va = _batch_profiled_subset_passes(
-            F, camp, dats, sigma_cl, TAU_DAYS, va, white=white, deflate=deflate, anchor=anchor, chunk_mb=400.0)
+            F, camp, dats, sigma_cl, TAU_DAYS, va, white=white, deflate=deflate, anchor=anchor, chunk_mb=chunk_mb)
         fsp = X.SpectralNormalSolver(Atr, LtL)
+        f_scores = np.zeros((m, len(grid)), dtype=np.float64)
         for j, lam in enumerate(grid):
             Xm = cho_solve(fsp._factor(float(lam)), Btr.T, check_finite=False).T
             rss = Y2va - 2.0 * np.sum(Bva * Xm, axis=1) + np.sum(Xm * (Xm @ Ava), axis=1)
-            cv_scores[:, j] += np.maximum(rss, 0.0)
+            f_scores[:, j] = np.maximum(rss, 0.0)
+        if ck_f is not None:
+            np.savez(ck_f, scores=f_scores)
+        cv_scores += f_scores
     sp = X.SpectralNormalSolver(A_full, LtL)
     s_list, lam_list = [], []
     for i in range(m):

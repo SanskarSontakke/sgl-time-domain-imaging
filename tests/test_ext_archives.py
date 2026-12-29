@@ -683,3 +683,84 @@ class TestCloudPhysicsArmNaming:
         cav = " ".join(j["caveats"]).lower()
         assert "static" in cav and "phase locking" in cav, (
             "the archive must state that its anchored arm has no rotational locking")
+
+
+class TestAuditParityAndPhysics:
+    """Regression gates for cross-script provenance, r(ell), and coronal physics."""
+
+    def test_cross_script_frozen_lambda_parity_and_cv4_le_oracle(self):
+        """Identical pupil_cell + frozen-3e-3 runs must agree to <1e-12 and CV4 <= Oracle."""
+        rp = ext_json("reg_parity")
+        ok = ext_json("optical_kernel_study")
+        pi = ext_json("phase_identifiability")
+        cl = np.load(D.RESULTS / "clouds.npz", allow_pickle=True)
+        ca = np.load(D.RESULTS / "component_ablation.npz", allow_pickle=True)
+
+        # Shared 9-point decade grid including lambda=1.0
+        assert len(rp["lam_grid"]) == 9
+        assert any(abs(float(x) - 1.0) < 1e-12 for x in rp["lam_grid"])
+
+        # Task 1a: f_c = 0.00, pupil_cell, eq, frozen lam=3e-3 parity
+        r_rp0 = float(rp["sweep_pupil_cell"]["fc_0.00"]["equirect_graph"]["frozen_3e3"]["r_mean"])
+        r_ok0 = float(ok["rung3_rotating_cloudfree"]["pupil_cell"]["r_fix_mean"])
+        r_pi0 = float(pi["so2_check"]["r_raw_nominal"])  # seed 0 check
+        assert abs(r_rp0 - r_ok0) < 1e-12, f"fc=0 frozen parity: rp={r_rp0} vs ok={r_ok0}"
+        r_rp0_s0 = float(rp["sweep_pupil_cell"]["fc_0.00"]["equirect_graph"]["frozen_3e3"]["r_per_seed"][0])
+        assert abs(r_rp0_s0 - r_pi0) < 1e-6, f"fc=0 seed0 frozen parity: rp={r_rp0_s0} vs pi={r_pi0}"
+
+        # Task 1b: f_c = 0.55, pupil_cell, eq, frozen lam=3e-3 parity
+        r_rp55 = float(rp["sweep_pupil_cell"]["fc_0.55"]["equirect_graph"]["frozen_3e3"]["r_mean"])
+        r_ok55 = float(ok["rung4_rotating_cloudy"]["fc_0.55"]["pupil_cell"]["r_fix_mean"])
+        r_ca55 = float(np.mean(ca["r_F_fix"]))
+        assert abs(r_rp55 - r_ok55) < 1e-12, f"fc=0.55 frozen parity: rp={r_rp55} vs ok={r_ok55}"
+        assert abs(r_rp55 - r_ca55) < 1e-12, f"fc=0.55 frozen parity: rp={r_rp55} vs ca={r_ca55}"
+
+        # Task 1c: f_c = 0.55, pupil_cell, eq, CV4 parity with Table 4
+        methods = [str(m) for m in cl["methods"]]
+        r_t4_0 = float(cl["pearson_mat"][methods.index("profiled"), 0].mean())
+        r_t4_55 = float(cl["pearson_mat"][methods.index("profiled"), 3].mean())
+        r_rp_cv4_0 = float(rp["sweep_pupil_cell"]["fc_0.00"]["equirect_graph"]["cv4_profiled"]["r_mean"])
+        r_rp_cv4_55 = float(rp["sweep_pupil_cell"]["fc_0.55"]["equirect_graph"]["cv4_profiled"]["r_mean"])
+        assert abs(r_rp_cv4_0 - r_t4_0) < 1e-4, f"fc=0 CV4 parity: rp={r_rp_cv4_0} vs T4={r_t4_0}"
+        assert abs(r_rp_cv4_55 - r_t4_55) < 1e-4, f"fc=0.55 CV4 parity: rp={r_rp_cv4_55} vs T4={r_t4_55}"
+
+        # Task 1d: CV4 <= Oracle strictly on every seed and ensemble mean
+        for fc_key, bases in rp["sweep_pupil_cell"].items():
+            for basis, blk in bases.items():
+                cv4_s = np.asarray(blk["cv4_profiled"]["r_per_seed"], dtype=float)
+                ora_s = np.asarray(blk["oracle_r"]["r_per_seed"], dtype=float)
+                assert np.all(cv4_s <= ora_s + 1e-12), (
+                    f"CV4 > Oracle for {fc_key}/{basis}: max diff={(cv4_s - ora_s).max()}"
+                )
+                assert cv4_s.mean() <= ora_s.mean() + 1e-12
+
+    def test_reg_parity_ell_bands_nyquist_and_no_rebound(self):
+        """r(ell) bands must stay <= Nyquist (18) and avoid polar-cap rebound."""
+        rp = ext_json("reg_parity")
+        bands = rp["ell_bands"]
+        assert max(b[1] for b in bands) <= 18, f"ell band exceeds Nyquist 18: {bands}"
+        fc55 = rp["sweep_pupil_cell"]["fc_0.55"]
+        for basis, blk in fc55.items():
+            br = blk["cv4_profiled"]["band_r_mean"]
+            keys = [f"{a}-{b}" for a, b in bands]
+            vals = [float(br[k]) for k in keys]
+            assert vals[-1] < vals[0], f"high-ell exceeds low-ell in {basis}: {br}"
+            assert vals[-1] <= vals[-2] + 0.05, f"spectral rebound in {basis}: {br}"
+
+    def test_corona_screen_formula_consistency(self):
+        """All reported coronal refraction numbers must derive from one formula."""
+        import sglsim as S
+        import ext.corona_screen as CS
+        h = ext_json("corona_screen")["headline"]
+        b_rsun = float(np.sqrt(2.0 * S.RG * S.Z) / S.RSUN)
+        dNdb = CS.column_density_gradient(b_rsun)
+        r_e = 2.8179e-15
+        a_1um = (r_e * (1e-6) ** 2 / (2.0 * np.pi)) * dNdb * 206265.0
+        a_10g = (r_e * (0.03) ** 2 / (2.0 * np.pi)) * dNdb * 206265.0
+        a_100m = (r_e * (3.0) ** 2 / (2.0 * np.pi)) * dNdb * 206265.0
+        lam_crit = np.sqrt(2.0 * np.pi / (r_e * dNdb))
+        assert h["deflection_at_1um_arcsec"] == pytest.approx(a_1um, rel=1e-3)
+        assert h["alpha_10GHz_arcsec"] == pytest.approx(a_10g, rel=1e-3)
+        assert h["alpha_100MHz_arcsec"] == pytest.approx(a_100m, rel=1e-3)
+        assert h["model_valid_below_m"] == pytest.approx(lam_crit, rel=1e-3)
+

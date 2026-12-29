@@ -211,7 +211,7 @@
    "ecc": 0.04,
    "note": "conservative HZ; low-flare host",
    "m_star_msun": 0.089,
-   "disc_cite": "dreizler24",
+   "disc_cite": "zechmeister19",
    "above_ck_transition": false,
    "Rp_nominal_R": 1.0398399167761283,
    "Rp_terr_1sigma_R": 0.04190554864607798,
