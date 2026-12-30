@@ -57,4 +57,12 @@ No validated spine number was changed; `results/legacy_compat.json` remains froz
 | R2-3 | `results/b2_variants.json:by_fc.*.{apparent_map_offset_mean,debias_factor,bias_from_offset_pred}` + §4.6 / §5.2 / Table 4 | Added exact definitions of `B2 (photo-norm)` and `B2 (slot-demean)` + exact bias identity `+0.308153 × 3.3333 = +1.027176` at `f_c=0.70`; explained super-unity artifacts and slot-demean disk-mean loss |
 | R2-4 | `paper/main.tex` §4.1 / §5.16 / §7(ii) | Dropped `"conservative"` for Eq. 7; noted `rho_1 = 4.21e-15` (numerically white) at `M_p=16` (`cov_parity_eq15` = Row `D'` = `0.5105`, `Δr = -0.0146 = -(F-D')`); split §7(ii) drift (`-0.0038`) from `f_J=0.05` static-Wiener surrogate (`-0.038`, `4.3%`) |
 
+### Round 3 §5.16 Label & Equality Reconciliation
+
+| Item | Archive Key / Location | Old -> New |
+| --- | --- | --- |
+| R3-1 | `ext_reg_parity.json:cov_parity_eq15.rho1_eq15` + §5.16 | Mislabelled `(tau=8 d; 1.07e-15 at tau=4 d)` -> archive-derived `4.21e-15` at fiducial `tau_cloud=4 d` (`8.34e-15` at `8 d`; `1.07e-15` at `2 d`) |
+| R3-2 | `ext_reg_parity.json:cov_parity_eq15.mp_16` + §5.16 + `tools/claims.py` | `"reproduces Row D' (0.5105) exactly and Δr=-0.0146 equals -(F-D')"` -> measured `r_eq15 = 0.510524` vs `D' = 0.510501` (`delta_eq15 = -0.014632` vs `-(F-D') = -0.014656`; max per-seed diff `5.26e-5`, residual `rho_1 = 3.33e-4` at `tau_eff = 0.683 d`) |
+
+
 

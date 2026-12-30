@@ -2555,6 +2555,17 @@
    "note": "harvested; also matches audit.json::components.extra_rows.F_fix.r.mean@4, ext_phase_identifiability.json::phi0_sweep[0].r_raw_fix_mean@4"
   },
   {
+   "id": "component-ablation-r-profiled-anchor-cv4-mean",
+   "kind": "value",
+   "quote": " $0.5105$; exact means $0.510524$ vs.\\ $0.510501$, max per-seed difference $5.26\\times10",
+   "shown": "0.510501",
+   "src": "component_ablation.npz",
+   "key": "r_D_profiled_anchor_cv4{mean}",
+   "digits": 6,
+   "scale": 1,
+   "note": "harvested; also matches ext_reg_parity.json::cov_parity_eq15.mp_16.r_Dp_mean_exact@6, audit.json::components.extra_rows.D_profiled_anchor_cv4.r.mean@6"
+  },
+  {
    "id": "component-ablation-r-profiled-anchor-cv4-median",
    "kind": "value",
    "quote": "exttt{eq} / $0.4970$ $Y_{\\ell m}$ vs.\\ $0.5133$ for \\texttt{point} at $f_c=0.55$ on th",
@@ -3578,6 +3589,17 @@
    "note": "harvested; also matches ext_optical_kernel_study.npz::r4_fc70_pt_gcv{mean}@4, ext_optical_kernel_study.json::rung4_rotating_cloudy.fc_0.70.point.r_gcv_mean@4"
   },
   {
+   "id": "ext-reg-parity-cov-parity-eq15-mp-16-r-eq15-mean-exact",
+   "kind": "value",
+   "quote": "$ ($0.5105$ vs.\\ $0.5105$; exact means $0.510524$ vs.\\ $0.510501$, max per-seed differen",
+   "shown": "0.510524",
+   "src": "ext_reg_parity.json",
+   "key": "cov_parity_eq15.mp_16.r_eq15_mean_exact",
+   "digits": 6,
+   "scale": 1,
+   "note": "harvested"
+  },
+  {
    "id": "ext-reg-parity-cov-parity-eq15-mp-64-delta-r-mean",
    "kind": "value",
    "quote": "r=-0.0256\\pm0.0503$,",
@@ -4139,17 +4161,6 @@
    "note": "harvested; also matches parts/lamsweep_f3_s2.npz::r[0]@4, ext_evidence_lambda.npz::r_cloudy[0]{max}@4"
   },
   {
-   "id": "lambda-sweep-f3-r-4-max",
-   "kind": "value",
-   "quote": "act profiling, white, anchored (CV4) & $0.5105\\pm0.0222$ & $0.2526\\pm0.0122$ & $0.2664",
-   "shown": "0.5105",
-   "src": "lambda_sweep_f3.npz",
-   "key": "r[4]{max}",
-   "digits": 4,
-   "scale": 1,
-   "note": "harvested; also matches parts/lamsweepxt_f3_s4.npz::r[2]@4, parts/cad_photons_c4_s4.npz::b2coarse_bias@4"
-  },
-  {
    "id": "lambda-sweep-f3-r-8-max",
    "kind": "value",
    "quote": "$[0.3626,\\,0.4786]$",
@@ -4192,17 +4203,6 @@
    "digits": 4,
    "scale": 1,
    "note": "harvested; also matches parts/lamsweep_f3_s0.npz::ssim[0]@4, parts/comp_s7.npz::E_profiled_free_pearson@4"
-  },
-  {
-   "id": "lambda-sweep-f3-ssim-0-se",
-   "kind": "value",
-   "quote": "($\\mathrm{F}-\\mathrm{D}'=+0.0147\\pm0.0042$,",
-   "shown": "0.0147",
-   "src": "lambda_sweep_f3.npz",
-   "key": "ssim[0]{se}",
-   "digits": 4,
-   "scale": 1,
-   "note": "harvested; also matches cadence_wallclock.npz::r_deflate{se}@4, audit.json::weather.ssim_recalc[3].sd@4"
   },
   {
    "id": "lambda-sweep-f3-ssim-6-sd",
@@ -5973,7 +5973,7 @@
    "key": "b2coarse_contrast",
    "digits": 4,
    "scale": 1,
-   "note": "harvested; also matches ext_reg_parity.json::cov_parity_eq15.mp_16.delta_r_mean@4"
+   "note": "harvested; also matches ext_reg_parity.json::cov_parity_eq15.mp_16.delta_r_mean@4, ext_reg_parity.json::cov_parity_eq15.mp_16.delta_r_mean_exact@4"
   },
   {
    "id": "parts-clouds-f0-s8-b1-ssim",
@@ -6337,6 +6337,17 @@
    "digits": 4,
    "scale": 1,
    "note": "harvested; also matches cadence_photons.npz::r_b1[4,3]@4, parts/clouds_f2_s8.npz::b1_ssim@4"
+  },
+  {
+   "id": "parts-comp-s5-fix-bias",
+   "kind": "value",
+   "quote": "$-(\\mathrm{F}-\\mathrm{D}')=-0.0147$",
+   "shown": "-0.0147",
+   "src": "parts/comp_s5.npz",
+   "key": "F_fix_bias",
+   "digits": 4,
+   "scale": 1,
+   "note": "harvested; also matches component_ablation.npz::bias_F_fix[5]@4, ext_reg_parity.json::cov_parity_eq15.mp_16.neg_F_minus_Dp_mean_exact@4"
   },
   {
    "id": "parts-comp-s6-deflate-pearson",

@@ -1314,6 +1314,11 @@ def main(argv=None) -> int:
         for e in spread_errs:
             print("FAIL:", e)
         rc = 1
+    eq_errs = check_exact_equality_claims(MANUSCRIPT.read_text(encoding="utf-8"))
+    if eq_errs:
+        for e in eq_errs:
+            print("FAIL:", e)
+        rc = 1
     return rc
 
 
@@ -1333,6 +1338,21 @@ def check_within_each_other(text: str) -> list[str]:
                 f"within-each-other mismatch: range [{lo}, {hi}] has spread "
                 f"{spread:.4f} > stated {bound:.4f}: {m.group(0)!r}"
             )
+    return errs
+
+
+def check_exact_equality_claims(text: str) -> list[str]:
+    """Flag unverified 'reproduces ... exactly' / 'equals -(F-D')' claims without tolerance."""
+    errs = []
+    banned = [
+        (r"reproduces\s+Row~?\$\\mathrm\{D\}'\$\s*\(0\.5105\)\s+exactly",
+         "cov_parity_eq15 vs Row D' differs by max 5.26e-5 per seed (not exact)"),
+        (r"equals\s+-\(\\mathrm\{F\}-\\mathrm\{D\}'\)",
+         "cov_parity_eq15 delta (-0.014632) vs -(F-D') (-0.014656) differs by max 5.26e-5 per seed"),
+    ]
+    for pat, msg in banned:
+        if re.search(pat, text):
+            errs.append(f"exact-equality claim violation: {msg}")
     return errs
 
 

@@ -296,5 +296,42 @@ def test_eq15_whiteness_and_sec7ii_drift_vs_j2():
     assert "0.038" in sec7 and "4.3" in sec7 and "does not relax the few-percent" in sec7
 
 
+def test_sec516_rho1_tau_labels_match_eq15():
+    """Round 3 #1: Every printed rho_1 in §5.16 must match Eq. 15 at its stated tau to 3 sig figs."""
+    import math
+    dt = 256 * (1800 + 45) / 86400.0
+    dphi1 = abs(((dt * 354.0 + 180.0) % 360.0) - 180.0)
+    expected = {
+        tau: float(math.exp(-dt / tau) * math.exp(-0.5 * (dphi1 / 12.0) ** 2 / 2.0))
+        for tau in (2, 4, 8)
+    }
+    cp = json.loads((RESULTS / "ext_reg_parity.json").read_text(encoding="utf-8"))["cov_parity_eq15"]
+    assert cp["tau_cloud_fiducial_days"] == 4.0
+    for tau in (2, 4, 8):
+        got = cp["rho1_eq15"][str(tau)]
+        assert abs(got - expected[tau]) / expected[tau] < 1e-12, (tau, got, expected[tau])
+    tex = PAPER.read_text(encoding="utf-8")
+    sec516 = tex.split(r"\label{sec:lamsens}")[1].split(r"\begin{table}")[0]
+    assert r"4.21\times10^{-15}$ at the fiducial $\tau_{\rm cloud}=4$~d" in sec516
+    assert r"8.34\times10^{-15}$ at $8$~d" in sec516
+    assert r"1.07\times10^{-15}$ at $2$~d" in sec516
+
+
+def test_sec516_cov_parity_eq15_vs_neg_F_minus_Dp_honest():
+    """Round 3 #2: §5.16 must not falsely claim exact equality; report measured 5.26e-5 diff."""
+    cp = json.loads((RESULTS / "ext_reg_parity.json").read_text(encoding="utf-8"))["cov_parity_eq15"]["mp_16"]
+    assert cp["equals_Dp_tol_1e12"] is False
+    assert abs(cp["max_abs_diff_vs_Dp"] - 5.257847e-05) < 1e-7
+    assert abs(cp["delta_r_mean_exact"] - (-0.0146324011)) < 1e-8
+    assert abs(cp["neg_F_minus_Dp_mean_exact"] - (-0.0146558025)) < 1e-8
+    tex = PAPER.read_text(encoding="utf-8")
+    sec516 = tex.split(r"\label{sec:lamsens}")[1].split(r"\begin{table}")[0]
+    assert "reproduces Row" not in sec516
+    assert "equals $-(\\mathrm{F}-\\mathrm{D}')$" not in sec516
+    assert r"5.26\times10^{-5}" in sec516
+    assert "0.510524" in sec516 and "0.510501" in sec516
+
+
+
 
 
