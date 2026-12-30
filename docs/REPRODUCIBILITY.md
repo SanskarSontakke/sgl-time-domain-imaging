@@ -64,5 +64,12 @@ No validated spine number was changed; `results/legacy_compat.json` remains froz
 | R3-1 | `ext_reg_parity.json:cov_parity_eq15.rho1_eq15` + §5.16 | Mislabelled `(tau=8 d; 1.07e-15 at tau=4 d)` -> archive-derived `4.21e-15` at fiducial `tau_cloud=4 d` (`8.34e-15` at `8 d`; `1.07e-15` at `2 d`) |
 | R3-2 | `ext_reg_parity.json:cov_parity_eq15.mp_16` + §5.16 + `tools/claims.py` | `"reproduces Row D' (0.5105) exactly and Δr=-0.0146 equals -(F-D')"` -> measured `r_eq15 = 0.510524` vs `D' = 0.510501` (`delta_eq15 = -0.014632` vs `-(F-D') = -0.014656`; max per-seed diff `5.26e-5`, residual `rho_1 = 3.33e-4` at `tau_eff = 0.683 d`) |
 
+### Round 4 §5.16 Kernel Declaration & Two-Step Causal Clause
+
+| Item | Archive Key / Location | Old -> New |
+| --- | --- | --- |
+| R4-1 | `ext_reg_parity.json:cov_parity_eq15_neff_matched` (alias `cov_parity_eq15`) + §5.16 | Conflated literal Eq. 15 (`rho_1=4.21e-15`) with implemented OU surrogate (`rho_1=3.33e-4`) -> emitted `kernel_form="ou_neff_matched"`, `tau_cloud_used=4.0`, `tau_eff` (`0.6828`/`0.5203 d`), `rho1_implemented` (`3.33e-4`/`5.97e-2`), `rho1_eq15_literal` (`4.21e-15`/`5.39e-20`), `neff_pf_target` (`15.99`/`56.90`), and rewrote §5.16 as explicit two-step statement |
+
+
 
 

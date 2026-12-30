@@ -6861,7 +6861,20 @@
       "max_abs_diff_vs_Dp": 5.257847e-05,
       "max_abs_diff_delta_vs_neg_F_minus_Dp": 5.257847e-05,
       "equals_Dp_tol_1e12": false,
-      "rho1_at_tau_eff": 0.0003333729317235287
+      "rho1_at_tau_eff": 0.0003333729317235287,
+      "kernel_form": "ou_neff_matched",
+      "tau_cloud_used": 4.0,
+      "tau_eff": 0.6828,
+      "dt_pass_days": 5.466666666666667,
+      "dphi1_deg": 135.2,
+      "rho1_implemented": 0.0003333729317235287,
+      "rho1_eq15_literal": 4.210853184443667e-15,
+      "rho1_eq15_literal_by_tau": {
+        "2": 1.073579741249326e-15,
+        "4": 4.210853184443667e-15,
+        "8": 8.339461259759176e-15
+      },
+      "neff_pf_target": 15.99
     },
     "mp_64": {
       "mp": 64,
@@ -6882,7 +6895,20 @@
       "fold_cloud_abs_corr_mean": 0.2078,
       "fold_cloud_abs_corr_median": 0.1754,
       "fold_cloud_abs_corr_p95": 0.4155,
-      "fold_cloud_abs_corr_max": 0.4637
+      "fold_cloud_abs_corr_max": 0.4637,
+      "kernel_form": "ou_neff_matched",
+      "tau_cloud_used": 4.0,
+      "tau_eff": 0.5203,
+      "dt_pass_days": 1.4666666666666666,
+      "dphi1_deg": 159.2,
+      "rho1_implemented": 0.05967234851607982,
+      "rho1_eq15_literal": 5.3866522179133436e-20,
+      "rho1_eq15_literal_by_tau": {
+        "2": 3.7331687932926695e-20,
+        "4": 5.3866522179133436e-20,
+        "8": 6.470526077182902e-20
+      },
+      "neff_pf_target": 56.9
     },
     "wall_time_s": 495.7,
     "tau_cloud_fiducial_days": 4.0,
@@ -6893,6 +6919,100 @@
       "2": 1.073579741249326e-15,
       "4": 4.210853184443667e-15,
       "8": 8.339461259759176e-15
-    }
+    },
+    "kernel_form": "ou_neff_matched",
+    "tau_cloud_used": 4.0
+  },
+  "cov_parity_eq15_neff_matched": {
+    "mp_16": {
+      "mp": 16,
+      "n_seeds": 10,
+      "ts_s": 1800.0,
+      "tau_ou_days": 4.0,
+      "tau_eq15_eff_days": 0.6828,
+      "neff_ou": 9.83,
+      "neff_eq15_pf": 15.99,
+      "r_ou_mean": 0.5252,
+      "r_ou_se": 0.0232,
+      "r_eq15_mean": 0.5105,
+      "r_eq15_se": 0.0222,
+      "delta_r_mean": -0.0146,
+      "delta_r_se": 0.0042,
+      "lam_ou_median": 10000.0,
+      "lam_eq15_median": 10000.0,
+      "fold_cloud_abs_corr_mean": 0.1308,
+      "fold_cloud_abs_corr_median": 0.105,
+      "fold_cloud_abs_corr_p95": 0.314,
+      "fold_cloud_abs_corr_max": 0.3671,
+      "tau_cloud_used_days": 4.0,
+      "r_eq15_mean_exact": 0.5105240811,
+      "r_Dp_mean_exact": 0.5105006797,
+      "delta_r_mean_exact": -0.0146324011,
+      "neg_F_minus_Dp_mean_exact": -0.0146558025,
+      "max_abs_diff_vs_Dp": 5.257847e-05,
+      "max_abs_diff_delta_vs_neg_F_minus_Dp": 5.257847e-05,
+      "equals_Dp_tol_1e12": false,
+      "rho1_at_tau_eff": 0.0003333729317235287,
+      "kernel_form": "ou_neff_matched",
+      "tau_cloud_used": 4.0,
+      "tau_eff": 0.6828,
+      "dt_pass_days": 5.466666666666667,
+      "dphi1_deg": 135.2,
+      "rho1_implemented": 0.0003333729317235287,
+      "rho1_eq15_literal": 4.210853184443667e-15,
+      "rho1_eq15_literal_by_tau": {
+        "2": 1.073579741249326e-15,
+        "4": 4.210853184443667e-15,
+        "8": 8.339461259759176e-15
+      },
+      "neff_pf_target": 15.99
+    },
+    "mp_64": {
+      "mp": 64,
+      "n_seeds": 6,
+      "ts_s": 450.0,
+      "tau_ou_days": 4.0,
+      "tau_eq15_eff_days": 0.5203,
+      "neff_ou": 12.11,
+      "neff_eq15_pf": 56.9,
+      "r_ou_mean": 0.5189,
+      "r_ou_se": 0.0313,
+      "r_eq15_mean": 0.4933,
+      "r_eq15_se": 0.038,
+      "delta_r_mean": -0.0256,
+      "delta_r_se": 0.0503,
+      "lam_ou_median": 10000.0,
+      "lam_eq15_median": 10000.0,
+      "fold_cloud_abs_corr_mean": 0.2078,
+      "fold_cloud_abs_corr_median": 0.1754,
+      "fold_cloud_abs_corr_p95": 0.4155,
+      "fold_cloud_abs_corr_max": 0.4637,
+      "kernel_form": "ou_neff_matched",
+      "tau_cloud_used": 4.0,
+      "tau_eff": 0.5203,
+      "dt_pass_days": 1.4666666666666666,
+      "dphi1_deg": 159.2,
+      "rho1_implemented": 0.05967234851607982,
+      "rho1_eq15_literal": 5.3866522179133436e-20,
+      "rho1_eq15_literal_by_tau": {
+        "2": 3.7331687932926695e-20,
+        "4": 5.3866522179133436e-20,
+        "8": 6.470526077182902e-20
+      },
+      "neff_pf_target": 56.9
+    },
+    "wall_time_s": 495.7,
+    "tau_cloud_fiducial_days": 4.0,
+    "eq15_dt_days": 5.466667,
+    "eq15_dphi1_deg": 135.2,
+    "eq15_Lc_deg": 12.0,
+    "rho1_eq15": {
+      "2": 1.073579741249326e-15,
+      "4": 4.210853184443667e-15,
+      "8": 8.339461259759176e-15
+    },
+    "kernel_form": "ou_neff_matched",
+    "tau_cloud_used": 4.0,
+    "alias_note": "Canonical key for the Neff-matched OU surrogate arm; 'cov_parity_eq15' is retained as a backward-compatible alias."
   }
 }

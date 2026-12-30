@@ -1848,7 +1848,7 @@
    "key": "pearson_mat[5,2]{sd}",
    "digits": 4,
    "scale": 1,
-   "note": "harvested; also matches ext_reg_parity.json::cov_parity_eq15.mp_64.delta_r_se@4"
+   "note": "harvested; also matches ext_reg_parity.json::cov_parity_eq15.mp_64.delta_r_se@4, ext_reg_parity.json::cov_parity_eq15_neff_matched.mp_64.delta_r_se@4"
   },
   {
    "id": "clouds-pearson-mat-max",
@@ -3589,6 +3589,17 @@
    "note": "harvested; also matches ext_optical_kernel_study.npz::r4_fc70_pt_gcv{mean}@4, ext_optical_kernel_study.json::rung4_rotating_cloudy.fc_0.70.point.r_gcv_mean@4"
   },
   {
+   "id": "ext-reg-parity-cov-parity-eq15-eq15-dphi1-deg",
+   "kind": "value",
+   "quote": "$\\Delta\\phi_1=135.2^\\circ$,",
+   "shown": "135.2",
+   "src": "ext_reg_parity.json",
+   "key": "cov_parity_eq15.eq15_dphi1_deg",
+   "digits": 1,
+   "scale": 1,
+   "note": "harvested; also matches ext_reg_parity.json::cov_parity_eq15.mp_16.dphi1_deg@1, ext_reg_parity.json::cov_parity_eq15_neff_matched.eq15_dphi1_deg@1"
+  },
+  {
    "id": "ext-reg-parity-cov-parity-eq15-mp-16-r-eq15-mean-exact",
    "kind": "value",
    "quote": "$ ($0.5105$ vs.\\ $0.5105$; exact means $0.510524$ vs.\\ $0.510501$, max per-seed differen",
@@ -3597,7 +3608,7 @@
    "key": "cov_parity_eq15.mp_16.r_eq15_mean_exact",
    "digits": 6,
    "scale": 1,
-   "note": "harvested"
+   "note": "harvested; also matches ext_reg_parity.json::cov_parity_eq15_neff_matched.mp_16.r_eq15_mean_exact@6"
   },
   {
    "id": "ext-reg-parity-cov-parity-eq15-mp-64-delta-r-mean",
@@ -3608,7 +3619,7 @@
    "key": "cov_parity_eq15.mp_64.delta_r_mean",
    "digits": 4,
    "scale": 1,
-   "note": "harvested"
+   "note": "harvested; also matches ext_reg_parity.json::cov_parity_eq15_neff_matched.mp_64.delta_r_mean@4"
   },
   {
    "id": "ext-reg-parity-cov-parity-eq15-mp-64-r-eq15-mean",
@@ -3619,7 +3630,7 @@
    "key": "cov_parity_eq15.mp_64.r_eq15_mean",
    "digits": 4,
    "scale": 1,
-   "note": "harvested"
+   "note": "harvested; also matches ext_reg_parity.json::cov_parity_eq15_neff_matched.mp_64.r_eq15_mean@4"
   },
   {
    "id": "ext-reg-parity-fc55-pc-ylm-seeds-sd",
@@ -4246,7 +4257,7 @@
    "key": "band_truth_sd{mean}",
    "digits": 4,
    "scale": 1,
-   "note": "harvested; also matches ext_reg_parity.json::cov_parity_eq15.mp_16.fold_cloud_abs_corr_mean@4, lambda_sweep_f0.npz::bias[1]{se}@4"
+   "note": "harvested; also matches ext_reg_parity.json::cov_parity_eq15.mp_16.fold_cloud_abs_corr_mean@4, ext_reg_parity.json::cov_parity_eq15_neff_matched.mp_16.fold_cloud_abs_corr_mean@4"
   },
   {
    "id": "latband-band-truth-sd-sd",
@@ -5523,6 +5534,17 @@
    "digits": 2,
    "scale": 1,
    "note": "harvested; also matches ledger.npz::neff_spacing_d[1,1]@2, ledger.npz::neff_spacing_d[2,1]@2"
+  },
+  {
+   "id": "ledger-neff-spacing-d-0-2",
+   "kind": "value",
+   "quote": "t=5.466667$~d,",
+   "shown": "5.466667",
+   "src": "ledger.npz",
+   "key": "neff_spacing_d[0,2]",
+   "digits": 6,
+   "scale": 1,
+   "note": "harvested; also matches ledger.npz::neff_spacing_d[1,2]@6, ledger.npz::neff_spacing_d[2,2]@6"
   },
   {
    "id": "ledger-ts-5",

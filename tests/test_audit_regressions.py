@@ -326,10 +326,40 @@ def test_sec516_cov_parity_eq15_vs_neg_F_minus_Dp_honest():
     assert abs(cp["neg_F_minus_Dp_mean_exact"] - (-0.0146558025)) < 1e-8
     tex = PAPER.read_text(encoding="utf-8")
     sec516 = tex.split(r"\label{sec:lamsens}")[1].split(r"\begin{table}")[0]
-    assert "reproduces Row" not in sec516
+    assert "reproduces Row" not in sec516.replace("rather than exactly reproduces Row", "")
     assert "equals $-(\\mathrm{F}-\\mathrm{D}')$" not in sec516
     assert r"5.26\times10^{-5}" in sec516
     assert "0.510524" in sec516 and "0.510501" in sec516
+
+
+def test_cov_parity_kernel_form_and_white_claim():
+    """Round 4: Verify kernel_form='ou_neff_matched', rho1_implemented==exp(-dt/tau_eff) to 1e-12, and white-claim scoping."""
+    import math
+    rp = json.loads((RESULTS / "ext_reg_parity.json").read_text(encoding="utf-8"))
+    cp = rp["cov_parity_eq15_neff_matched"]
+    alias = rp["cov_parity_eq15"]
+    assert cp["kernel_form"] == "ou_neff_matched"
+    assert alias["kernel_form"] == "ou_neff_matched"
+    for key, neff_exp in (("mp_16", 15.99), ("mp_64", 56.90)):
+        blk = cp[key]
+        assert blk["kernel_form"] == "ou_neff_matched"
+        assert blk["tau_cloud_used"] == 4.0
+        assert blk["neff_pf_target"] == neff_exp
+        expected_rho1 = math.exp(-blk["dt_pass_days"] / blk["tau_eff"])
+        assert abs(blk["rho1_implemented"] - expected_rho1) < 1e-12, (key, blk["rho1_implemented"], expected_rho1)
+        assert blk["rho1_eq15_literal"] < 1e-10
+    tex = PAPER.read_text(encoding="utf-8")
+    sec516 = tex.split(r"\label{sec:lamsens}")[1].split(r"\begin{table}")[0]
+    assert "cov\\_parity\\_eq15\\_neff\\_matched" in sec516
+    assert "ou\\_neff\\_matched" in sec516
+    # Ensure 'numerically white' is attached to literal Eq. 15 (rho_1 < 1e-10), not to ou_neff_matched
+    assert "(a)~literal Eq.~\\ref{eq:neffpf}" in sec516
+    idx_white = sec516.index("numerically white")
+    idx_step_b = sec516.index("(b)~the parity arm actually implements")
+    assert idx_white < idx_step_b
+    assert r"3.33\times10^{-4}" in sec516[idx_step_b:]
+    assert r"5.97\times10^{-2}" in sec516[idx_step_b:]
+
 
 
 
