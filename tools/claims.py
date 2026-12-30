@@ -1309,7 +1309,31 @@ def main(argv=None) -> int:
         print(f"FAIL: {cov['short-unvouched']} numbers dodge the ledger only for "
               f"being short, above the {args.max_short_unvouched} ceiling")
         rc = 1
+    spread_errs = check_within_each_other(MANUSCRIPT.read_text(encoding="utf-8"))
+    if spread_errs:
+        for e in spread_errs:
+            print("FAIL:", e)
+        rc = 1
     return rc
+
+
+def check_within_each_other(text: str) -> list[str]:
+    """Flag any 'a--b ... within X of each other' claim whose range exceeds X."""
+    errs = []
+    pat = re.compile(
+        r"\$?(-?\d+\.\d+)\$?\s*(?:--|–|to)\s*\$?(-?\d+\.\d+)\$?[^.;]{0,60}?"
+        r"within\s+\$?(\d+\.\d+)\$?\s+of\s+each\s+other",
+        re.I,
+    )
+    for m in pat.finditer(text):
+        lo, hi, bound = float(m.group(1)), float(m.group(2)), float(m.group(3))
+        spread = abs(hi - lo)
+        if spread > bound + 1e-4:
+            errs.append(
+                f"within-each-other mismatch: range [{lo}, {hi}] has spread "
+                f"{spread:.4f} > stated {bound:.4f}: {m.group(0)!r}"
+            )
+    return errs
 
 
 if __name__ == "__main__":

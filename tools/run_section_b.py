@@ -458,31 +458,62 @@ def run_b9_b2_variants(camp, sgl_pc, truthF, truth_c, seeds):
     out = {}
     for fc in (0.0, 0.25, 0.40, 0.55, 0.70):
         dats = [E.get_dat(camp, sgl_pc, truthF, sd, fc, nsub=16) for sd in seeds]
+        m_true = (1.0 - fc) * truth_c.ravel() + fc * S.ACLOUD
         fc_row = {}
         for mode in ("none", "photometric", "slot_demean"):
-            rs, b_pre, b_post, ssims, cons = [], [], [], [], []
+            rs, b_pre, m_off, b_post, ssims, cons = [], [], [], [], [], []
             for d in dats:
                 m_hat = S.reconstruct_phasebin(d, camp, sgl_pc, NLAT, NLON, nbins=16, Kw=3e-3, norm_mode=mode)
                 s_hat = S.debias_cloud(m_hat, fc) if mode != "slot_demean" else m_hat
                 ev = _eval_full(s_hat, truth_c)
                 rs.append(ev["r"])
                 b_pre.append(float(np.mean(m_hat - truth_c.ravel())))
+                m_off.append(float(np.mean(m_hat - m_true)))
                 b_post.append(float(ev["bias"]))
                 ssims.append(float(ev["ssim"]))
                 cons.append(float(ev["contrast"]))
+            debias_factor = 1.0 / (1.0 - fc) if fc < 1.0 else float("inf")
+            off_mean = float(np.mean(m_off))
+            bias_mean = float(np.mean(b_post))
             fc_row[mode] = dict(
                 r_mean=round(float(np.mean(rs)), 4),
                 r_se=round(float(np.std(rs, ddof=1) / np.sqrt(len(seeds))), 4),
                 bias_pre_debias_mean=round(float(np.mean(b_pre)), 4),
-                bias_post_debias_mean=round(float(np.mean(b_post)), 4),
+                apparent_map_offset_mean=round(off_mean, 6),
+                debias_factor=round(debias_factor, 4),
+                bias_from_offset_pred=round(off_mean * debias_factor, 6) if mode != "slot_demean" else None,
+                bias_post_debias_mean=round(bias_mean, 6),
                 bias_post_debias_se=round(float(np.std(b_post, ddof=1) / np.sqrt(len(seeds))), 4),
                 ssim_mean=round(float(np.mean(ssims)), 4),
                 contrast_mean=round(float(np.mean(cons)), 4),
             )
         out[f"fc_{fc:.2f}"] = fc_row
         X.log(f"  fc={fc:.2f}: none(r={fc_row['none']['r_mean']:.4f}, bias={fc_row['none']['bias_post_debias_mean']:+.4f}) | "
-              f"photo(r={fc_row['photometric']['r_mean']:.4f}, bias={fc_row['photometric']['bias_post_debias_mean']:+.4f}) | "
+              f"photo(r={fc_row['photometric']['r_mean']:.4f}, bias={fc_row['photometric']['bias_post_debias_mean']:+.4f}, off={fc_row['photometric']['apparent_map_offset_mean']:+.4f}) | "
               f"demean(r={fc_row['slot_demean']['r_mean']:.4f}, bias={fc_row['slot_demean']['bias_post_debias_mean']:+.4f})")
+
+    # Derive canonical slot phase cadence from results/ledger.npz
+    import math
+    lz = np.load(ROOT / "results" / "ledger.npz")
+    i_fid = int(np.where(lz["mp"] == 16)[0][0])
+    ts_fid = int(round(float(lz["ts"][i_fid])))
+    slot_s = ts_fid + int(round(float(S.T_OVERHEAD)))
+    prot_s = int(round(float(S.PROT)))
+    g_s = math.gcd(slot_s, prot_s)
+    ledger_phase_cadence = dict(
+        ts_s=ts_fid,
+        overhead_s=int(round(float(S.T_OVERHEAD))),
+        slot_s=slot_s,
+        prot_s=prot_s,
+        gcd_s=g_s,
+        phase_step_deg=round(360.0 * slot_s / prot_s, 4),
+        slots_per_turn=round(prot_s / slot_s, 2),
+        distinct_phases_mod_prot=int(prot_s // g_s),
+        n_slots_campaign=int(camp.nbins_tot),
+        nbins_b2=16,
+        bin_width_deg=round(360.0 / 16.0, 2),
+        zero_overhead_phases_per_turn=int(round(prot_s / ts_fid)),
+    )
 
     res = dict(
         n_seeds=len(seeds),
@@ -490,12 +521,14 @@ def run_b9_b2_variants(camp, sgl_pc, truthF, truth_c, seeds):
         kw=3e-3,
         kernel="pupil_cell",
         wall_time_s=round(time.time() - t0, 1),
+        ledger_phase_cadence=ledger_phase_cadence,
         by_fc=out,
         note=(
             "Original B2 ('none') exhibits +1.185 post-debias bias at fc=0.70 due to "
-            "1/(1-fc) amplification of pre-debias positive offset. 'photometric' "
-            "normalizes kernel DC gain and fills unobserved pixels with the on-disk "
-            "baseline; 'slot_demean' removes each slot's active mean before binning."
+            "1/(1-fc) amplification of pre-debias apparent-map offset <m_hat>-<m>. "
+            "'photometric' normalizes kernel DC gain and fills unobserved pixels with "
+            "the on-disk baseline (+1.027 at fc=0.70 = +0.3082 * 3.333); 'slot_demean' "
+            "removes each slot's active mean before binning (losing the anchored disk-mean mode)."
         ),
     )
     (ROOT / "results" / "b2_variants.json").write_text(json.dumps(res, indent=2) + "\n", encoding="utf-8")

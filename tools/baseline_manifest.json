@@ -5511,28 +5511,37 @@
   "by_fc": {
    "fc_0.00": {
     "none": {
-     "bias_post_debias_mean": 0.0402,
+     "apparent_map_offset_mean": 0.04018,
+     "bias_from_offset_pred": 0.04018,
+     "bias_post_debias_mean": 0.04018,
      "bias_post_debias_se": 0.0001,
      "bias_pre_debias_mean": 0.0402,
      "contrast_mean": 0.7062,
+     "debias_factor": 1.0,
      "r_mean": 0.6589,
      "r_se": 0.0005,
      "ssim_mean": 0.4783
     },
     "photometric": {
-     "bias_post_debias_mean": 0.0179,
+     "apparent_map_offset_mean": 0.017924,
+     "bias_from_offset_pred": 0.017924,
+     "bias_post_debias_mean": 0.017924,
      "bias_post_debias_se": 0.0001,
      "bias_pre_debias_mean": 0.0179,
      "contrast_mean": 0.7034,
+     "debias_factor": 1.0,
      "r_mean": 0.6599,
      "r_se": 0.0005,
      "ssim_mean": 0.4815
     },
     "slot_demean": {
-     "bias_post_debias_mean": -0.214,
+     "apparent_map_offset_mean": -0.213956,
+     "bias_from_offset_pred": null,
+     "bias_post_debias_mean": -0.213956,
      "bias_post_debias_se": 0.0001,
      "bias_pre_debias_mean": -0.214,
      "contrast_mean": 0.2062,
+     "debias_factor": 1.0,
      "r_mean": 0.7669,
      "r_se": 0.0006,
      "ssim_mean": 0.0275
@@ -5540,28 +5549,37 @@
    },
    "fc_0.25": {
     "none": {
-     "bias_post_debias_mean": 0.1615,
+     "apparent_map_offset_mean": 0.121132,
+     "bias_from_offset_pred": 0.161509,
+     "bias_post_debias_mean": 0.161509,
      "bias_post_debias_se": 0.0067,
      "bias_pre_debias_mean": 0.2244,
      "contrast_mean": 0.6517,
+     "debias_factor": 1.3333,
      "r_mean": 0.2698,
      "r_se": 0.01,
      "ssim_mean": 0.1386
     },
     "photometric": {
-     "bias_post_debias_mean": 0.1219,
+     "apparent_map_offset_mean": 0.091442,
+     "bias_from_offset_pred": 0.121923,
+     "bias_post_debias_mean": 0.121923,
      "bias_post_debias_se": 0.0058,
      "bias_pre_debias_mean": 0.1947,
      "contrast_mean": 0.6489,
+     "debias_factor": 1.3333,
      "r_mean": 0.2694,
      "r_se": 0.0097,
      "ssim_mean": 0.1409
     },
     "slot_demean": {
-     "bias_post_debias_mean": -0.2055,
+     "apparent_map_offset_mean": -0.308741,
+     "bias_from_offset_pred": null,
+     "bias_post_debias_mean": -0.205507,
      "bias_post_debias_se": 0.0003,
      "bias_pre_debias_mean": -0.2055,
      "contrast_mean": 0.1643,
+     "debias_factor": 1.3333,
      "r_mean": 0.4691,
      "r_se": 0.0085,
      "ssim_mean": 0.0504
@@ -5569,28 +5587,37 @@
    },
    "fc_0.40": {
     "none": {
-     "bias_post_debias_mean": 0.3392,
+     "apparent_map_offset_mean": 0.203514,
+     "bias_from_offset_pred": 0.33919,
+     "bias_post_debias_mean": 0.33919,
      "bias_post_debias_se": 0.0093,
      "bias_pre_debias_mean": 0.3687,
      "contrast_mean": 0.5945,
+     "debias_factor": 1.6667,
      "r_mean": 0.1628,
      "r_se": 0.0123,
      "ssim_mean": 0.0682
     },
     "photometric": {
-     "bias_post_debias_mean": 0.2789,
+     "apparent_map_offset_mean": 0.167313,
+     "bias_from_offset_pred": 0.278855,
+     "bias_post_debias_mean": 0.278855,
      "bias_post_debias_se": 0.0078,
      "bias_pre_debias_mean": 0.3325,
      "contrast_mean": 0.5915,
+     "debias_factor": 1.6667,
      "r_mean": 0.1625,
      "r_se": 0.0121,
      "ssim_mean": 0.0698
     },
     "slot_demean": {
-     "bias_post_debias_mean": -0.1985,
+     "apparent_map_offset_mean": -0.363659,
+     "bias_from_offset_pred": null,
+     "bias_post_debias_mean": -0.198483,
      "bias_post_debias_se": 0.0003,
      "bias_pre_debias_mean": -0.1985,
      "contrast_mean": 0.1326,
+     "debias_factor": 1.6667,
      "r_mean": 0.3461,
      "r_se": 0.0065,
      "ssim_mean": 0.0582
@@ -5598,28 +5625,37 @@
    },
    "fc_0.55": {
     "none": {
-     "bias_post_debias_mean": 0.6307,
+     "apparent_map_offset_mean": 0.283831,
+     "bias_from_offset_pred": 0.630735,
+     "bias_post_debias_mean": 0.630735,
      "bias_post_debias_se": 0.0118,
      "bias_pre_debias_mean": 0.5109,
      "contrast_mean": 0.5277,
+     "debias_factor": 2.2222,
      "r_mean": 0.0964,
      "r_se": 0.0126,
      "ssim_mean": 0.0317
     },
     "photometric": {
-     "bias_post_debias_mean": 0.5366,
+     "apparent_map_offset_mean": 0.241465,
+     "bias_from_offset_pred": 0.53659,
+     "bias_post_debias_mean": 0.53659,
      "bias_post_debias_se": 0.009,
      "bias_pre_debias_mean": 0.4686,
      "contrast_mean": 0.5241,
+     "debias_factor": 2.2222,
      "r_mean": 0.0961,
      "r_se": 0.0125,
      "ssim_mean": 0.0328
     },
     "slot_demean": {
-     "bias_post_debias_mean": -0.1916,
+     "apparent_map_offset_mean": -0.418676,
+     "bias_from_offset_pred": null,
+     "bias_post_debias_mean": -0.19156,
      "bias_post_debias_se": 0.0003,
      "bias_pre_debias_mean": -0.1916,
      "contrast_mean": 0.1005,
+     "debias_factor": 2.2222,
      "r_mean": 0.2518,
      "r_se": 0.0075,
      "ssim_mean": 0.0592
@@ -5627,28 +5663,37 @@
    },
    "fc_0.70": {
     "none": {
-     "bias_post_debias_mean": 1.185,
+     "apparent_map_offset_mean": 0.355513,
+     "bias_from_offset_pred": 1.185044,
+     "bias_post_debias_mean": 1.185044,
      "bias_post_debias_se": 0.0142,
      "bias_pre_debias_mean": 0.6446,
      "contrast_mean": 0.3951,
+     "debias_factor": 3.3333,
      "r_mean": 0.0419,
      "r_se": 0.0103,
      "ssim_mean": 0.0115
     },
     "photometric": {
-     "bias_post_debias_mean": 1.0272,
+     "apparent_map_offset_mean": 0.308153,
+     "bias_from_offset_pred": 1.027176,
+     "bias_post_debias_mean": 1.027176,
      "bias_post_debias_se": 0.0111,
      "bias_pre_debias_mean": 0.5972,
      "contrast_mean": 0.3897,
+     "debias_factor": 3.3333,
      "r_mean": 0.0416,
      "r_se": 0.0102,
      "ssim_mean": 0.0121
     },
     "slot_demean": {
-     "bias_post_debias_mean": -0.1851,
+     "apparent_map_offset_mean": -0.47416,
+     "bias_from_offset_pred": null,
+     "bias_post_debias_mean": -0.185103,
      "bias_post_debias_se": 0.0003,
      "bias_pre_debias_mean": -0.1851,
      "contrast_mean": 0.0689,
+     "debias_factor": 3.3333,
      "r_mean": 0.1733,
      "r_se": 0.0097,
      "ssim_mean": 0.0562
@@ -5657,9 +5702,23 @@
   },
   "kernel": "pupil_cell",
   "kw": 0.003,
+  "ledger_phase_cadence": {
+   "bin_width_deg": 22.5,
+   "distinct_phases_mod_prot": 1920,
+   "gcd_s": 45,
+   "n_slots_campaign": 4096,
+   "nbins_b2": 16,
+   "overhead_s": 45,
+   "phase_step_deg": 7.6875,
+   "prot_s": 86400,
+   "slot_s": 1845,
+   "slots_per_turn": 46.83,
+   "ts_s": 1800,
+   "zero_overhead_phases_per_turn": 48
+  },
   "n_seeds": 10,
   "nbins": 16,
-  "note": "Original B2 ('none') exhibits +1.185 post-debias bias at fc=0.70 due to 1/(1-fc) amplification of pre-debias positive offset. 'photometric' normalizes kernel DC gain and fills unobserved pixels with the on-disk baseline; 'slot_demean' removes each slot's active mean before binning.",
+  "note": "Original B2 ('none') exhibits +1.185 post-debias bias at fc=0.70 due to 1/(1-fc) amplification of pre-debias apparent-map offset <m_hat>-<m>. 'photometric' normalizes kernel DC gain and fills unobserved pixels with the on-disk baseline (+1.027 at fc=0.70 = +0.3082 * 3.333); 'slot_demean' removes each slot's active mean before binning (losing the anchored disk-mean mode).",
   "wall_time_s": 4.5
  },
  "cadence_controls_photons.npz": {

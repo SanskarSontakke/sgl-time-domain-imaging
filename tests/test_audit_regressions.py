@@ -235,4 +235,66 @@ def test_b8_phase_shift_and_between_chi2_archive():
     assert len(bt) == 5 and bt[-1]["delta_chi2_vs_zero_mean"] > 10.0
 
 
+def test_sec514_no_false_within_each_other_claim():
+    """Round 2 #1: No 'within X of each other' sentence may understate the archived max-min spread."""
+    tex = PAPER.read_text(encoding="utf-8")
+    # Ensure §5.14 reports exact deltas vs fiducial and full spread 0.0106
+    assert "within $0.006$ of the fiducial" in tex
+    assert "full spread $0.0106$" in tex
+    assert not re.search(r"within\s+\$?0\.006\$?\s+of\s+each\s+other", tex)
+    # Generic guard: Table 11 cloud-free spread must match 0.0106
+    t11 = _extract_table_body(tex, "tab:morph")
+    r_cf = [float(x) for x in re.findall(r"&\s*\$?(0\.9\d+)\s*\\pm", t11)]
+    assert len(r_cf) == 3
+    spread = max(r_cf) - min(r_cf)
+    assert abs(spread - 0.0106) < 1e-4
+
+
+def test_sec46_ledger_phase_cadence_includes_overhead():
+    """Round 2 #2: §4.6 phase-count math must include 45 s overhead (1845 s slot, 1920 phases)."""
+    import math
+    b2 = json.loads((RESULTS / "b2_variants.json").read_text(encoding="utf-8"))
+    cad = b2["ledger_phase_cadence"]
+    assert cad["slot_s"] == cad["ts_s"] + cad["overhead_s"] == 1845
+    assert cad["gcd_s"] == math.gcd(cad["slot_s"], cad["prot_s"]) == 45
+    assert cad["distinct_phases_mod_prot"] == 1920
+    assert abs(cad["phase_step_deg"] - 7.6875) < 1e-4
+    assert abs(cad["slots_per_turn"] - 46.83) < 0.01
+    tex = PAPER.read_text(encoding="utf-8")
+    sec46 = tex.split(r"\label{sec:baselines}")[1].split(r"\section{Results}")[0]
+    for tok in ("1845", "7.6875", "46.83", "1920", "zero-overhead"):
+        assert tok in sec46, f"§4.6 missing {tok!r}"
+
+
+def test_b2_photo_norm_bias_amplification_identity():
+    """Round 2 #3: B2 post-debias bias must equal apparent_map_offset_mean / (1 - fc) exactly."""
+    b2 = json.loads((RESULTS / "b2_variants.json").read_text(encoding="utf-8"))["by_fc"]
+    for fc_key, fc in (("fc_0.00", 0.0), ("fc_0.25", 0.25), ("fc_0.40", 0.40),
+                       ("fc_0.55", 0.55), ("fc_0.70", 0.70)):
+        for mode in ("none", "photometric"):
+            row = b2[fc_key][mode]
+            pred = row["apparent_map_offset_mean"] / (1.0 - fc)
+            assert abs(row["bias_post_debias_mean"] - pred) < 1e-5, (
+                f"{fc_key} {mode}: {row['bias_post_debias_mean']} vs {pred}"
+            )
+            assert abs(row["bias_from_offset_pred"] - row["bias_post_debias_mean"]) < 1e-5
+    tex = PAPER.read_text(encoding="utf-8")
+    assert "normalization and debiasing artifacts" in tex
+
+
+def test_eq15_whiteness_and_sec7ii_drift_vs_j2():
+    """Round 2 #4: Eq.-15 Mp=16 kernel is numerically white (rho_1 < 1e-12) and §7(ii) separates drift vs J2."""
+    lz = np.load(RESULTS / "ledger.npz")
+    assert float(lz["neff_pf_rho1"][1, 2]) < 1e-12  # tau=4d, mp=16
+    assert float(lz["neff_pf_rho1"][2, 2]) < 1e-12  # tau=8d, mp=16
+    cp = json.loads((RESULTS / "ext_reg_parity.json").read_text(encoding="utf-8"))["cov_parity_eq15"]["mp_16"]
+    assert abs(cp["r_eq15_mean"] - 0.5105) < 0.001
+    tex = PAPER.read_text(encoding="utf-8")
+    sec41 = tex.split(r"\label{sec:tdi}")[1].split(r"\subsection{Nuisance profiling")[0]
+    assert "conservative fixed-pixel" not in sec41
+    sec7 = tex.split(r"\label{sec:discussion}")[1].split(r"\section{Conclusions")[0]
+    assert "0.038" in sec7 and "4.3" in sec7 and "does not relax the few-percent" in sec7
+
+
+
 

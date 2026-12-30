@@ -48,3 +48,13 @@ No validated spine number was changed; `results/legacy_compat.json` remains froz
 | B9 | `results/b2_variants.json` | Single B2 row -> added `photo-norm` (`bias +1.027` at `f_c=0.70`) and `slot-demean` (`bias -0.185`, `r=0.1733` at `f_c=0.70`) in Table 4 |
 | C10–C20 | `paper/main.tex` | Restricted `0.002` oracle ceiling to `pupil_cell` (`point=0.0045`); pooled SE `0.0335` in §5.13; exact `F_fix-D` `-0.00146±0.00065` (`p_t=0.052`); `163 km` Rayleigh aperture; `~10^3 eps_mach`; `2023a`/`2023b` disambiguation; `16`-craft track spacing; `0.532` (6 seeds) vs `0.4928` (10 seeds); `SO(2)` longitude-registration phrasing; honest `10^-12` / `5-of-709` CI wording in Table 18 |
 
+### Round 2 Residual Fixes
+
+| Item | Archive Key / Location | Old -> New |
+| --- | --- | --- |
+| R2-1 | `paper/main.tex` §5.14 + `tests/test_audit_regressions.py` + `tools/claims.py` | `"all within 0.006 of each other"` -> `"within 0.006 of the fiducial (supercontinent +0.0058, archipelago -0.0048; full spread 0.0106)"` |
+| R2-2 | `results/b2_variants.json:ledger_phase_cadence` + §4.6 | `1800 s` / `48 phases` -> `1845 s` slot (`7.6875°`, `46.83` slots/turn, `gcd(1845,86400)=45 s` -> `1920` distinct phases over `4096` slots); `48` labeled zero-overhead idealization in both occurrences |
+| R2-3 | `results/b2_variants.json:by_fc.*.{apparent_map_offset_mean,debias_factor,bias_from_offset_pred}` + §4.6 / §5.2 / Table 4 | Added exact definitions of `B2 (photo-norm)` and `B2 (slot-demean)` + exact bias identity `+0.308153 × 3.3333 = +1.027176` at `f_c=0.70`; explained super-unity artifacts and slot-demean disk-mean loss |
+| R2-4 | `paper/main.tex` §4.1 / §5.16 / §7(ii) | Dropped `"conservative"` for Eq. 7; noted `rho_1 = 4.21e-15` (numerically white) at `M_p=16` (`cov_parity_eq15` = Row `D'` = `0.5105`, `Δr = -0.0146 = -(F-D')`); split §7(ii) drift (`-0.0038`) from `f_J=0.05` static-Wiener surrogate (`-0.038`, `4.3%`) |
+
+

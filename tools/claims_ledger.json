@@ -454,6 +454,17 @@
    "note": "harvested; also matches audit.json::weather.ssim_misspec[0].sd@4, audit.json::components.paired_F_vs_A_cv4.se@4"
   },
   {
+   "id": "b2-variants-by-fc-fc-0-40-slot-demean-bias-post-debias-mean",
+   "kind": "value",
+   "quote": "f the legacy surface-coupling penalty ($-0.198$ in \\texttt{legacy\\_compat.json}; the p",
+   "shown": "-0.198",
+   "src": "b2_variants.json",
+   "key": "by_fc.fc_0.40.slot_demean.bias_post_debias_mean",
+   "digits": 3,
+   "scale": 1,
+   "note": "harvested; also matches lambda_sweep_f0.npz::bias[7]{median}@3"
+  },
+  {
    "id": "b2-variants-by-fc-fc-0-55-none-bias-pre-debias-mean",
    "kind": "value",
    "quote": "& $+0.4258$ & $+0.3303$ & $+0.3309$ & $+0.5109$ & $+0.4602$ & $+0.4253\\pm0.0220$ & $[+",
@@ -463,6 +474,50 @@
    "digits": 4,
    "scale": 1,
    "note": "harvested; also matches derived_stats.json::cadence_cost.photons_cf_minus_ou[1].per_seed[1]@4, legacy_compat.json::components.D_profiled_anchor.ssim.se@4"
+  },
+  {
+   "id": "b2-variants-by-fc-fc-0-70-photometric-bias-from-offset-pred",
+   "kind": "value",
+   "quote": "/(1-f_c)=3.333$ to yield the observed $+1.0272$ post-debias bias; (b)~super-unity post",
+   "shown": "1.0272",
+   "src": "b2_variants.json",
+   "key": "by_fc.fc_0.70.photometric.bias_from_offset_pred",
+   "digits": 4,
+   "scale": 1,
+   "note": "harvested; also matches b2_variants.json::by_fc.fc_0.70.photometric.bias_post_debias_mean@4"
+  },
+  {
+   "id": "b2-variants-by-fc-fc-0-70-slot-demean-bias-pre-debias-mean",
+   "kind": "value",
+   "quote": "re binning, leaving a negative bias of $-0.185$ to $-0.214$ due solely to the loss of ",
+   "shown": "-0.185",
+   "src": "b2_variants.json",
+   "key": "by_fc.fc_0.70.slot_demean.bias_pre_debias_mean",
+   "digits": 3,
+   "scale": 1,
+   "note": "harvested; also matches b2_variants.json::by_fc.fc_0.70.slot_demean.bias_post_debias_mean@3"
+  },
+  {
+   "id": "b2-variants-ledger-phase-cadence-phase-step-deg",
+   "kind": "value",
+   "quote": "$7.6875^\\circ$",
+   "shown": "7.6875",
+   "src": "b2_variants.json",
+   "key": "ledger_phase_cadence.phase_step_deg",
+   "digits": 4,
+   "scale": 1,
+   "note": "harvested"
+  },
+  {
+   "id": "b2-variants-ledger-phase-cadence-slots-per-turn",
+   "kind": "value",
+   "quote": "apart: a phase step of $7.6875^\\circ$ ($46.83$ slots per $86,400$~s rotation; because",
+   "shown": "46.83",
+   "src": "b2_variants.json",
+   "key": "ledger_phase_cadence.slots_per_turn",
+   "digits": 2,
+   "scale": 1,
+   "note": "harvested"
   },
   {
    "id": "cadence-controls-photons-r-iid-3-5",
@@ -1721,7 +1776,7 @@
   {
    "id": "clouds-pearson-mat-3-0-mean",
    "kind": "value",
-   "quote": "n the legacy \\texttt{point} kernel); $r=0.6589$ ($0.94$ legacy) is obtained at 16 bins",
+   "quote": "n the legacy \\texttt{point} kernel); $r=0.6589$ ($0.94$ legacy) is obtained at $16$ bi",
    "shown": "0.6589",
    "src": "clouds.npz",
    "key": "pearson_mat[3,0]{mean}",
@@ -2205,7 +2260,7 @@
   {
    "id": "clouds-white-cv4-pearson-3-0",
    "kind": "value",
-   "quote": "0.5499]$ \\\\ White GLS, CV4 (Row A$'$) & 0.3082 & 0.4709 & 0.5326 & 0.4011 & 0.4449 & 0",
+   "quote": " (a)~\\emph{B2 (photo-norm)} retains a $+0.3082$ pre-debias apparent-map mean offset ($",
    "shown": "0.3082",
    "src": "clouds.npz",
    "key": "white_cv4_pearson[3,0]",
@@ -2753,6 +2808,17 @@
    "note": "harvested"
   },
   {
+   "id": "derived-stats-contrasts-surface-minus-tdi-per-seed-4",
+   "kind": "value",
+   "quote": "leaving a negative bias of $-0.185$ to $-0.214$ due solely to the loss of the anchored",
+   "shown": "-0.214",
+   "src": "derived_stats.json",
+   "key": "contrasts.surface_minus_tdi.per_seed[4]",
+   "digits": 3,
+   "scale": 1,
+   "note": "harvested; also matches b2_variants.json::by_fc.fc_0.00.slot_demean.bias_pre_debias_mean@3, b2_variants.json::by_fc.fc_0.00.slot_demean.bias_post_debias_mean@3"
+  },
+  {
    "id": "derived-stats-contrasts-tdi-minus-rotating-cloudfree-t",
    "kind": "value",
    "quote": "($t=-19.1$,",
@@ -3096,7 +3162,7 @@
   {
    "id": "ext-ephemeris-drift-branch-drift-r-mean",
    "kind": "value",
-   "quote": "fts cloudy recovery from $r=0.5252$ to $0.5214$ ($\\Delta r=-0.0038\\pm0.0006$) --- cons",
+   "quote": "fts cloudy recovery from $r=0.5252$ to $0.5214$ ($\\Delta r=-0.0038\\pm0.0006$). By cont",
    "shown": "0.5214",
    "src": "ext_ephemeris.json",
    "key": "drift_branch.drift_r_mean",
@@ -3787,6 +3853,17 @@
    "note": "harvested; also matches ext_reg_parity.json::sweep_pupil_cell.fc_0.40.ylm_p2.gcv_profiled.r_per_seed[4]@4"
   },
   {
+   "id": "ext-reg-parity-sweep-pupil-cell-fc-0-40-ylm-p2-gcv-neff-r-se",
+   "kind": "value",
+   "quote": "8$, archipelago $-0.0048$; full spread $0.0106$) and with the \\emph{supercontinent hig",
+   "shown": "0.0106",
+   "src": "ext_reg_parity.json",
+   "key": "sweep_pupil_cell.fc_0.40.ylm_p2.gcv_neff.r_se",
+   "digits": 4,
+   "scale": 1,
+   "note": "harvested; also matches ext_reg_parity.json::sweep_pupil_cell.fc_0.40.ylm_p2.gcv_profiled.r_se@4, audit.json::lambda_resolution.fc0.pearson[3].se@4"
+  },
+  {
    "id": "ext-reg-parity-sweep-pupil-cell-fc-0-55-equirect-graph-oracle-r-r-mean",
    "kind": "value",
    "quote": "$0.5623$--$0.5640$).",
@@ -3855,13 +3932,13 @@
   {
    "id": "ext-swarm-provenance-constants-prot",
    "kind": "count",
-   "quote": "t=256(t_s+45)/86,400$~d",
+   "quote": "p of $7.6875^\\circ$ ($46.83$ slots per $86,400$~s rotation; because $\\gcd(1845,86,400)",
    "shown": "86,400",
    "src": "ext_swarm.json",
    "key": "provenance.constants.prot",
    "digits": 0,
    "scale": 1,
-   "note": "harvested; also matches ext_priors.json::provenance.constants.prot@0, ext_ephemeris.json::provenance.constants.prot@0"
+   "note": "harvested; also matches ext_priors.json::provenance.constants.prot@0, b2_variants.json::ledger_phase_cadence.prot_s@0"
   },
   {
    "id": "kernel-convergence-128-00-shipped",
@@ -3932,6 +4009,17 @@
   {
    "id": "lambda-sweep-f0-bias-0-min",
    "kind": "value",
+   "quote": "(supercontinent $+0.0058$, archipelago $-0.0048$; full spread $0.0106$) and with the \\e",
+   "shown": "-0.0048",
+   "src": "lambda_sweep_f0.npz",
+   "key": "bias[0]{min}",
+   "digits": 4,
+   "scale": 1,
+   "note": "harvested; also matches parts/lamsweep_f0_s0.npz::bias[0]@4, lambda_sweep_f3.npz::bias[9]{mean}@4"
+  },
+  {
+   "id": "lambda-sweep-f0-bias-0-min--1",
+   "kind": "value",
    "quote": "$\\bar{d}'=-0.005$,",
    "shown": "-0.005",
    "src": "lambda_sweep_f0.npz",
@@ -3939,17 +4027,6 @@
    "digits": 3,
    "scale": 1,
    "note": "harvested; also matches nulls_cloud_ensemble.npz::d{mean}@3, parts/lamsweep_f0_s0.npz::bias[0]@3"
-  },
-  {
-   "id": "lambda-sweep-f0-bias-7-median",
-   "kind": "value",
-   "quote": "f the legacy surface-coupling penalty ($-0.198$ in \\texttt{legacy\\_compat.json}; the p",
-   "shown": "-0.198",
-   "src": "lambda_sweep_f0.npz",
-   "key": "bias[7]{median}",
-   "digits": 3,
-   "scale": 100,
-   "note": "harvested; printed as a percentage"
   },
   {
    "id": "lambda-sweep-f0-bias-max",
@@ -4016,17 +4093,6 @@
    "digits": 4,
    "scale": 1,
    "note": "harvested; also matches b2_variants.json::by_fc.fc_0.70.photometric.r_mean@4"
-  },
-  {
-   "id": "lambda-sweep-f3-contrast-3-0",
-   "kind": "value",
-   "quote": "$+$1.027/0.390\\\\",
-   "shown": "1.027",
-   "src": "lambda_sweep_f3.npz",
-   "key": "contrast[3,0]",
-   "digits": 3,
-   "scale": 1,
-   "note": "harvested; also matches parts/lamres_f3_s3.npz::contrast[2]@3, lambda_sweep_f3.npz::contrast[3]{max}@3"
   },
   {
    "id": "lambda-sweep-f3-r-0-max",
@@ -4379,17 +4445,6 @@
    "digits": 4,
    "scale": 1,
    "note": "harvested; also matches derived_stats.json::seedtable.surface_coupled.ci_lo@4"
-  },
-  {
-   "id": "latband-clear-nrmse5-6",
-   "kind": "value",
-   "quote": "$-$0.185/0.069\\\\",
-   "shown": "0.185",
-   "src": "latband.npz",
-   "key": "clear_nrmse5[6]",
-   "digits": 3,
-   "scale": 1,
-   "note": "harvested; also matches latband.npz::clear_nrmse5[7]@3, latband.npz::clear_nrmse5{min}@3"
   },
   {
    "id": "latband-clear-nrmse5-sd",
@@ -5470,17 +5525,6 @@
    "note": "harvested; also matches ledger.npz::neff_spacing_d[1,1]@2, ledger.npz::neff_spacing_d[2,1]@2"
   },
   {
-   "id": "ledger-photons-sd",
-   "kind": "value",
-   "quote": "$-$0.214/0.206",
-   "shown": "0.214",
-   "src": "ledger.npz",
-   "key": "photons{sd}",
-   "digits": 3,
-   "scale": 1,
-   "note": "harvested; also matches latband.npz::cloud_nrmse3[7]@3, clouds.npz::white_cv4_nrmse[1,8]@3"
-  },
-  {
    "id": "ledger-ts-5",
    "kind": "value",
    "quote": "$7548.8,3751.9,1853.4,904.2,\\mathbf{429.6}$~s,",
@@ -6251,6 +6295,17 @@
    "note": "harvested; also matches component_ablation.npz::nrmse_B_ou_nodefl_cv4[3]@4, component_ablation.npz::nrmse_E_profiled_free_cv4{mean}@4"
   },
   {
+   "id": "parts-comp-s3-profiled-free-nrmse",
+   "kind": "value",
+   "quote": "$1/(1-f_c)=3.333$",
+   "shown": "3.333",
+   "src": "parts/comp_s3.npz",
+   "key": "E_profiled_free_nrmse",
+   "digits": 3,
+   "scale": 1,
+   "note": "harvested; also matches component_ablation.npz::nrmse_E_profiled_free[3]@3, b2_variants.json::by_fc.fc_0.70.none.debias_factor@3"
+  },
+  {
    "id": "parts-comp-s4-deflate-pearson",
    "kind": "value",
    "quote": ") & 0.0986 & 0.1007 & 0.1095 & 0.0879 & 0.1184 & 0.0915 & 0.0749 & 0.0922 & 0.0885 & 0",
@@ -6616,7 +6671,7 @@
   {
    "id": "parts-lamsweepxt-f0-s6-bias-2",
    "kind": "value",
-   "quote": "r=-0.0038\\pm0.0006$)",
+   "quote": "r=-0.0038\\pm0.0006$).",
    "shown": "-0.0038",
    "src": "parts/lamsweepxt_f0_s6.npz",
    "key": "bias[2]",
@@ -7062,7 +7117,7 @@
    "key": "cover",
    "digits": 3,
    "scale": 1,
-   "note": "harvested; also matches ext_observable_roc.json::roc_auc.white.auc_per_seed[4]@3, b2_variants.json::by_fc.fc_0.55.photometric.bias_post_debias_mean@3"
+   "note": "harvested; also matches ext_observable_roc.json::roc_auc.white.auc_per_seed[4]@3, b2_variants.json::by_fc.fc_0.55.photometric.bias_from_offset_pred@3"
   },
   {
    "id": "parts-robclim-iid-s8-cover",
@@ -7540,24 +7595,13 @@
   {
    "id": "parts-sigcl-s6-r-spread",
    "kind": "value",
-   "quote": "th the \\emph{supercontinent highest} ($+0.0058$, 10/10 seeds), which is what one expec",
+   "quote": ".006$ of the fiducial (supercontinent $+0.0058$, archipelago $-0.0048$; full spread $0",
    "shown": "0.0058",
    "src": "parts/sigcl_s6.npz",
    "key": "r_spread",
    "digits": 4,
    "scale": 1,
    "note": "harvested; also matches parts/comp_s5.npz::F_fix_ssim@4, parts/clouds_f3_s6.npz::b1_ssim@4"
-  },
-  {
-   "id": "parts-sigcl-s7-r-spread",
-   "kind": "value",
-   "quote": "$0.0477\\pm0.0048$",
-   "shown": "0.0048",
-   "src": "parts/sigcl_s7.npz",
-   "key": "r_spread",
-   "digits": 4,
-   "scale": 1,
-   "note": "harvested; also matches clouds.npz::ssim_mat[3,2]{se}@4, parts/clouds_f3_s2.npz::b1_ssim@4"
   },
   {
    "id": "parts-sigcl-s7-ssim-3",
@@ -8068,7 +8112,7 @@
   {
    "id": "parts-sys-s7-base-bias",
    "kind": "value",
-   "quote": " at $71.0\\%$ cover) compared with TDI ($-0.072$ and $-0.055$). \\begin{table}[t] \\cente",
+   "quote": " at $71.0\\%$ cover) compared with TDI ($-0.072$ and $-0.055$). The two diagnostic B2 v",
    "shown": "-0.072",
    "src": "parts/sys_s7.npz",
    "key": "base_bias",
