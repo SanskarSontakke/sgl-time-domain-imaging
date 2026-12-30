@@ -233,9 +233,9 @@ bash tools/verify_numbers.sh          # all of the below, in one command
 | Tool | Question it answers | What the tree currently says |
 | --- | --- | --- |
 | `tools/derive_stats.py` | Which numbers does the paper derive from archives rather than read off them? | 1229 statistics in 8 families, in `tools/derived_stats.json` |
-| `tools/claims.py` | Can every printed number be traced to an archived value, or to arithmetic over one? | 854 ledger entries, of which 817 are harvested claims and 37 are prose arithmetic re-evaluated from archived inputs; 2489 printed numbers examined, 0 unexplained, 789 exempt for length and ratcheted |
+| `tools/claims.py` | Can every printed number be traced to an archived value, or to arithmetic over one? | 864 ledger entries, of which 827 are harvested claims and 37 are prose arithmetic re-evaluated from archived inputs; 2529 printed numbers examined, 0 unexplained, 812 exempt for length and ratcheted |
 | `tools/manuscript_outline.py` | Is the document the shape its own abstract claims, in the order it claims? | 23 pages, 11 figures, 18 tables, 30 references, 19 numbered equations, 4 appendices, 0 findings |
-| `tools/doc_numbers.py` | Do the README, the test documentation, Appendix D and CI still state the same counts as the tree? | 33 documented claims, 59 numbers, 26 module rows, 0 findings |
+| `tools/doc_numbers.py` | Do the README, the test documentation, Appendix D and CI still state the same counts as the tree? | 33 documented claims, 59 numbers, 27 module rows, 0 findings |
 
 `tools/claims.py --check` is the strict one: a decimal printed in the manuscript
 either resolves to a path in `tools/derived_stats.json` or to a relation this tool

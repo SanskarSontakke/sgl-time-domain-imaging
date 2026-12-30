@@ -3149,17 +3149,6 @@
    "note": "harvested; also matches ext_disk_kernel.json::headline.j2_caustic_eq_fid_m@1"
   },
   {
-   "id": "ext-disk-kernel-j2-bound-caustic-eq-tt23-m",
-   "kind": "value",
-   "quote": "=287.4\\,\\sin^2\\beta_s\\sqrt{650\\,\\mathrm{AU}/z}$~m",
-   "shown": "287.4",
-   "src": "ext_disk_kernel.json",
-   "key": "j2_bound.caustic_eq_tt23_m",
-   "digits": 1,
-   "scale": 1,
-   "note": "harvested; also matches ext_disk_kernel.json::fj_sweep.64[6].residual_a2_m@1, ext_disk_kernel.json::fj_sweep.128[6].residual_a2_m@1"
-  },
-  {
    "id": "ext-ephemeris-beta-diff-0",
    "kind": "value",
    "quote": "hin one pooled standard error (max gap $0.0324$ vs.\\ pooled SE $0.0335$) of the homoge",
@@ -3908,6 +3897,17 @@
    "note": "harvested; also matches ext_reg_parity.json::sweep_pupil_cell.fc_0.55.equirect_area_lb.oracle_r.r_mean@4, deflation_diag.json::profiling.free.lam_eff@4"
   },
   {
+   "id": "ext-reg-parity-sweep-pupil-cell-fc-0-70-equirect-graph-frozen-3e3-r-per-seed-1",
+   "kind": "value",
+   "quote": "~ppm coronal flat-field residual leaks $0.0774$ planet units ($0.0077$ at $0.1$~ppm); ",
+   "shown": "0.0774",
+   "src": "ext_reg_parity.json",
+   "key": "sweep_pupil_cell.fc_0.70.equirect_graph.frozen_3e3.r_per_seed[1]",
+   "digits": 4,
+   "scale": 1,
+   "note": "harvested; also matches mission_physics.json::navigation_detector_wobble.detector.delta_planet_at_ppm.1.0_ppm@4, ext_optical_kernel_study.json::rung4_rotating_cloudy.fc_0.70.pupil_cell.r_fix_per_seed[1]@4"
+  },
+  {
    "id": "ext-scheduling-summary-aliasing-4-phase-increment-deg",
    "kind": "count",
    "quote": "$168.0^\\circ$),",
@@ -4038,6 +4038,17 @@
    "digits": 3,
    "scale": 1,
    "note": "harvested; also matches kernel_convergence.json::64.pitch@3, ext_disk_kernel.json::results.64.pitch@3"
+  },
+  {
+   "id": "lambda-resolution-r-ell-fc0-55-0-3-mean",
+   "kind": "value",
+   "quote": "out}=0.4329$",
+   "shown": "0.4329",
+   "src": "lambda_resolution.npz",
+   "key": "r_ell_fc0.55[0,3]{mean}",
+   "digits": 4,
+   "scale": 1,
+   "note": "harvested; also matches mission_physics.json::truth_free_and_extended_cv4.half_data_truth_free.clear_fc00.f_out_full_map@4"
   },
   {
    "id": "lambda-sweep-f0-bias-0-min",
@@ -5118,17 +5129,6 @@
    "note": "harvested; also matches latband.npz::cloud_ralive4{se}@4, audit.json::latband.cloud.r[4].se@4"
   },
   {
-   "id": "latband-cloud-r5-8",
-   "kind": "value",
-   "quote": "$0.186\\pm0.094$",
-   "shown": "0.186",
-   "src": "latband.npz",
-   "key": "cloud_r5[8]",
-   "digits": 3,
-   "scale": 1,
-   "note": "harvested; also matches nulls_cloud_ensemble.npz::d[39]@3, clouds.npz::dprime_mat[3,3]{mean}@3"
-  },
-  {
    "id": "latband-cloud-r5-mean",
    "kind": "value",
    "quote": "$0.143\\pm0.031$",
@@ -5688,6 +5688,72 @@
    "digits": 4,
    "scale": 1,
    "note": "harvested"
+  },
+  {
+   "id": "mission-physics-einstein-ring-clearance-grid-2-sep-in-airy-radii-d-1m",
+   "kind": "value",
+   "quote": "ius for $d\\ge1.91$~m or at $z=900$~AU ($1.194$ Airy radii); (c)~residual navigation j",
+   "shown": "1.194",
+   "src": "mission_physics.json",
+   "key": "einstein_ring_clearance.grid[2].sep_in_airy_radii.d_1m",
+   "digits": 3,
+   "scale": 1,
+   "note": "harvested"
+  },
+  {
+   "id": "mission-physics-navigation-detector-wobble-jitter-mtf-n-128-entries-5-jit-nyq",
+   "kind": "value",
+   "quote": "s Nyquist MTF to $0.8348$ ($n=64$) and $0.4857$ ($n=128$) vs.\\ $0.9993$/$0.9972$ at $0",
+   "shown": "0.4857",
+   "src": "mission_physics.json",
+   "key": "navigation_detector_wobble.jitter_mtf.n_128.entries[5].T_jit_nyq",
+   "digits": 4,
+   "scale": 1,
+   "note": "harvested"
+  },
+  {
+   "id": "mission-physics-navigation-detector-wobble-jitter-mtf-n-64-entries-5-jit-nyq",
+   "kind": "value",
+   "quote": "_\\rho=4.0$~m attenuates Nyquist MTF to $0.8348$ ($n=64$) and $0.4857$ ($n=128$) vs.\\ $",
+   "shown": "0.8348",
+   "src": "mission_physics.json",
+   "key": "navigation_detector_wobble.jitter_mtf.n_64.entries[5].T_jit_nyq",
+   "digits": 4,
+   "scale": 1,
+   "note": "harvested; also matches mission_physics.json::navigation_detector_wobble.jitter_mtf.n_128.entries[5].T_jit_half_nyq@4"
+  },
+  {
+   "id": "mission-physics-truth-free-and-extended-cv4-extended-cv4-grid-cloudy-fc55-r-21pt-ext",
+   "kind": "value",
+   "quote": "$f_c=0.55$ from $r=0.3415$ ($10^5$) to $0.4337$ ($3.16\\times10^4$). \\section{Conclusio",
+   "shown": "0.4337",
+   "src": "mission_physics.json",
+   "key": "truth_free_and_extended_cv4.extended_cv4_grid.cloudy_fc55.r_21pt_ext",
+   "digits": 4,
+   "scale": 1,
+   "note": "harvested"
+  },
+  {
+   "id": "mission-physics-truth-free-and-extended-cv4-half-data-truth-free-cloudy-fc55-f-out-full-",
+   "kind": "value",
+   "quote": "out}=0.1864$);",
+   "shown": "0.1864",
+   "src": "mission_physics.json",
+   "key": "truth_free_and_extended_cv4.half_data_truth_free.cloudy_fc55.f_out_full_map",
+   "digits": 4,
+   "scale": 1,
+   "note": "harvested; also matches clouds.npz::ssim_mat[5,0]{sd}@4"
+  },
+  {
+   "id": "mission-physics-wave-optical-j2-phi2-equatorial-rad",
+   "kind": "value",
+   "quote": "$\\Phi_2=3518.3$~rad",
+   "shown": "3518.3",
+   "src": "mission_physics.json",
+   "key": "wave_optical_j2.phi2_equatorial_rad",
+   "digits": 1,
+   "scale": 1,
+   "note": "harvested; also matches mission_physics.json::wave_optical_j2.beta_sweep[4].phi2_rad@1"
   },
   {
    "id": "morphology-archipelago-f0-55-r-mean",
@@ -6845,6 +6911,17 @@
    "note": "harvested; also matches parts/res_s4.npz::r_cl[19]@3, weather_recalibrated.npz::r[4,3]@3"
   },
   {
+   "id": "parts-res-s1-r-cl-17",
+   "kind": "value",
+   "quote": "and lifts seed~11 at $f_c=0.55$ from $r=0.3415$ ($10^5$) to $0.4337$ ($3.16\\times10^4$",
+   "shown": "0.3415",
+   "src": "parts/res_s1.npz",
+   "key": "r_cl[17]",
+   "digits": 4,
+   "scale": 1,
+   "note": "harvested; also matches parts/robclim_iid_s7.npz::ssim@4, mission_physics.json::truth_free_and_extended_cv4.extended_cv4_grid.cloudy_fc55.r_9pt@4"
+  },
+  {
    "id": "parts-res-s1-r-cl-6",
    "kind": "value",
    "quote": "128}]=0.618$",
@@ -6931,6 +7008,17 @@
    "digits": 4,
    "scale": 1,
    "note": "harvested; also matches parts/res_s6.npz::r_cf[19]@4, audit.json::resolution.r_cf_mean[13]@4"
+  },
+  {
+   "id": "parts-res-s4-r-cf-8",
+   "kind": "value",
+   "quote": "$0.9993$/$0.9972$",
+   "shown": "0.9972",
+   "src": "parts/res_s4.npz",
+   "key": "r_cf[8]",
+   "digits": 4,
+   "scale": 1,
+   "note": "harvested; also matches parts/res_s0.npz::r_cf[12]@4, parts/res_s0.npz::r_cf[13]@4"
   },
   {
    "id": "parts-res-s4-r-cl-14",
@@ -7074,6 +7162,17 @@
    "digits": 4,
    "scale": 1,
    "note": "harvested; also matches clouds.npz::white_cv4_bias[0,9]@4, parts/sigclfree_s3.npz::bias[0]@4"
+  },
+  {
+   "id": "parts-res-s7-r-cf-6",
+   "kind": "value",
+   "quote": "$0.9993$/$0.9972$",
+   "shown": "0.9993",
+   "src": "parts/res_s7.npz",
+   "key": "r_cf[6]",
+   "digits": 4,
+   "scale": 1,
+   "note": "harvested; also matches parts/res_s7.npz::r_cf[9]@4, parts/res_s8.npz::r_cf[8]@4"
   },
   {
    "id": "parts-res-s7-r-cl-0",
@@ -7657,6 +7756,17 @@
    "digits": 4,
    "scale": 1,
    "note": "harvested; also matches parts/sigcl_s4.npz::r_spread@4, lambda_sweep_f0.npz::r[2]{sd}@4"
+  },
+  {
+   "id": "parts-sigcl-s8-bias-1",
+   "kind": "value",
+   "quote": " residual leaks $0.0774$ planet units ($0.0077$ at $0.1$~ppm); (d)~disjoint even/odd 8",
+   "shown": "0.0077",
+   "src": "parts/sigcl_s8.npz",
+   "key": "bias[1]",
+   "digits": 4,
+   "scale": 1,
+   "note": "harvested; also matches clouds.npz::ssim_mat[5,3]{sd}@4, lambda_sweep_f0.npz::r[3]{sd}@4"
   },
   {
    "id": "parts-sigcl-s8-bias-2",

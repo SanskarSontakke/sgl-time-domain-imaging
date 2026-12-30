@@ -161,7 +161,7 @@
   },
   "fig:targets": {
    "number": "11",
-   "page": 19
+   "page": 20
   },
   "fig:validation": {
    "number": "4",
@@ -185,7 +185,7 @@
   },
   "sec:cadence": {
    "number": "5.8",
-   "page": 12
+   "page": 13
   },
   "sec:climrobust": {
    "number": "5.13",
@@ -197,7 +197,7 @@
   },
   "sec:conclusions": {
    "number": "8",
-   "page": 20
+   "page": 21
   },
   "sec:discussion": {
    "number": "7",
@@ -257,7 +257,7 @@
   },
   "sec:profiling": {
    "number": "4.2",
-   "page": 6
+   "page": 7
   },
   "sec:proflike": {
    "number": "5.12",
@@ -269,11 +269,11 @@
   },
   "sec:res": {
    "number": "5.3",
-   "page": 9
+   "page": 10
   },
   "sec:results": {
    "number": "5",
-   "page": 8
+   "page": 9
   },
   "sec:robust": {
    "number": "5.10",
@@ -285,11 +285,11 @@
   },
   "sec:rotation": {
    "number": "5.1",
-   "page": 8
+   "page": 9
   },
   "sec:sail": {
    "number": "6.2",
-   "page": 18
+   "page": 19
   },
   "sec:scene": {
    "number": "3",
@@ -341,7 +341,7 @@
   },
   "tab:geom": {
    "number": "9",
-   "page": 13
+   "page": 14
   },
   "tab:infaudit": {
    "number": "2",
@@ -381,7 +381,7 @@
   },
   "tab:targets": {
    "number": "15",
-   "page": 19
+   "page": 20
   },
   "tab:wx": {
    "number": "12",
@@ -394,11 +394,11 @@
   "multiply_defined": 0,
   "overfull": 0,
   "pages": 23,
-  "pdf": "main.pdf",
+  "pdf": "/tmp/sgl_final_p1/main.pdf",
   "rerun_warnings": 0,
   "undefined_citations": 0,
   "undefined_references": 0,
-  "underfull": 117
+  "underfull": 125
  },
- "source": "/home/antigravity/SanskarSontakke/sgl-time-domain-imaging/paper/main.tex"
+ "source": "/tmp/sgl_final_p1/main.tex"
 }

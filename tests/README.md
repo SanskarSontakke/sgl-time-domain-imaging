@@ -32,8 +32,9 @@ Comprehensive pytest test suite covering the simulation pipeline, physics consta
 | `test_reproduce_entrypoint.py` | `reproduce_all.py` CLI surface: stage registry (8 fast / 70 full), subcommand <-> module mapping, scratch isolation, baseline freeze/check, `--figures`/`--ext` plumbing, and the slow tier's read-only guard -- its cold-rebuild classification driven through the fixture itself, so a guard that cannot fire cannot be trusted | 54 |
 | `test_paper2.py` | Verification suite for companion Paper II (`results/paper2/*.{json,npz}`, `paper2/figures/*.pdf`, and `paper2/main.pdf` integrity) | 6 |
 | `test_audit_regressions.py` | Referee-audit regression checks: Table 7 vs. cadence archive column consistency, non-empty Table 6 `NRMSE` and Table 9 `SSIM`/`contrast`, absence of literal `\texttt` in figure scripts/PDFs, linear $D_{\rm img}$ radial-drift formula, Sec. 3.4/4.1 `pupil_cell` $\sigma_{\rm cl}$ parity, polar row counts, $D_{\rm img}$ in Sec. 5.18, Table 13 vs. `legacy_compat` offset, `N_eff^track`/SE identity, `target_uncertainty` `draw_spec`, Kepler check (GJ 1061 d), sail areal density, `F_fix - D` `p_t`, B2 variants, B6 drift branch, B7 Eq. 15 parity, B8 phase/chi2, Round 2 checks (within-spread rule, 1845 s ledger cadence, B2 bias amplification identity, Eq. 15 whiteness & §7ii), Round 3 §5.16 checks (`rho_1` tau labels & `5.26e-5` diff vs `D'`), and Round 4 §5.16 `kernel_form` / `ou_neff_matched` check | 23 |
+| `test_mission_physics.py` | Regression tests for standalone wave-optical $J_2$, Einstein-ring clearance, jitter MTF/detector, truth-free half-data FRC/$f_{\rm out}$, and extended CV4 archive | 1 |
 
-**Total: 655 test functions, 905 collected checks** (883 in the default fast
+**Total: 656 test functions, 906 collected checks** (884 in the default fast
 tier, 22 marked `slow`).
 
 ## Running the Tests
@@ -44,7 +45,7 @@ tier, 22 marked `slow`).
 python3 -m pytest tests -q
 ```
 
-### Exclude slow tests (default CI tier; 883 of 905 checks)
+### Exclude slow tests (default CI tier; 884 of 906 checks)
 ```bash
 python3 -m pytest tests -q -m "not slow"
 ```
@@ -66,7 +67,7 @@ python3 -m pytest tests/test_constants.py -v
 
 ## Test Tiers
 
-**Fast (default)**: 883 checks. No simulation is re-run; every value is read
+**Fast (default)**: 884 checks. No simulation is re-run; every value is read
   from a shipped archive, `results/audit.json`, or the manuscript source, or --
   in `test_operator_identities.py` -- recomputed from `sglsim` directly, which is
   the only way to notice an operator that disagrees with the text describing it.
@@ -84,8 +85,8 @@ python3 -m pytest tests/test_constants.py -v
 ## Data Dependencies
 
 Tests read from (but never write to):
-- `results/*.npz` (47 shipped archives, 17 of them `ext_*` extension archives)
-- `results/*.json` (27 headline files — all 17 `ext_*` archives ship an
+- `results/*.npz` (48 shipped archives, 17 of them `ext_*` extension archives)
+- `results/*.json` (28 headline files — all 17 `ext_*` archives ship an
   `npz`/`json` pair, plus `audit`, `precision`, `targets`, `kinematics`,
   `core_ablation`, `deflation_diag`, `kernel_convergence`, `uniform_disk`)
 - `results/parts/*.npz` (582 checkpoint files)
@@ -100,7 +101,7 @@ Tests read from (but never write to):
 Measured on the four-core / 7 GB reference workstation with the memoised forward
 operators present under `results/cache/`:
 
-- **Fast tier** (`-m "not slow"`, 883 checks): ~5 s
+- **Fast tier** (`-m "not slow"`, 884 checks): ~5 s
 - **Slow tier** (`-m slow`, 22 checks): ~120 s
 - **Both tiers**: ~3 min
 

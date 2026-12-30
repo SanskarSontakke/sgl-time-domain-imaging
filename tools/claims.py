@@ -681,6 +681,8 @@ EXTERNAL: dict[str, str] = {
     # Table 16 bootstrap CI bound for Row A' (20,000 resamples, seed=12345)
     "0.3626": "lower 95% bootstrap CI bound for Table 16 Row A' (White GLS, CV4) "
               "from component_ablation.npz::r_A_white_nodefl_cv4",
+    "23.934": "Earth sidereal rotation period in hours adopted in Turyshev (2026b, "
+              "arXiv:2606.14899, Table III), contrasted with mean solar day 24 h in Section 3.1",
 }
 
 
